@@ -63,3 +63,39 @@
 .final-choices { margin-top: var(--space-md); }
 .final-signoff { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--color-ink); }
 @media (max-width: 380px) { .scene { padding-inline: var(--space-md); } .kevin-confession { align-items: flex-start; } }
+
+
+/* Kendra and Noah photo introduction */
+.people-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  width: 100%;
+  margin-top: var(--space-sm);
+}
+.people-photo {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+.people-photo img {
+  display: block;
+  width: 100%;
+  height: clamp(190px, 55vw, 280px);
+  object-fit: cover;
+  object-position: center;
+}
+.people-photo figcaption {
+  padding: var(--space-sm);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+}
+@media (max-width: 360px) {
+  .people-photos { gap: var(--space-sm); }
+  .people-photo img { height: 170px; }
+}

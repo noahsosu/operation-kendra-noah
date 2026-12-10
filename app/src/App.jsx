@@ -4,6 +4,7 @@ import { NOAH_ANSWERS } from './data/noahAnswers'
 import WelcomeScene from './scenes/WelcomeScene'
 import IntroScene from './scenes/IntroScene'
 import CharacterIntroScene from './scenes/CharacterIntroScene'
+import PhotoReactionScene from './scenes/PhotoReactionScene'
 import QuestionnaireScene from './scenes/QuestionnaireScene'
 import ResultsPlaceholderScene from './scenes/ResultsPlaceholderScene'
 import FinalMessageScene from './scenes/FinalMessageScene'
@@ -30,6 +31,8 @@ function App() {
       return <IntroScene onAdvance={handleAdvance} onExit={handleExit} />
     case SCENES.CHARACTERS:
       return <CharacterIntroScene onAdvance={handleAdvance} onExit={handleExit} />
+    case SCENES.PHOTO_REACTION:
+      return <PhotoReactionScene onAdvance={handleAdvance} onExit={handleExit} />
     case SCENES.QUESTIONNAIRE:
       return (
         <QuestionnaireScene

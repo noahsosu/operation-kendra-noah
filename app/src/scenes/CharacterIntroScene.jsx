@@ -10,15 +10,25 @@ export default function CharacterIntroScene({ onAdvance, onExit }) {
         <Kevin expression="standard" size="lg" />
       </div>
       <div className="scene__body">
-        <h1 className="scene__title">Meet the suspects</h1>
+        <h1 className="scene__title">Meet Kendra and Noah</h1>
         <p className="scene__text">
-          Kendra and Noah. Twelve quick questions each — Noah's answers are
-          already on file. Now it's your turn, Kendra.
+          Every investigation begins with identifying the people involved.
+          Noah has submitted the evidence. And, apparently, so have you.
         </p>
+        <div className="people-photos">
+          <figure className="people-photo">
+            <img src="/assets/people/kendra.jpg" alt="Kendra" />
+            <figcaption>Kendra</figcaption>
+          </figure>
+          <figure className="people-photo">
+            <img src="/assets/people/noah.jpg" alt="Noah" />
+            <figcaption>Noah</figcaption>
+          </figure>
+        </div>
       </div>
       <div className="scene__actions">
         <button type="button" className="primary-button" onClick={onAdvance}>
-          Start the questions
+          Kevin has something to say
         </button>
       </div>
     </div>

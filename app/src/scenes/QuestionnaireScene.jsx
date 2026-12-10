@@ -50,11 +50,11 @@ export default function QuestionnaireScene({
 
   function advanceWith(optionId) {
     if (isLastQuestion) {
-      onComplete(optionId ? { ...answers, [question.id]: optionId } : answers)
+      const finalAnswers = { ...answers }\n      if (optionId) finalAnswers[question.id] = optionId\n      else delete finalAnswers[question.id]\n      onComplete(finalAnswers)
     } else if (optionId) {
       onAnswer(question.id, optionId)
     } else {
-      onSkip()
+      onSkip(question.id)
     }
 
     selectionLockRef.current = false

@@ -1,7 +1,7 @@
 .exit-control {
   position: absolute;
-  top: var(--space-md);
-  right: var(--space-md);
+  top: calc(var(--space-md) + env(safe-area-inset-top));
+  right: calc(var(--space-md) + env(safe-area-inset-right));
   background: transparent;
   border: none;
   color: var(--color-ink-soft);

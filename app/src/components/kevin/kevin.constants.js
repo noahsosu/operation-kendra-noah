@@ -7,35 +7,35 @@ export const DEFAULT_EXPRESSION = 'standard'
 // Close-up bust shots — Kevin's reactions/commentary.
 export const KEVIN_EXPRESSIONS = {
   standard: {
-    src: '/assets/kevin/Kevin/Expression/Kevin_Standard.png',
+    src: '/assets/kevin/Kevin/Expression/Kevin_Standard.webp',
     alt: 'Kevin the detective bear, standard expression',
   },
   neutral: {
-    src: '/assets/kevin/Kevin/Expression/Kevin_Neutral.png',
+    src: '/assets/kevin/Kevin/Expression/Kevin_Neutral.webp',
     alt: 'Kevin the detective bear, neutral expression',
   },
   smirking: {
-    src: '/assets/kevin/Kevin/Expression/Kevin_Smirking.png',
+    src: '/assets/kevin/Kevin/Expression/Kevin_Smirking.webp',
     alt: 'Kevin the detective bear, smirking',
   },
   shocked: {
-    src: '/assets/kevin/Kevin/Expression/Kevin_Shocked.png',
+    src: '/assets/kevin/Kevin/Expression/Kevin_Shocked.webp',
     alt: 'Kevin the detective bear, shocked',
   },
   suspicious: {
-    src: '/assets/kevin/Kevin/Expression/Kevin_Suspicious.png',
+    src: '/assets/kevin/Kevin/Expression/Kevin_Suspicious.webp',
     alt: 'Kevin the detective bear, suspicious',
   },
   laughing: {
-    src: '/assets/kevin/Kevin/Expression/Kevin_Laughing.png',
+    src: '/assets/kevin/Kevin/Expression/Kevin_Laughing.webp',
     alt: 'Kevin the detective bear, laughing',
   },
   embarrassed: {
-    src: '/assets/kevin/Kevin/Expression/Kevin_Embarrassed.png',
+    src: '/assets/kevin/Kevin/Expression/Kevin_Embarrassed.webp',
     alt: 'Kevin the detective bear, embarrassed',
   },
   celebrating: {
-    src: '/assets/kevin/Kevin/Expression/Kevin_Celebrating.png',
+    src: '/assets/kevin/Kevin/Expression/Kevin_Celebrating.webp',
     alt: 'Kevin the detective bear, celebrating',
   },
   // 'thinking' intentionally omitted: Kevin_Thinking.png has a checkerboard

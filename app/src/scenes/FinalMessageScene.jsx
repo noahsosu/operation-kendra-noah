@@ -1,4 +1,5 @@
 import Kevin from '../components/kevin/Kevin'
+import ExitControl from '../components/ui/ExitControl'
 import './scenes.css'
 
 const RESPONSES = {
@@ -19,11 +20,12 @@ const RESPONSES = {
   },
 }
 
-export default function FinalMessageScene({ response, onRespond }) {
+export default function FinalMessageScene({ response, onRespond, onExit }) {
   const selectedResponse = response ? RESPONSES[response] : null
 
   return (
     <div className="scene final-scene">
+      <ExitControl onExit={onExit} />
       <div className="scene__kevin">
         <Kevin expression={selectedResponse?.expression ?? 'embarrassed'} size="lg" />
       </div>

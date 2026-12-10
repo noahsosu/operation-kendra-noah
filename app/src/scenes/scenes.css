@@ -1,0 +1,146 @@
+/*
+  Shared layout for every scene. Scene-specific files only add what's
+  actually unique to them (e.g. QuestionnaireScene's option buttons) —
+  this file exists so the common "centered column, Kevin up top, body,
+  actions" shape isn't redefined five times.
+*/
+
+.scene {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-lg);
+  min-height: 100svh;
+  width: 100%;
+  max-width: var(--max-width-content);
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg);
+  text-align: center;
+  background: var(--color-cream);
+}
+
+.scene__kevin {
+  display: flex;
+  justify-content: center;
+}
+
+.scene__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+}
+
+.scene__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.scene__text {
+  font-family: var(--font-body);
+  color: var(--color-ink-soft);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.scene__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+  margin-top: auto;
+}
+
+.primary-button {
+  background: var(--color-rose);
+  color: var(--color-surface);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: var(--space-sm) var(--space-xl);
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-soft),
+    background var(--duration-fast) var(--ease-soft);
+}
+
+.primary-button:hover {
+  background: var(--color-rose-deep);
+}
+
+.primary-button:active {
+  transform: scale(0.98);
+}
+
+.nav-button {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: var(--space-xs) var(--space-lg);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  transition: opacity var(--duration-fast) var(--ease-soft);
+}
+
+.nav-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.questionnaire__nav {
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.question-kevin-intro {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+  font-style: italic;
+  margin: 0;
+}
+
+.question-prompt {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.question-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.question-option {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-soft),
+    background var(--duration-fast) var(--ease-soft);
+}
+
+.question-option:hover {
+  border-color: var(--color-rose);
+}
+
+.question-option--selected {
+  border-color: var(--color-rose-deep);
+  background: var(--color-blush-soft);
+}

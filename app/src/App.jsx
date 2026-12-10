@@ -1,122 +1,63 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useExperienceState, SCENES } from './state/experienceState'
+import { compareAnswers } from './lib/scoring'
+import { NOAH_ANSWERS } from './data/noahAnswers'
+import WelcomeScene from './scenes/WelcomeScene'
+import IntroScene from './scenes/IntroScene'
+import CharacterIntroScene from './scenes/CharacterIntroScene'
+import QuestionnaireScene from './scenes/QuestionnaireScene'
+import ResultsPlaceholderScene from './scenes/ResultsPlaceholderScene'
+import ExitScene from './scenes/ExitScene'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { state, dispatch } = useExperienceState()
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+  const handleAdvance = () => dispatch({ type: 'ADVANCE_SCENE' })
+  const handleExit = () => dispatch({ type: 'EXIT' })
+  const handleAnswer = (questionId, optionId) =>
+    dispatch({ type: 'ANSWER', payload: { questionId, optionId } })
+  const handleSkip = () => dispatch({ type: 'SKIP' })
+  const handleBack = () => dispatch({ type: 'BACK' })
 
-      <div className="ticks"></div>
+  // The one, clearly defined place the scoring result is computed. The
+  // reducer itself never imports or calls compareAnswers() — it only ever
+  // receives this already-computed, plain result object as a payload.
+  const handleComplete = (finalAnswers) => {
+    const result = compareAnswers(finalAnswers, NOAH_ANSWERS)
+    dispatch({ type: 'COMPLETE', payload: result })
+  }
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+  switch (state.scene) {
+    case SCENES.WELCOME:
+      return <WelcomeScene onAdvance={handleAdvance} onExit={handleExit} />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    case SCENES.INTRO:
+      return <IntroScene onAdvance={handleAdvance} onExit={handleExit} />
+
+    case SCENES.CHARACTERS:
+      return <CharacterIntroScene onAdvance={handleAdvance} onExit={handleExit} />
+
+    case SCENES.QUESTIONNAIRE:
+      return (
+        <QuestionnaireScene
+          answers={state.answers}
+          currentQuestionIndex={state.currentQuestionIndex}
+          onAnswer={handleAnswer}
+          onSkip={handleSkip}
+          onBack={handleBack}
+          onComplete={handleComplete}
+          onExit={handleExit}
+        />
+      )
+
+    case SCENES.RESULTS:
+      return <ResultsPlaceholderScene result={state.result} onExit={handleExit} />
+
+    case SCENES.EXITED:
+      return <ExitScene />
+
+    default:
+      return null
+  }
 }
 
 export default App

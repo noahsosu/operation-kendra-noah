@@ -1,0 +1,17 @@
+.exit-control {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  background: transparent;
+  border: none;
+  color: var(--color-ink-soft);
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: var(--space-xs);
+}
+
+.exit-control:hover {
+  color: var(--color-ink);
+}

@@ -13,7 +13,7 @@ export const SCENES = {
   EXITED: 'exited',
 }
 
-const initialState = {
+export const initialState = {
   scene: SCENES.WELCOME,
   currentQuestionIndex: 0,
   answers: {},
@@ -21,7 +21,7 @@ const initialState = {
   finalResponse: null,
 }
 
-function experienceReducer(state, action) {
+export function experienceReducer(state, action) {
   switch (action.type) {
     case 'ADVANCE_SCENE': {
       const index = SCENE_ORDER.indexOf(state.scene)

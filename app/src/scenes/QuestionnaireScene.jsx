@@ -50,7 +50,10 @@ export default function QuestionnaireScene({
 
   function advanceWith(optionId) {
     if (isLastQuestion) {
-      const finalAnswers = { ...answers }\n      if (optionId) finalAnswers[question.id] = optionId\n      else delete finalAnswers[question.id]\n      onComplete(finalAnswers)
+      const finalAnswers = { ...answers }
+      if (optionId) finalAnswers[question.id] = optionId
+      else delete finalAnswers[question.id]
+      onComplete(finalAnswers)
     } else if (optionId) {
       onAnswer(question.id, optionId)
     } else {

@@ -6,6 +6,7 @@ import IntroScene from './scenes/IntroScene'
 import CharacterIntroScene from './scenes/CharacterIntroScene'
 import QuestionnaireScene from './scenes/QuestionnaireScene'
 import ResultsPlaceholderScene from './scenes/ResultsPlaceholderScene'
+import FinalMessageScene from './scenes/FinalMessageScene'
 import ExitScene from './scenes/ExitScene'
 
 function App() {
@@ -17,10 +18,6 @@ function App() {
     dispatch({ type: 'ANSWER', payload: { questionId, optionId } })
   const handleSkip = () => dispatch({ type: 'SKIP' })
   const handleBack = () => dispatch({ type: 'BACK' })
-
-  // The one, clearly defined place the scoring result is computed. The
-  // reducer itself never imports or calls compareAnswers() — it only ever
-  // receives this already-computed, plain result object as a payload.
   const handleComplete = (finalAnswers) => {
     const result = compareAnswers(finalAnswers, NOAH_ANSWERS)
     dispatch({ type: 'COMPLETE', payload: result })
@@ -29,13 +26,10 @@ function App() {
   switch (state.scene) {
     case SCENES.WELCOME:
       return <WelcomeScene onAdvance={handleAdvance} onExit={handleExit} />
-
     case SCENES.INTRO:
       return <IntroScene onAdvance={handleAdvance} onExit={handleExit} />
-
     case SCENES.CHARACTERS:
       return <CharacterIntroScene onAdvance={handleAdvance} onExit={handleExit} />
-
     case SCENES.QUESTIONNAIRE:
       return (
         <QuestionnaireScene
@@ -48,13 +42,23 @@ function App() {
           onExit={handleExit}
         />
       )
-
     case SCENES.RESULTS:
-      return <ResultsPlaceholderScene result={state.result} onExit={handleExit} />
-
+      return (
+        <ResultsPlaceholderScene
+          result={state.result}
+          onContinue={() => dispatch({ type: 'CONTINUE_TO_FINAL' })}
+          onExit={handleExit}
+        />
+      )
+    case SCENES.FINAL:
+      return (
+        <FinalMessageScene
+          response={state.finalResponse}
+          onRespond={(choice) => dispatch({ type: 'FINAL_RESPONSE', payload: choice })}
+        />
+      )
     case SCENES.EXITED:
       return <ExitScene />
-
     default:
       return null
   }

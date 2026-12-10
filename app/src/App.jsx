@@ -59,6 +59,7 @@ function App() {
         <FinalMessageScene
           response={state.finalResponse}
           onRespond={(choice) => dispatch({ type: 'FINAL_RESPONSE', payload: choice })}
+          onExit={handleExit}
         />
       )
     case SCENES.EXITED:

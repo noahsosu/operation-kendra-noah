@@ -1,0 +1,40 @@
+.kevin {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: var(--kevin-size, 160px);
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+}
+
+.kevin__image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.kevin--sm {
+  --kevin-size: 96px;
+}
+.kevin--md {
+  --kevin-size: 160px;
+}
+.kevin--lg {
+  --kevin-size: 240px;
+}
+.kevin--xl {
+  --kevin-size: 320px;
+}
+
+/* Keep the larger sizes from overwhelming a phone-width viewport
+   (Galaxy A16 and similar, ~360-412px wide). */
+@media (max-width: 480px) {
+  .kevin--lg {
+    --kevin-size: 190px;
+  }
+  .kevin--xl {
+    --kevin-size: 240px;
+  }
+}

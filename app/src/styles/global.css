@@ -1,0 +1,51 @@
+/*
+  Global baseline for Operation: Kendra & Noah.
+  Scoped to true cross-cutting concerns only — scene/component-level styling
+  lives with the components themselves (from M2 onward).
+  This file is additive: it is imported by index.css but does not remove or
+  override any of the existing scaffold rules below it.
+*/
+
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-rose-deep);
+  outline-offset: 2px;
+}
+
+/* Respect prefers-reduced-motion everywhere, per spec. Framer Motion
+   components should also check this directly (see hooks/useReducedMotion.js
+   in a later milestone) for cases that need to skip motion entirely rather
+   than just shorten it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

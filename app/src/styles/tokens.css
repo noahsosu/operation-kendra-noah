@@ -1,0 +1,72 @@
+/*
+  Design tokens for Operation: Kendra & Noah.
+  Single source of truth for color, type, spacing, radius, shadow and motion.
+  Nothing in here is applied yet outside this file — components consume these
+  custom properties starting in M2.
+*/
+
+:root {
+  /* ---- Color: cream / blush / rose / dark contrast ---- */
+  --color-cream: #fbf4ec;
+  --color-cream-soft: #f7ece1;
+  --color-surface: #ffffff;
+  --color-surface-alt: #fff9f4;
+
+  --color-blush: #f4c6d1;
+  --color-blush-soft: #fadce4;
+
+  --color-rose: #d46a80;
+  --color-rose-deep: #b2495f;
+  --color-rose-dark: #8a2e43;
+
+  --color-ink: #2b2130;
+  --color-ink-soft: #5c4b5e;
+  --color-border: rgba(43, 33, 48, 0.08);
+
+  --color-success: #6e9b6b;
+  --color-warning: #d9a441;
+
+  /* ---- Typography ---- */
+  /* System-stack placeholders for now — swap in a licensed/Google font later
+     without touching any component, by editing these two lines only. */
+  --font-display: ui-serif, Georgia, 'Times New Roman', serif;
+  --font-body: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.25rem;
+  --fs-3xl: 2.75rem;
+
+  /* ---- Spacing scale ---- */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+
+  /* ---- Radius (rounded cards) ---- */
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  /* ---- Shadow ---- */
+  --shadow-soft: 0 10px 30px rgba(138, 46, 67, 0.08);
+  --shadow-card: 0 18px 45px rgba(138, 46, 67, 0.12);
+
+  /* ---- Motion (soft transitions) ---- */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 280ms;
+  --duration-slow: 480ms;
+
+  /* ---- Layout ---- */
+  --max-width-content: 480px;
+}

@@ -1,3 +1,12 @@
+/*
+  New design system (M1) — imported first so it's available everywhere.
+  Everything below this line is the original Vite scaffold, left in place
+  on purpose: App.jsx/App.css still reference these variables and will be
+  replaced together with the scene router in a later milestone, not here.
+*/
+@import './styles/tokens.css';
+@import './styles/global.css';
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;

@@ -36,8 +36,15 @@ function experienceReducer(state, action) {
         currentQuestionIndex: state.currentQuestionIndex + 1,
       }
     }
-    case 'SKIP':
-      return { ...state, currentQuestionIndex: state.currentQuestionIndex + 1 }
+    case 'SKIP': {
+      const answers = { ...state.answers }
+      if (action.payload?.questionId) delete answers[action.payload.questionId]
+      return {
+        ...state,
+        answers,
+        currentQuestionIndex: state.currentQuestionIndex + 1,
+      }
+    }
     case 'BACK':
       if (state.currentQuestionIndex <= 0) return state
       return { ...state, currentQuestionIndex: state.currentQuestionIndex - 1 }

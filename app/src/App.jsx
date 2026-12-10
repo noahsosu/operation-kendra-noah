@@ -17,7 +17,8 @@ function App() {
   const handleExit = () => dispatch({ type: 'EXIT' })
   const handleAnswer = (questionId, optionId) =>
     dispatch({ type: 'ANSWER', payload: { questionId, optionId } })
-  const handleSkip = () => dispatch({ type: 'SKIP' })
+  const handleSkip = (questionId) =>
+    dispatch({ type: 'SKIP', payload: { questionId } })
   const handleBack = () => dispatch({ type: 'BACK' })
   const handleComplete = (finalAnswers) => {
     const result = compareAnswers(finalAnswers, NOAH_ANSWERS)

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Kevin from '../components/kevin/Kevin'
 import ExitControl from '../components/ui/ExitControl'
@@ -20,39 +20,72 @@ export default function QuestionnaireScene({
 }) {
   const prefersReducedMotion = useReducedMotion()
   const [pendingOptionId, setPendingOptionId] = useState(null)
+  const selectionLockRef = useRef(false)
+  const timerRef = useRef(null)
 
   const question = QUESTIONS[currentQuestionIndex]
+
+  useEffect(() => () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current)
+  }, [])
+
+  // Defensive fallback: never render a broken question if state is stale.
+  if (!question) {
+    return (
+      <div className="scene">
+        <ExitControl onExit={onExit} />
+        <div className="scene__kevin"><Kevin expression="suspicious" size="md" /></div>
+        <div className="scene__body">
+          <h1 className="scene__title">The case needs a reset</h1>
+          <p className="scene__text">That question could not be found. Please leave the investigation and start again.</p>
+        </div>
+      </div>
+    )
+  }
+
   const isFirstQuestion = currentQuestionIndex === 0
   const isLastQuestion = currentQuestionIndex === QUESTIONS.length - 1
+  const isPending = pendingOptionId !== null
   const selectedOptionId = pendingOptionId ?? answers[question.id] ?? null
 
   function advanceWith(optionId) {
     if (isLastQuestion) {
-      // The final question: hand the complete answer set to the one,
-      // clearly defined completion handler (App.jsx's handleComplete) —
-      // this component never calls compareAnswers() itself.
       onComplete(optionId ? { ...answers, [question.id]: optionId } : answers)
     } else if (optionId) {
       onAnswer(question.id, optionId)
     } else {
       onSkip()
     }
+
+    selectionLockRef.current = false
     setPendingOptionId(null)
+    timerRef.current = null
   }
 
   function handleSelect(optionId) {
-    if (pendingOptionId) return // ignore a second tap while one is settling
+    if (selectionLockRef.current) return
+    selectionLockRef.current = true
     setPendingOptionId(optionId)
+
     if (prefersReducedMotion) {
       advanceWith(optionId)
     } else {
-      setTimeout(() => advanceWith(optionId), SELECTION_PAUSE_MS)
+      timerRef.current = window.setTimeout(
+        () => advanceWith(optionId),
+        SELECTION_PAUSE_MS,
+      )
     }
   }
 
   function handleSkip() {
-    if (pendingOptionId) return
+    if (selectionLockRef.current) return
+    selectionLockRef.current = true
     advanceWith(null)
+  }
+
+  function handleBack() {
+    if (selectionLockRef.current) return
+    onBack()
   }
 
   return (
@@ -83,6 +116,8 @@ export default function QuestionnaireScene({
                     ? 'question-option question-option--selected'
                     : 'question-option'
                 }
+                aria-pressed={option.id === selectedOptionId}
+                disabled={isPending}
                 onClick={() => handleSelect(option.id)}
               >
                 {option.text}
@@ -95,12 +130,17 @@ export default function QuestionnaireScene({
         <button
           type="button"
           className="nav-button"
-          onClick={onBack}
-          disabled={isFirstQuestion}
+          onClick={handleBack}
+          disabled={isFirstQuestion || isPending}
         >
           Back
         </button>
-        <button type="button" className="nav-button" onClick={handleSkip}>
+        <button
+          type="button"
+          className="nav-button"
+          onClick={handleSkip}
+          disabled={isPending}
+        >
           Skip
         </button>
       </div>

@@ -1,8 +1,5 @@
 /*
-  Shared layout for every scene. Scene-specific files only add what's
-  actually unique to them (e.g. QuestionnaireScene's option buttons) —
-  this file exists so the common "centered column, Kevin up top, body,
-  actions" shape isn't redefined five times.
+  Shared scene layout and M7/M8 result presentation.
 */
 
 .scene {
@@ -22,125 +19,47 @@
   background: var(--color-cream);
 }
 
-.scene__kevin {
-  display: flex;
-  justify-content: center;
-}
+.scene__kevin { display: flex; justify-content: center; }
+.scene__body { display: flex; flex-direction: column; gap: var(--space-md); width: 100%; }
+.scene__title { font-family: var(--font-display); font-size: var(--fs-2xl); color: var(--color-ink); margin: 0; }
+.scene__text { font-family: var(--font-body); color: var(--color-ink-soft); line-height: 1.6; margin: 0; }
+.scene__actions { display: flex; flex-direction: column; gap: var(--space-sm); width: 100%; margin-top: auto; }
+.primary-button { background: var(--color-rose); color: var(--color-surface); border: none; border-radius: var(--radius-pill); padding: var(--space-sm) var(--space-xl); font-family: var(--font-body); font-size: var(--fs-md); cursor: pointer; transition: transform var(--duration-fast) var(--ease-soft), background var(--duration-fast) var(--ease-soft); }
+.primary-button:hover { background: var(--color-rose-deep); }
+.primary-button:active { transform: scale(0.98); }
+.nav-button { background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-pill); padding: var(--space-xs) var(--space-lg); font-family: var(--font-body); font-size: var(--fs-sm); color: var(--color-ink-soft); cursor: pointer; transition: opacity var(--duration-fast) var(--ease-soft); }
+.nav-button:disabled { opacity: 0.35; cursor: not-allowed; }
+.questionnaire__nav { flex-direction: row; justify-content: space-between; }
+.question-kevin-intro { font-family: var(--font-body); font-size: var(--fs-sm); color: var(--color-ink-soft); font-style: italic; margin: 0; }
+.question-prompt { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--color-ink); margin: 0; }
+.question-options { display: flex; flex-direction: column; gap: var(--space-sm); }
+.question-option { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-md); font-family: var(--font-body); font-size: var(--fs-base); color: var(--color-ink); text-align: left; cursor: pointer; transition: border-color var(--duration-fast) var(--ease-soft), background var(--duration-fast) var(--ease-soft); }
+.question-option:hover { border-color: var(--color-rose); }
+.question-option--selected { border-color: var(--color-rose-deep); background: var(--color-blush-soft); }
 
-.scene__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  width: 100%;
-}
-
-.scene__title {
-  font-family: var(--font-display);
-  font-size: var(--fs-2xl);
-  color: var(--color-ink);
-  margin: 0;
-}
-
-.scene__text {
-  font-family: var(--font-body);
-  color: var(--color-ink-soft);
-  line-height: 1.6;
-  margin: 0;
-}
-
-.scene__actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  width: 100%;
-  margin-top: auto;
-}
-
-.primary-button {
-  background: var(--color-rose);
-  color: var(--color-surface);
-  border: none;
-  border-radius: var(--radius-pill);
-  padding: var(--space-sm) var(--space-xl);
-  font-family: var(--font-body);
-  font-size: var(--fs-md);
-  cursor: pointer;
-  transition:
-    transform var(--duration-fast) var(--ease-soft),
-    background var(--duration-fast) var(--ease-soft);
-}
-
-.primary-button:hover {
-  background: var(--color-rose-deep);
-}
-
-.primary-button:active {
-  transform: scale(0.98);
-}
-
-.nav-button {
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  padding: var(--space-xs) var(--space-lg);
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  color: var(--color-ink-soft);
-  cursor: pointer;
-  transition: opacity var(--duration-fast) var(--ease-soft);
-}
-
-.nav-button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.questionnaire__nav {
-  flex-direction: row;
-  justify-content: space-between;
-}
-
-.question-kevin-intro {
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  color: var(--color-ink-soft);
-  font-style: italic;
-  margin: 0;
-}
-
-.question-prompt {
-  font-family: var(--font-display);
-  font-size: var(--fs-lg);
-  color: var(--color-ink);
-  margin: 0;
-}
-
-.question-options {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.question-option {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-md);
-  font-family: var(--font-body);
-  font-size: var(--fs-base);
-  color: var(--color-ink);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease-soft),
-    background var(--duration-fast) var(--ease-soft);
-}
-
-.question-option:hover {
-  border-color: var(--color-rose);
-}
-
-.question-option--selected {
-  border-color: var(--color-rose-deep);
-  background: var(--color-blush-soft);
-}
+.results-scene { text-align: left; }
+.results-scene .scene__kevin, .results-scene .scene__title { text-align: center; }
+.results-eyebrow { margin: 0; color: var(--color-rose-deep); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.14em; text-align: center; }
+.score-card { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-lg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-soft); text-align: center; }
+.score-card__label { color: var(--color-ink-soft); font-size: var(--fs-xs); letter-spacing: 0.12em; font-weight: 700; }
+.score-card__number { color: var(--color-rose-dark); font-family: var(--font-display); font-size: clamp(3.5rem, 18vw, 5rem); line-height: 1; }
+.score-card__number span { font-size: 0.45em; }
+.score-card__verdict { color: var(--color-ink); font-family: var(--font-display); font-size: var(--fs-lg); }
+.score-card__note { color: var(--color-ink-soft); font-size: var(--fs-xs); line-height: 1.5; margin: 0; }
+.results-section { display: flex; flex-direction: column; gap: var(--space-sm); }
+.results-section__title { margin: 0; color: var(--color-ink); font-family: var(--font-display); font-size: var(--fs-lg); }
+.category-score { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.category-score__heading { display: flex; justify-content: space-between; gap: var(--space-sm); color: var(--color-ink-soft); font-size: var(--fs-sm); }
+.category-score__heading strong { color: var(--color-ink); }
+.category-score__track { height: 8px; width: 100%; overflow: hidden; border-radius: var(--radius-pill); background: var(--color-blush-soft); }
+.category-score__fill { height: 100%; border-radius: inherit; background: var(--color-rose); transition: width var(--duration-base) var(--ease-soft); }
+.evidence-list { display: flex; flex-direction: column; gap: var(--space-sm); list-style: none; padding: 0; margin: 0; }
+.evidence-list li { display: flex; flex-direction: column; gap: var(--space-2xs); padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-ink-soft); font-size: var(--fs-sm); line-height: 1.45; }
+.evidence-list li strong { color: var(--color-ink); font-weight: 600; }
+.evidence-empty, .results-footnote { color: var(--color-ink-soft); font-size: var(--fs-sm); line-height: 1.5; margin: 0; }
+.kevin-confession { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-md); background: var(--color-cream-soft); color: var(--color-ink-soft); font-size: var(--fs-sm); line-height: 1.5; text-align: left; }
+.kevin-confession p { margin: 0; }
+.final-question { margin: var(--space-sm) 0 0; color: var(--color-ink); font-family: var(--font-display); font-size: var(--fs-lg); }
+.final-choices { margin-top: var(--space-md); }
+.final-signoff { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--color-ink); }
+@media (max-width: 380px) { .scene { padding-inline: var(--space-md); } .kevin-confession { align-items: flex-start; } }

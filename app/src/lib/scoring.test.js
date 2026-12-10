@@ -181,3 +181,17 @@ describe('compareAnswers — this module produces a single, undisguised score', 
     expect(result.rawScore).toBe(0)
   })
 })
+
+describe('compareAnswers — scoring invariants', () => {
+  it('returns the same compatibility values when the two answer sets are swapped', () => {
+    const first = Object.fromEntries(QUESTIONS.map((q, index) => [q.id, q.options[index % 4].id]))
+    const second = Object.fromEntries(QUESTIONS.map((q, index) => [q.id, q.options[(index + 2) % 4].id]))
+    const forward = compareAnswers(first, second)
+    const reverse = compareAnswers(second, first)
+
+    expect(forward.rawScore).toBe(reverse.rawScore)
+    expect(forward.comparisons.map((item) => item.compatibility)).toEqual(
+      reverse.comparisons.map((item) => item.compatibility),
+    )
+  })
+})

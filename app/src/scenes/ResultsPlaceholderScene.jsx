@@ -105,6 +105,7 @@ export default function ResultsPlaceholderScene({ result, onContinue, onExit }) 
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={category.score ?? 0}
+                aria-valuetext={category.score === null ? 'No answers recorded' : `${category.score}%`}
               >
                 <div
                   className="category-score__fill"

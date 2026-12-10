@@ -14,7 +14,7 @@
   width: 100%;
   max-width: var(--max-width-content);
   margin: 0 auto;
-  padding: var(--space-xl) var(--space-lg);
+  padding: calc(var(--space-xl) + env(safe-area-inset-top)) var(--space-lg) calc(var(--space-xl) + env(safe-area-inset-bottom));
   text-align: center;
   background: var(--color-cream);
 }

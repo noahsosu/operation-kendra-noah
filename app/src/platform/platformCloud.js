@@ -109,9 +109,9 @@ async function removeExperienceImage(userId, experienceId, slot, session) {
   await parseResponse(response)
 }
 
-async function uploadExperienceImage(dataUrl, userId, experienceId, slot, session) {
+async function uploadExperienceImage(dataUrl, userId, experienceId, slot, session, existingUrl) {
   if (!dataUrl) {
-    await removeExperienceImage(userId, experienceId, slot, session)
+    if (existingUrl) await removeExperienceImage(userId, experienceId, slot, session)
     return null
   }
   if (!dataUrl.startsWith('data:image/')) return dataUrl
@@ -160,9 +160,9 @@ export async function saveCustomerExperience({ id, userId, draft, questions, ses
 
   const images = draft.images || {}
   const uploaded = {
-    cover_image_url: await uploadExperienceImage(images.cover, userId, saved.id, 'cover', session),
-    creator_image_url: await uploadExperienceImage(images.creator, userId, saved.id, 'creator', session),
-    recipient_image_url: await uploadExperienceImage(images.recipient, userId, saved.id, 'recipient', session),
+    cover_image_url: await uploadExperienceImage(images.cover, userId, saved.id, 'cover', session, saved.cover_image_url),
+    creator_image_url: await uploadExperienceImage(images.creator, userId, saved.id, 'creator', session, saved.creator_image_url),
+    recipient_image_url: await uploadExperienceImage(images.recipient, userId, saved.id, 'recipient', session, saved.recipient_image_url),
   }
   const imageUpdate = await fetch(`${SUPABASE_URL}/rest/v1/experiences?id=eq.${saved.id}`, {
     method: 'PATCH',

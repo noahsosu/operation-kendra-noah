@@ -453,7 +453,7 @@ begin
 
   select jsonb_build_object(
     'stats', jsonb_build_object(
-      'users', (select count(*) from auth.users),
+      'users', (select count(*) from auth.users where coalesce(raw_app_meta_data ->> 'role', '') <> 'admin'),
       'experiences', (select count(*) from public.experiences),
       'responses', (select count(*) from public.recipient_responses),
       'pendingQuestions', (select count(*) from public.platform_question_suggestions where status = 'pending'),
@@ -470,6 +470,7 @@ begin
       ) order by auth_user.created_at desc)
       from auth.users as auth_user
       left join public.platform_user_controls as control on control.user_id = auth_user.id
+      where coalesce(auth_user.raw_app_meta_data ->> 'role', '') <> 'admin'
     ), '[]'::jsonb),
     'experiences', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -712,6 +713,12 @@ begin
   end if;
   if p_user_id = auth.uid() then
     raise exception 'You cannot suspend your own platform-owner account.';
+  end if;
+  if exists (
+    select 1 from auth.users
+    where id = p_user_id and coalesce(raw_app_meta_data ->> 'role', '') = 'admin'
+  ) then
+    raise exception 'Platform administrator accounts cannot be suspended from customer controls.';
   end if;
   if not exists (select 1 from auth.users where id = p_user_id) then
     raise exception 'Customer account not found.';

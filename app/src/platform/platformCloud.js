@@ -175,15 +175,12 @@ export async function saveCustomerExperience({ id, userId, draft, questions, ses
 
 export async function publishCustomerExperience(experienceId, session) {
   requireCloudConfig()
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/experiences?id=eq.${encodeURIComponent(experienceId)}`, {
-    method: 'PATCH',
-    headers: authHeaders(session, { Prefer: 'return=representation' }),
-    body: JSON.stringify({ status: 'published', published_at: new Date().toISOString() }),
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/publish_customer_experience`, {
+    method: 'POST',
+    headers: authHeaders(session),
+    body: JSON.stringify({ p_experience_id: experienceId }),
   })
-  const rows = await parseResponse(response)
-  const row = Array.isArray(rows) ? rows[0] : rows
-  if (!row?.public_token) throw new Error('The experience could not be published.')
-  return { id: row.id, publicToken: row.public_token, status: row.status }
+  return parseResponse(response)
 }
 
 export async function deleteCustomerExperience(experienceId, userId, session) {

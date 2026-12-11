@@ -13,6 +13,7 @@ import ExitScene from './scenes/ExitScene'
 import AdminDashboard from './scenes/AdminDashboard'
 import PlatformApp from './platform/PlatformApp'
 import RecipientExperience from './platform/RecipientExperience'
+import ExperienceResults from './platform/ExperienceResults'
 
 function createSubmissionId() {
   if (window.crypto?.randomUUID) return window.crypto.randomUUID()
@@ -27,6 +28,8 @@ function App() {
   if (path === '/admin') return <AdminDashboard />
   const recipientMatch = path.match(/^\/(?:experience|e)\/([^/]+)$/)
   if (recipientMatch) return <RecipientExperience token={decodeURIComponent(recipientMatch[1])} />
+  const resultsMatch = path.match(/^\/results\/([^/]+)$/)
+  if (resultsMatch) return <ExperienceResults experienceId={decodeURIComponent(resultsMatch[1])} />
   if (['/platform', '/dashboard', '/create', '/login', '/register', '/settings'].includes(path)) {
     return <PlatformApp route={path} />
   }

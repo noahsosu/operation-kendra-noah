@@ -24,6 +24,7 @@ function readDraft(storageKey = STORAGE_KEY) {
 
 function PlatformApp({ route }) {
   const [draft, setDraft] = useState(EMPTY_DRAFT)
+  const [draftOwnerId, setDraftOwnerId] = useState(null)
   const [expandedCategory, setExpandedCategory] = useState('communication')
   const [showCustomForm, setShowCustomForm] = useState(false)
   const [customPrompt, setCustomPrompt] = useState('')
@@ -40,12 +41,13 @@ function PlatformApp({ route }) {
   useEffect(() => {
     if (!user?.id) return
     setDraft(readDraft(`${STORAGE_KEY}:${user.id}`))
+    setDraftOwnerId(user.id)
   }, [user?.id])
 
   useEffect(() => {
-    if (!user?.id) return
+    if (!user?.id || draftOwnerId !== user.id) return
     localStorage.setItem(`${STORAGE_KEY}:${user.id}`, JSON.stringify(draft))
-  }, [draft, user?.id])
+  }, [draft, draftOwnerId, user?.id])
 
   useEffect(() => {
     let active = true

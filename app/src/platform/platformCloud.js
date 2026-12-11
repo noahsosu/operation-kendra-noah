@@ -48,7 +48,7 @@ export async function getPublicPlatformSettings() {
   requireCloudConfig()
   const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_platform_public_settings`, {
     method: 'POST',
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
     body: '{}',
   })
   return parseResponse(response)

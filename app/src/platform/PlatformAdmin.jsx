@@ -4,6 +4,7 @@ import { QUESTION_LIBRARY } from '../data/questionLibrary'
 import {
   isPlatformAdmin,
   loadPlatformAdminOverview,
+  archivePlatformExperience,
   savePlatformQuestion,
   deletePlatformQuestion,
   savePlatformSettings,
@@ -225,8 +226,8 @@ export default function PlatformAdmin() {
           )}
 
           {activeTab === 'experiences' && overview && (
-            <div className="platform-admin-table-wrap"><table><thead><tr><th>Experience</th><th>Owner</th><th>Created</th><th>Status</th><th>Responses</th></tr></thead><tbody>
-              {experiences.map((item) => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{item.ownerEmail}</td><td>{formatDate(item.createdAt)}</td><td>{item.status}</td><td>{item.responseCount ?? 0}</td></tr>)}
+            <div className="platform-admin-table-wrap"><table><thead><tr><th>Experience</th><th>Owner</th><th>Created</th><th>Status</th><th>Responses</th><th>Action</th></tr></thead><tbody>
+              {experiences.map((item) => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{item.ownerEmail}</td><td>{formatDate(item.createdAt)}</td><td>{item.status}</td><td>{item.responseCount ?? 0}</td><td>{item.status !== 'archived' && <button disabled={busyAction === item.id} onClick={() => runAdminAction(item.id, (token) => archivePlatformExperience(item.id, token))}>Archive</button>}</td></tr>)}
             </tbody></table>{experiences.length === 0 && <EmptyTable>No experiences found.</EmptyTable>}</div>
           )}
 

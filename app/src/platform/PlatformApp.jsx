@@ -76,8 +76,9 @@ function PlatformApp({ route }) {
       loadCustomerExperiences(user.id, readSession())
         .then((records) => {
           if (!active) return
-          setSavedDrafts(records)
-          const requested = records.find((item) => item.id === draftId)
+          const mergedRecords = [...records, ...localRecords.filter((local) => !records.some((cloud) => cloud.id === local.id))]
+          setSavedDrafts(mergedRecords)
+          const requested = mergedRecords.find((item) => item.id === draftId)
           if (requested) {
             setDraft(requested.data)
             setDraftId(requested.id)
@@ -263,6 +264,7 @@ function PlatformApp({ route }) {
   }
 
   async function saveDraft() {
+    const previousId = draftId
     if (!draft.title.trim()) { setDraftError('Give your experience a title before saving.'); return null }
     if (!draft.selectedIds.length) { setDraftError('Select at least one question before saving.'); return null }
     let record = null
@@ -289,9 +291,7 @@ function PlatformApp({ route }) {
       const existing = savedDrafts.find((item) => item.id === id)
       record = { id, title: draft.title.trim(), data: draft, status: 'draft', updatedAt: now, createdAt: existing?.createdAt || now }
     }
-    setSavedDrafts((items) => items.some((item) => item.id === id)
-      ? items.map((item) => item.id === id ? record : item)
-      : [record, ...items])
+    setSavedDrafts((items) => [record, ...items.filter((item) => item.id !== id && item.id !== previousId)])
     setDraftId(id)
     setPublishedLink('')
     setDraftError('')
@@ -310,10 +310,26 @@ function PlatformApp({ route }) {
     window.history.pushState({}, '', '/create')
   }
 
-  function duplicateExperience(record) {
+  async function duplicateExperience(record) {
     const now = new Date().toISOString()
     const title = `${record.title} (copy)`
     const copy = { ...record, id: `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, status: 'draft', publicToken: null, data: { ...record.data, title }, createdAt: now, updatedAt: now }
+    if (cloudReady && user?.id) {
+      try {
+        const questionPool = [...new Map([...sharedQuestions, ...(record.data.questionSnapshots || []), ...(record.data.customQuestions || [])].map((question) => [question.id, question])).values()]
+        const cloudCopy = await saveCustomerExperience({
+          id: null,
+          userId: user.id,
+          draft: copy.data,
+          questions: questionPool.filter((question) => copy.data.selectedIds.includes(question.id)),
+          session: readSession(),
+        })
+        setSavedDrafts((items) => [cloudCopy, ...items])
+        return
+      } catch (error) {
+        setAccountNotice(`The copy was saved locally because cloud duplication failed. ${error.message || ''}`)
+      }
+    }
     setSavedDrafts((items) => [copy, ...items])
   }
   async function deleteExperience(id) {

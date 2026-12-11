@@ -26,9 +26,8 @@ async function adminRpc(name, payload, accessToken) {
   return data
 }
 
-// M10 supplies the SECURITY DEFINER RPCs. Each function must independently
-// verify auth.uid() and app_metadata.role='admin'; the UI role check is not
-// a security boundary.
+// Each SECURITY DEFINER RPC independently verifies the authenticated
+// app-metadata administrator role; the UI role check is not a security boundary.
 export function loadPlatformAdminOverview(accessToken) {
   return adminRpc('get_platform_admin_overview', {}, accessToken)
 }

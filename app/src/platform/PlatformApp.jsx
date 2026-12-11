@@ -282,6 +282,7 @@ function PlatformApp({ route }) {
     if (!draft.title.trim()) { setDraftError('Give your experience a title before saving.'); return null }
     if (!draft.selectedIds.length) { setDraftError('Select at least one question before saving.'); return null }
     let record = null
+    let preservePrevious = false
     let id = draftId || `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
     if (isCloudDataConfigured && user?.id) {
       try {
@@ -297,6 +298,12 @@ function PlatformApp({ route }) {
         setCloudReady(true)
         setAccountNotice('Draft saved to your account.')
       } catch (error) {
+        // Keep failed edits to an existing cloud draft as a separate local
+        // copy. Otherwise the cloud version would win during the next merge.
+        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(previousId || '')) {
+          id = `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+          preservePrevious = true
+        }
         setAccountNotice(`Cloud sync is not ready yet. This draft was saved in this browser instead. ${error.message || ''}`)
       }
     }
@@ -305,7 +312,7 @@ function PlatformApp({ route }) {
       const existing = savedDrafts.find((item) => item.id === id)
       record = { id, title: draft.title.trim(), data: draft, status: 'draft', updatedAt: now, createdAt: existing?.createdAt || now }
     }
-    setSavedDrafts((items) => [record, ...items.filter((item) => item.id !== id && item.id !== previousId)])
+    setSavedDrafts((items) => [record, ...items.filter((item) => item.id !== id && (preservePrevious || item.id !== previousId))])
     setDraftId(id)
     setPublishedLink('')
     setDraftError('')

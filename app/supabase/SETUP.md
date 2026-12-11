@@ -107,7 +107,7 @@ After the migration, visit `/platform-admin` and sign in. The first successful a
 - Customer results are returned only after the database function verifies `auth.uid() = owner_id`.
 - Administrator RPCs independently verify `app_metadata.role = 'admin'`. The browser role check is only a UI guard.
 - Suspended accounts are blocked from customer data operations by RLS and storage policies.
-- The public image bucket permits public image reads. Upload, replacement and deletion are restricted to the signed-in owner folder.
+- The image bucket is public so recipients can load images without an account. This means uploaded draft images are also retrievable by anyone who obtains the direct image URL, even before publication. Upload only photos you are comfortable sharing. Upload, replacement and deletion are restricted to the signed-in owner folder.
 - Registration and maintenance settings are checked by the registration interface and by a database trigger on `auth.users`, so direct Auth API sign-ups are also blocked when registration is closed. Existing platform administrators can still be provisioned.
 
 ## Manual verification checklist

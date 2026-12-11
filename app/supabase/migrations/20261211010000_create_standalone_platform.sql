@@ -824,6 +824,7 @@ revoke all on function public.review_platform_report(uuid, text) from public, an
 revoke all on function public.set_customer_account_status(uuid, boolean) from public, anon, authenticated;
 revoke all on function public.update_platform_settings(jsonb) from public, anon, authenticated;
 
+revoke all on function public.is_platform_admin() from public, anon, authenticated;
 grant execute on function public.is_platform_admin() to authenticated;
 grant execute on function public.is_platform_user_suspended() to authenticated;
 grant execute on function public.get_public_experience(text) to anon, authenticated;
@@ -888,6 +889,7 @@ begin
 end;
 $$;
 
+revoke all on function public.publish_customer_experience(uuid) from public, anon, authenticated;
 grant execute on function public.get_customer_experience_results(uuid) to authenticated;
 grant execute on function public.publish_customer_experience(uuid) to authenticated;
 grant execute on function public.get_platform_public_settings() to anon, authenticated;

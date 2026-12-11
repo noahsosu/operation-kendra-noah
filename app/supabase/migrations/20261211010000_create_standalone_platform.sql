@@ -291,15 +291,15 @@ begin
       raise exception 'An answer has an invalid format.';
     end if;
     v_option_id := v_answer #>> '{}';
-    select item into v_question
-    from jsonb_array_elements(v_questions) as item
-    where item ->> 'id' = v_question_id;
+    select question_item.value into v_question
+    from jsonb_array_elements(v_questions) as question_item(value)
+    where question_item.value ->> 'id' = v_question_id;
     if v_question is null then
       raise exception 'An answer references a question that is not part of this experience.';
     end if;
     if not exists (
-      select 1 from jsonb_array_elements(v_question -> 'options') as option_item
-      where option_item ->> 'id' = v_option_id
+      select 1 from jsonb_array_elements(v_question -> 'options') as option_item(value)
+      where option_item.value ->> 'id' = v_option_id
     ) then
       raise exception 'An answer references an option that is not available for this question.';
     end if;
@@ -745,13 +745,13 @@ begin
     raise exception 'Choose at least one question before publishing.';
   end if;
 
-  for v_question in select value from jsonb_array_elements(v_experience.questions)
+  for v_question in select question_item.value from jsonb_array_elements(v_experience.questions) as question_item(value)
   loop
     v_question_id := v_question ->> 'id';
     v_answer_id := v_experience.creator_answers ->> v_question_id;
     if v_answer_id is null or not exists (
-      select 1 from jsonb_array_elements(v_question -> 'options') as option_item
-      where option_item ->> 'id' = v_answer_id
+      select 1 from jsonb_array_elements(v_question -> 'options') as option_item(value)
+      where option_item.value ->> 'id' = v_answer_id
     ) then
       raise exception 'Complete a valid answer for every selected question before publishing.';
     end if;

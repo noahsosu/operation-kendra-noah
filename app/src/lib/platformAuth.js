@@ -82,7 +82,7 @@ export async function getCurrentUser(session = readSession()) {
   try {
     const data = await authRequest('user', { method: 'GET', token: session.access_token })
     return data
-  } catch (error) {
+  } catch {
     if (session.expires_at && session.expires_at < Date.now()) {
       const refreshed = await refreshSession(session)
       if (refreshed?.access_token) return getCurrentUser(refreshed)

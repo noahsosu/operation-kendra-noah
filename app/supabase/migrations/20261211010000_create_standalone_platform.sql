@@ -598,6 +598,9 @@ as $$
 declare
   v_suggestion public.platform_question_suggestions%rowtype;
   v_question_id text;
+  v_option jsonb;
+  v_option_id text;
+  v_option_ids text[] := array[]::text[];
 begin
   if not public.is_platform_admin() then
     raise exception 'Platform administrator access is required.';
@@ -606,16 +609,40 @@ begin
     raise exception 'Invalid review status.';
   end if;
 
+  -- Suggestions are untrusted customer input. Only review a pending item once.
   update public.platform_question_suggestions
   set status = p_status, reviewed_at = now(), reviewed_by = auth.uid()
-  where id = p_suggestion_id
+  where id = p_suggestion_id and status = 'pending'
   returning * into v_suggestion;
 
   if v_suggestion.id is null then
-    raise exception 'Question suggestion not found.';
+    raise exception 'Pending question suggestion not found.';
   end if;
 
   if p_status = 'approved' then
+    if length(trim(v_suggestion.prompt)) not between 1 and 500
+      or jsonb_typeof(v_suggestion.options) <> 'array'
+      or jsonb_array_length(v_suggestion.options) not between 2 and 4 then
+      raise exception 'The suggestion does not contain a valid question and two to four answer options.';
+    end if;
+
+    for v_option in select value from jsonb_array_elements(v_suggestion.options)
+    loop
+      if jsonb_typeof(v_option) <> 'object'
+        or jsonb_typeof(v_option -> 'id') <> 'string'
+        or jsonb_typeof(v_option -> 'text') <> 'string' then
+        raise exception 'Every suggested answer option must contain a text ID and label.';
+      end if;
+
+      v_option_id := trim(v_option ->> 'id');
+      if length(v_option_id) not between 1 and 80
+        or length(trim(v_option ->> 'text')) not between 1 and 300
+        or v_option_id = any(v_option_ids) then
+        raise exception 'Suggested answer options must have unique IDs and non-empty labels.';
+      end if;
+      v_option_ids := array_append(v_option_ids, v_option_id);
+    end loop;
+
     v_question_id := 'suggestion-' || replace(v_suggestion.id::text, '-', '');
     insert into public.platform_questions (id, category, prompt, measures, options, sort_order, created_by)
     values (v_question_id, v_suggestion.category, v_suggestion.prompt, 'Customer suggestion approved by the platform owner.', v_suggestion.options, 9000, auth.uid())

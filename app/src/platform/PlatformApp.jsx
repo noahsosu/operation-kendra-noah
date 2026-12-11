@@ -158,8 +158,8 @@ function PlatformApp({ route }) {
 
 
   const allQuestions = useMemo(
-    () => [...sharedQuestions, ...draft.customQuestions],
-    [sharedQuestions, draft.customQuestions],
+    () => [...new Map([...sharedQuestions, ...(draft.questionSnapshots || []), ...(draft.customQuestions || [])].map((question) => [question.id, question])).values()],
+    [sharedQuestions, draft.questionSnapshots, draft.customQuestions],
   )
   const selectedQuestions = allQuestions.filter((question) => draft.selectedIds.includes(question.id))
 
@@ -249,7 +249,7 @@ function PlatformApp({ route }) {
   function duplicateExperience(record) {
     const now = new Date().toISOString()
     const title = `${record.title} (copy)`
-    const copy = { ...record, id: `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, data: { ...record.data, title }, createdAt: now, updatedAt: now }
+    const copy = { ...record, id: `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, status: 'draft', publicToken: null, data: { ...record.data, title }, createdAt: now, updatedAt: now }
     setSavedDrafts((items) => [copy, ...items])
   }
   async function deleteExperience(id) {
@@ -281,6 +281,7 @@ function PlatformApp({ route }) {
     try {
       const id = await saveDraft()
       if (!id) return
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) throw new Error('Cloud database setup is not complete. Your draft is saved locally, but it cannot be published yet.')
       const published = await publishCustomerExperience(id, readSession())
       const link = `${window.location.origin}/experience/${published.publicToken}`
       setPublishedLink(link)

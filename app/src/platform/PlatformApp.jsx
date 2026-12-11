@@ -3,7 +3,7 @@ import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionL
 import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, updateAccountName } from '../lib/platformAuth'
 import ExperienceImageFields from './ExperienceImageFields'
 import CreatorAnswerFields from './CreatorAnswerFields'
-import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, getPublicPlatformSettings } from './platformCloud'
+import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, createPlatformReport, getPublicPlatformSettings } from './platformCloud'
 import './platform.css'
 
 const STORAGE_KEY = 'connection-platform-prototype'
@@ -52,6 +52,10 @@ function PlatformApp({ route }) {
   const [suggestionOptions, setSuggestionOptions] = useState(['', '', '', ''])
   const [suggestionNotice, setSuggestionNotice] = useState('')
   const [suggestionBusy, setSuggestionBusy] = useState(false)
+  const [reportReason, setReportReason] = useState('Technical issue')
+  const [reportDetails, setReportDetails] = useState('')
+  const [reportNotice, setReportNotice] = useState('')
+  const [reportBusy, setReportBusy] = useState(false)
 
   useEffect(() => {
     if (!user?.id) return
@@ -185,6 +189,21 @@ function PlatformApp({ route }) {
       setSuggestionNotice(error.message || 'Could not submit your suggestion. Complete the Supabase setup first.')
     } finally {
       setSuggestionBusy(false)
+    }
+  }
+
+  async function submitPlatformReport(event) {
+    event.preventDefault()
+    setReportNotice('')
+    setReportBusy(true)
+    try {
+      await createPlatformReport({ reason: reportReason, details: reportDetails }, readSession())
+      setReportDetails('')
+      setReportNotice('Your report has been sent to the platform owner.')
+    } catch (error) {
+      setReportNotice(error.message || 'Could not send your report.')
+    } finally {
+      setReportBusy(false)
     }
   }
 
@@ -396,7 +415,7 @@ function PlatformApp({ route }) {
     return (
       <main className="dashboard-shell">
         <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link sidebar-link--active" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div><div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div><button className="sidebar-signout" onClick={handleLogout}>Log out</button></div></aside>
-        <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Settings</span><a href="/platform">View website ↗</a></header><div className="dashboard-content settings-content"><span className="platform-kicker">WORKSPACE PREFERENCES</span><h1>Make this space<br /><em>feel like yours.</em></h1><p className="dashboard-intro">Manage your profile and contribute ideas to the shared question library.</p><form className="settings-card settings-profile-form" onSubmit={saveProfile}><div><strong>Profile name</strong><p>Update the name displayed in your workspace.</p><input value={settingsName} onChange={(event) => setSettingsName(event.target.value)} minLength="2" maxLength="80" required /></div><button className="platform-button platform-button--small" type="submit">Save profile</button></form><section className="settings-card"><div><strong>Email address</strong><p>{user?.email}</p></div><span>Managed by Supabase Auth</span></section><section className="settings-card"><div><strong>Privacy</strong><p>Published experiences use private, unguessable recipient links. Only your account can access your saved experiences and response dashboard.</p></div><span>Platform controls</span></section><section className="settings-card settings-suggestion-card"><div><strong>Suggest a shared question</strong><p>Send a creator-written question to the platform owner. It remains private unless it is reviewed and approved for the shared library.</p></div><form onSubmit={submitQuestionSuggestionForm}><label>Question<textarea value={suggestionPrompt} onChange={(event) => setSuggestionPrompt(event.target.value)} maxLength={500} required /></label><label>Category<select value={suggestionCategory} onChange={(event) => setSuggestionCategory(event.target.value)}><option value="communication">Communication</option><option value="values">Values & expectations</option><option value="personality">Personality</option><option value="lifestyle">Lifestyle</option><option value="interests">Interests & humour</option></select></label><div className="settings-suggestion-options">{suggestionOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setSuggestionOptions((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} /></label>)}</div><button className="platform-button platform-button--small" type="submit" disabled={suggestionBusy}>{suggestionBusy ? 'Sending…' : 'Send for review'}</button>{suggestionNotice && <p className="account-notice" role="status">{suggestionNotice}</p>}</form></section>{settingsNotice && <p className="account-notice" role="status">{settingsNotice}</p>}<div className="prototype-note">{cloudReady ? 'Your experiences are synchronised with your account.' : 'Your account is authenticated. Drafts remain on this device until the Supabase migration is applied.'}</div></div></section>
+        <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Settings</span><a href="/platform">View website ↗</a></header><div className="dashboard-content settings-content"><span className="platform-kicker">WORKSPACE PREFERENCES</span><h1>Make this space<br /><em>feel like yours.</em></h1><p className="dashboard-intro">Manage your profile and contribute ideas to the shared question library.</p><form className="settings-card settings-profile-form" onSubmit={saveProfile}><div><strong>Profile name</strong><p>Update the name displayed in your workspace.</p><input value={settingsName} onChange={(event) => setSettingsName(event.target.value)} minLength="2" maxLength="80" required /></div><button className="platform-button platform-button--small" type="submit">Save profile</button></form><section className="settings-card"><div><strong>Email address</strong><p>{user?.email}</p></div><span>Managed by Supabase Auth</span></section><section className="settings-card"><div><strong>Privacy</strong><p>Published experiences use private, unguessable recipient links. Only your account can access your saved experiences and response dashboard.</p></div><span>Platform controls</span></section><section className="settings-card settings-suggestion-card"><div><strong>Suggest a shared question</strong><p>Send a creator-written question to the platform owner. It remains private unless it is reviewed and approved for the shared library.</p></div><form onSubmit={submitQuestionSuggestionForm}><label>Question<textarea value={suggestionPrompt} onChange={(event) => setSuggestionPrompt(event.target.value)} maxLength={500} required /></label><label>Category<select value={suggestionCategory} onChange={(event) => setSuggestionCategory(event.target.value)}><option value="communication">Communication</option><option value="values">Values & expectations</option><option value="personality">Personality</option><option value="lifestyle">Lifestyle</option><option value="interests">Interests & humour</option></select></label><div className="settings-suggestion-options">{suggestionOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setSuggestionOptions((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} /></label>)}</div><button className="platform-button platform-button--small" type="submit" disabled={suggestionBusy}>{suggestionBusy ? 'Sending…' : 'Send for review'}</button>{suggestionNotice && <p className="account-notice" role="status">{suggestionNotice}</p>}</form></section><section className="settings-card settings-suggestion-card"><div><strong>Report a platform issue</strong><p>Send a technical issue or content concern to the platform owner for review.</p></div><form onSubmit={submitPlatformReport}><label>Reason<select value={reportReason} onChange={(event) => setReportReason(event.target.value)}><option>Technical issue</option><option>Inappropriate content</option><option>Safety concern</option><option>Other</option></select></label><label>Details<textarea value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} maxLength={2000} rows={4} placeholder="Describe the issue." /></label><button className="platform-button platform-button--small" type="submit" disabled={reportBusy}>{reportBusy ? 'Sending…' : 'Send report'}</button>{reportNotice && <p className="account-notice" role="status">{reportNotice}</p>}</form></section>{settingsNotice && <p className="account-notice" role="status">{settingsNotice}</p>}<div className="prototype-note">{cloudReady ? 'Your experiences are synchronised with your account.' : 'Your account is authenticated. Drafts remain on this device until the Supabase migration is applied.'}</div></div></section>
       </main>
     )
   }

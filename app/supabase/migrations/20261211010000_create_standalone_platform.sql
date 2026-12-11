@@ -522,6 +522,7 @@ begin
       from public.platform_questions as question
       where question.is_active = true
     ), '[]'::jsonb),
+    'questionLibraryInitialized', exists (select 1 from public.platform_questions),
     'settings', coalesce((
       select jsonb_build_object(
         'allowRegistrations', settings.allow_registrations,

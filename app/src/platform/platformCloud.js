@@ -74,6 +74,7 @@ function mapExperienceRow(row) {
       theme: row.theme || 'rose',
       selectedIds: Array.isArray(draftData.selectedIds) ? draftData.selectedIds : (row.questions || []).map((question) => question.id),
       customQuestions: Array.isArray(draftData.customQuestions) ? draftData.customQuestions : [],
+      questionSnapshots: Array.isArray(row.questions) ? row.questions : [],
       creatorAnswers: row.creator_answers || {},
       images: {
         ...(row.cover_image_url ? { cover: row.cover_image_url } : {}),

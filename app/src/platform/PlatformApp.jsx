@@ -1,0 +1,151 @@
+import { useEffect, useMemo, useState } from 'react'
+import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionLibrary'
+import './platform.css'
+
+const STORAGE_KEY = 'connection-platform-prototype'
+const EMPTY_DRAFT = {
+  title: 'Our little story',
+  creatorName: '',
+  otherName: '',
+  direction: 'I am asking someone',
+  selectedIds: QUESTION_LIBRARY.slice(0, 12).map((question) => question.id),
+  customQuestions: [],
+}
+
+function readDraft() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
+    return saved ? { ...EMPTY_DRAFT, ...saved } : EMPTY_DRAFT
+  } catch {
+    return EMPTY_DRAFT
+  }
+}
+
+function PlatformApp({ route }) {
+  const [draft, setDraft] = useState(readDraft)
+  const [expandedCategory, setExpandedCategory] = useState('communication')
+  const [showCustomForm, setShowCustomForm] = useState(false)
+  const [customPrompt, setCustomPrompt] = useState('')
+  const [customOptions, setCustomOptions] = useState(['', '', '', ''])
+  const [savedNotice, setSavedNotice] = useState(false)
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
+  }, [draft])
+
+  const allQuestions = useMemo(
+    () => [...QUESTION_LIBRARY, ...draft.customQuestions],
+    [draft.customQuestions],
+  )
+  const selectedQuestions = allQuestions.filter((question) => draft.selectedIds.includes(question.id))
+
+  function toggleQuestion(id) {
+    setDraft((current) => {
+      const selected = current.selectedIds.includes(id)
+      return {
+        ...current,
+        selectedIds: selected
+          ? current.selectedIds.filter((item) => item !== id)
+          : [...current.selectedIds, id],
+      }
+    })
+  }
+
+  function saveCustomQuestion(event) {
+    event.preventDefault()
+    const prompt = customPrompt.trim()
+    const options = customOptions.map((text) => text.trim()).filter(Boolean)
+    if (!prompt || options.length < 2) return
+    const id = `custom-${Date.now()}`
+    const question = {
+      id,
+      category: 'custom',
+      prompt,
+      measures: 'Creator-written question.',
+      options: options.map((text, index) => ({ id: `${id}-${index + 1}`, text })),
+    }
+    setDraft((current) => ({
+      ...current,
+      customQuestions: [...current.customQuestions, question],
+      selectedIds: [...current.selectedIds, id],
+    }))
+    setCustomPrompt('')
+    setCustomOptions(['', '', '', ''])
+    setShowCustomForm(false)
+  }
+
+  function saveDraft() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
+    setSavedNotice(true)
+    window.setTimeout(() => setSavedNotice(false), 2400)
+  }
+
+  if (route === '/platform' || route === '/login' || route === '/register') {
+    return (
+      <main className="platform-shell platform-marketing">
+        <nav className="platform-nav"><a className="platform-brand" href="/platform"><span className="brand-mark">c</span> connection</a><div><a href="/login">Log in</a><a className="platform-button platform-button--small" href="/register">Create account</a></div></nav>
+        <section className="platform-hero">
+          <span className="platform-kicker">A little more personal</span>
+          <h1>Make a moment<br /><em>worth remembering.</em></h1>
+          <p>Create a thoughtful, playful experience for someone you want to know better. Personalise the questions, make it yours, then share one simple link.</p>
+          <div className="platform-hero-actions"><a className="platform-button" href="/register">Create your experience <span>→</span></a><a className="platform-text-link" href="/dashboard">Explore the dashboard</a></div>
+          <div className="platform-preview"><div className="preview-top"><span>YOUR LITTLE EXPERIENCE</span><span>01 / 12</span></div><div className="preview-card"><span className="preview-heart">♡</span><h2>Let's get to know<br />each other.</h2><p>A few questions, a little curiosity, and no pressure.</p><div className="preview-options"><span>Talk it through</span><span>Take a little time</span><span>Keep it light</span></div></div></div>
+        </section>
+        <section className="platform-benefits"><div><span>01</span><h3>Make it yours</h3><p>Names, images, colours and a message that sounds like you.</p></div><div><span>02</span><h3>Choose the questions</h3><p>Start with 12, add from the library, or write your own.</p></div><div><span>03</span><h3>Share a private link</h3><p>The other person can take part without creating an account.</p></div></section>
+        <footer className="platform-footer">A thoughtful way to start a conversation.</footer>
+      </main>
+    )
+  }
+
+  if (route === '/create') {
+    return (
+      <main className="builder-shell">
+        <header className="builder-header"><a href="/dashboard" className="platform-brand"><span className="brand-mark">c</span> connection</a><span className="builder-step">YOUR EXPERIENCE · DRAFT</span><button className="platform-button platform-button--small" onClick={saveDraft}>Save draft</button></header>
+        <div className="builder-layout">
+          <section className="builder-main">
+            <a href="/dashboard" className="back-link">← Dashboard</a>
+            <span className="platform-kicker">THE EXPERIENCE BUILDER</span>
+            <h1>Start with the<br /><em>little details.</em></h1>
+            <p className="builder-intro">You can change everything later. Let's get the basics in place first.</p>
+            <div className="builder-card">
+              <label>What should we call this experience?<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="e.g. A little getting-to-know-you" /></label>
+              <div className="builder-fields"><label>Your name<input value={draft.creatorName} onChange={(event) => setDraft({ ...draft, creatorName: event.target.value })} placeholder="Your name" /></label><label>Their name<input value={draft.otherName} onChange={(event) => setDraft({ ...draft, otherName: event.target.value })} placeholder="Their name" /></label></div>
+              <label>Which best describes this experience?<select value={draft.direction} onChange={(event) => setDraft({ ...draft, direction: event.target.value })}><option>I am asking someone</option><option>Someone is asking me</option><option>We are creating this together</option></select></label>
+            </div>
+            <div className="question-builder-heading"><div><span className="platform-kicker">THE QUESTION SET</span><h2>Choose what feels right.</h2><p>We've selected the original 12 to get you started. Add or remove any question.</p></div><div className="selected-counter"><strong>{draft.selectedIds.length}</strong><span>selected</span></div></div>
+            <div className="question-progress"><span style={{ width: `${Math.min(100, draft.selectedIds.length / 30 * 100)}%` }} /></div>
+            <div className="selected-summary"><strong>Your selection</strong><span>{draft.selectedIds.length === 0 ? 'No questions selected yet' : `${draft.selectedIds.length} questions in your experience`}</span><button onClick={() => setDraft({ ...draft, selectedIds: [] })}>Clear all</button></div>
+            <div className="question-accordion">
+              {QUESTION_LIBRARY_CATEGORIES.map((category) => {
+                const questions = QUESTION_LIBRARY.filter((question) => question.category === category.id)
+                const selectedCount = questions.filter((question) => draft.selectedIds.includes(question.id)).length
+                const expanded = expandedCategory === category.id
+                return <section className="question-category" key={category.id}>
+                  <button className="category-toggle" onClick={() => setExpandedCategory(expanded ? '' : category.id)} aria-expanded={expanded}><span className="category-icon">{category.label.slice(0,1)}</span><span className="category-copy"><strong>{category.label}</strong><small>{category.description}</small></span><span className="category-count">{selectedCount}/{questions.length}</span><span className="category-chevron">{expanded ? '−' : '+'}</span></button>
+                  {expanded && <div className="category-questions">{questions.map((question) => {
+                    const checked = draft.selectedIds.includes(question.id)
+                    return <label className={checked ? 'library-question is-selected' : 'library-question'} key={question.id}><input type="checkbox" checked={checked} onChange={() => toggleQuestion(question.id)} /><span className="question-check">{checked ? '✓' : '+'}</span><span><strong>{question.prompt}</strong><small>{question.measures}</small></span></label>
+                  })}</div>}
+                </section>
+              })}
+            </div>
+            {draft.customQuestions.length > 0 && <section className="custom-saved"><span className="platform-kicker">YOUR PRIVATE QUESTIONS</span>{draft.customQuestions.map((question) => <div className="private-question" key={question.id}><label><input type="checkbox" checked={draft.selectedIds.includes(question.id)} onChange={() => toggleQuestion(question.id)} /><strong>{question.prompt}</strong></label><button onClick={() => setDraft({ ...draft, customQuestions: draft.customQuestions.filter((item) => item.id !== question.id), selectedIds: draft.selectedIds.filter((id) => id !== question.id) })}>Remove</button></div>)}</section>}
+            <button className="custom-question-cta" onClick={() => setShowCustomForm(!showCustomForm)}><span>＋</span><span><strong>Write your own question</strong><small>Only you can see and reuse your custom questions.</small></span><span>{showCustomForm ? '−' : '→'}</span></button>
+            {showCustomForm && <form className="custom-question-form" onSubmit={saveCustomQuestion}><label>Your question<textarea value={customPrompt} onChange={(event) => setCustomPrompt(event.target.value)} maxLength={240} placeholder="What would you like to ask?" required /></label><div className="custom-options-grid">{customOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setCustomOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Answer option ${index + 1}`} /></label>)}</div><p className="form-hint">Add at least two answer options. You can leave the other fields empty.</p><button className="platform-button" type="submit">Add to my questions</button></form>}
+            <div className="builder-bottom"><span>{savedNotice ? 'Draft saved on this device.' : 'Your draft is saved locally in this prototype.'}</span><button className="platform-button" onClick={saveDraft}>Save and continue <span>→</span></button></div>
+          </section>
+          <aside className="builder-aside"><div className="aside-sticky"><span className="platform-kicker">A QUICK LOOK</span><h3>Your question set</h3><strong className="aside-total">{draft.selectedIds.length}<small> / 30</small></strong><p>questions selected</p><div className="aside-selected-list">{selectedQuestions.slice(0, 5).map((question, index) => <div key={question.id}><span>{String(index + 1).padStart(2, '0')}</span>{question.prompt}</div>)}{selectedQuestions.length > 5 && <small>+ {selectedQuestions.length - 5} more questions</small>}{selectedQuestions.length === 0 && <small>Your selected questions will appear here.</small>}</div><div className="aside-note">A good conversation matters more than a long questionnaire. Choose only what feels useful.</div></div></aside>
+        </div>
+      </main>
+    )
+  }
+
+  return (
+    <main className="dashboard-shell">
+      <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link sidebar-link--active" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><div className="sidebar-bottom"><div className="avatar-circle">Y</div><div><strong>Your workspace</strong><small>Free preview account</small></div></div></aside>
+      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share it with someone who matters.</p><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create">Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>30</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">Preview workspace</span></div><div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Once you create an experience, it will appear here with its share link, responses and status.</p><a className="platform-text-link" href="/create">Create your first experience →</a></div><div className="prototype-note">This is the standalone interface preview. Account authentication and cloud-saved experiences will be connected in the next platform milestones.</div></div></section>
+    </main>
+  )
+}
+
+export default PlatformApp

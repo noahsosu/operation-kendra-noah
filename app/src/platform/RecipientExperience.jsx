@@ -5,8 +5,10 @@ import {
   getQuestionnaireProgress,
   isValidQuestion,
   sanitiseExperienceAnswers,
-} from './platformQuestionnaire'
+} from '../lib/platformQuestionnaire'
 import './recipientExperience.css'
+
+const EMPTY_QUESTIONS = []
 
 export default function RecipientExperience({ token }) {
   const [experience, setExperience] = useState(null)
@@ -20,7 +22,6 @@ export default function RecipientExperience({ token }) {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
     loadPublishedExperience(token)
       .then((data) => {
         if (!active) return
@@ -38,7 +39,7 @@ export default function RecipientExperience({ token }) {
     return () => { active = false }
   }, [token])
 
-  const questions = experience?.questions || []
+  const questions = experience?.questions ?? EMPTY_QUESTIONS
   const question = questions[questionIndex]
   const progress = useMemo(() => getQuestionnaireProgress(questions, answers), [questions, answers])
 

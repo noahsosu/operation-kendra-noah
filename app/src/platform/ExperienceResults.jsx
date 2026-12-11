@@ -76,7 +76,7 @@ export default function ExperienceResults({ experienceId }) {
   }, [experienceId])
 
   if (loading) return <main className="results-page-shell"><section className="results-page-panel"><p>Loading your results…</p></section></main>
-  if (error) return <main className="results-page-shell"><section className="results-page-panel"><a href="/dashboard">← Workspace</a><h1>Results are not available yet.</h1><p>{error}</p><p className="prototype-note">Publish the experience and collect a response before results can be displayed. Cloud integration is completed in M10.</p></section></main>
+  if (error) return <main className="results-page-shell"><section className="results-page-panel"><a href="/dashboard">← Workspace</a><h1>Results are not available yet.</h1><p>{error}</p><p className="prototype-note">Check that the experience has been published and that your account is connected. If the problem continues, try signing in again.</p></section></main>
 
   const experience = data.experience
   const responses = Array.isArray(data.responses) ? data.responses : []
@@ -87,7 +87,7 @@ export default function ExperienceResults({ experienceId }) {
       <section className="results-page-content">
         <span className="platform-kicker">YOUR EXPERIENCE</span>
         <h1>{experience.title}</h1>
-        <p className="dashboard-intro">Review responses, compare answers and read the final response.</p>
+        <p className="dashboard-intro">Review responses, compare answers and read the final response.</p><p className="result-score-disclaimer">The comparison is a playful reflection of selected answers, not a scientific compatibility test or a prediction about a relationship.</p>
         <div className="results-overview-stats"><div><strong>{responses.length}</strong><span>responses received</span></div><div><strong>{(experience.questions || []).length}</strong><span>questions in this experience</span></div></div>
         {!Object.keys(experience.creatorAnswers || {}).length && <p className="account-notice">You have not completed your own answers yet. Your side of the comparison will remain blank until you do.</p>}
         {responses.length

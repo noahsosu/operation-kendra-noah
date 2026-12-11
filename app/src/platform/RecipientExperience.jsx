@@ -1,0 +1,153 @@
+import { useEffect, useMemo, useState } from 'react'
+import { loadPublishedExperience, submitPublicExperienceResponse } from './recipientExperienceApi'
+import {
+  getKevinQuestionIntro,
+  getQuestionnaireProgress,
+  isValidQuestion,
+  sanitiseExperienceAnswers,
+} from './platformQuestionnaire'
+import './recipientExperience.css'
+
+export default function RecipientExperience({ token }) {
+  const [experience, setExperience] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [answers, setAnswers] = useState({})
+  const [questionIndex, setQuestionIndex] = useState(0)
+  const [submitError, setSubmitError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    loadPublishedExperience(token)
+      .then((data) => {
+        if (!active) return
+        const validQuestions = data.questions.filter(isValidQuestion)
+        if (!validQuestions.length) throw new Error('This experience does not contain any available questions.')
+        setExperience({ ...data, questions: validQuestions })
+        setLoadError('')
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message || 'This experience could not be opened.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => { active = false }
+  }, [token])
+
+  const questions = experience?.questions || []
+  const question = questions[questionIndex]
+  const progress = useMemo(() => getQuestionnaireProgress(questions, answers), [questions, answers])
+
+  function moveNext() {
+    setSubmitError('')
+    if (questionIndex < questions.length - 1) setQuestionIndex((index) => index + 1)
+  }
+
+  function moveBack() {
+    setSubmitError('')
+    setQuestionIndex((index) => Math.max(0, index - 1))
+  }
+
+  async function submitAnswers() {
+    const cleaned = sanitiseExperienceAnswers(questions, answers)
+    if (!Object.keys(cleaned.answers).length) {
+      setSubmitError('Answer at least one question before submitting.')
+      return
+    }
+    if (cleaned.invalidQuestionIds.length) {
+      setSubmitError('One of your answers is no longer valid. Please review your responses.')
+      return
+    }
+    setSubmitting(true)
+    setSubmitError('')
+    try {
+      await submitPublicExperienceResponse(token, cleaned.answers)
+      setSubmitted(true)
+    } catch (error) {
+      setSubmitError(error.message || 'Your answers could not be submitted. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const theme = ['rose', 'sage', 'midnight'].includes(experience?.theme) ? experience.theme : 'rose'
+
+  if (loading) {
+    return <main className="recipient-shell"><section className="recipient-state-card"><span className="recipient-brand">connection</span><p>Opening your experience…</p></section></main>
+  }
+
+  if (loadError || !experience) {
+    return <main className="recipient-shell"><section className="recipient-state-card"><span className="recipient-brand">connection</span><h1>This link is not available.</h1><p>{loadError || 'The experience could not be found.'}</p></section></main>
+  }
+
+  if (submitted) {
+    return (
+      <main className="recipient-shell">
+        <section className={`recipient-card recipient-theme--${theme} recipient-thank-you`}>
+          {experience.coverImageUrl && <img className="recipient-cover" src={experience.coverImageUrl} alt="" />}
+          <span className="recipient-eyebrow">ALL DONE</span>
+          <h1>Thank you{experience.recipientName ? `, ${experience.recipientName}` : ''}.</h1>
+          <p>{experience.closingMessage || 'Your answers have been submitted. Thank you for taking part.'}</p>
+          <span className="recipient-kevin-note">Kevin: The answers are in. I will now pretend to be impartial while reviewing the evidence.</span>
+        </section>
+      </main>
+    )
+  }
+
+  return (
+    <main className="recipient-shell">
+      <section className={`recipient-card recipient-theme--${theme}`}>
+        {experience.coverImageUrl && <img className="recipient-cover" src={experience.coverImageUrl} alt="" />}
+        <div className="recipient-people">
+          {experience.creatorImageUrl && <img src={experience.creatorImageUrl} alt="" />}
+          {experience.recipientImageUrl && <img src={experience.recipientImageUrl} alt="" />}
+        </div>
+        <span className="recipient-eyebrow">A PERSONAL EXPERIENCE</span>
+        <h1>{experience.title}</h1>
+        {experience.welcomeMessage && <p className="recipient-welcome">{experience.welcomeMessage}</p>}
+        {experience.creatorName && <p className="recipient-byline">Created by {experience.creatorName}</p>}
+
+        <div className="recipient-progress-heading">
+          <span>QUESTION {questionIndex + 1} OF {questions.length}</span>
+          <span>{progress.answered} answered</span>
+        </div>
+        <div className="recipient-progress"><span style={{ width: `${((questionIndex + 1) / questions.length) * 100}%` }} /></div>
+
+        <div className="recipient-question" aria-live="polite">
+          <p className="recipient-kevin">{getKevinQuestionIntro(question, questionIndex)}</p>
+          <h2>{question.prompt}</h2>
+          <div className="recipient-options" role="group" aria-label={question.prompt}>
+            {question.options.map((option) => (
+              <button
+                type="button"
+                key={option.id}
+                className={answers[question.id] === option.id ? 'recipient-option is-selected' : 'recipient-option'}
+                aria-pressed={answers[question.id] === option.id}
+                onClick={() => {
+                  setAnswers((current) => ({ ...current, [question.id]: option.id }))
+                  setSubmitError('')
+                }}
+              >
+                {option.text}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {submitError && <p className="recipient-error" role="alert">{submitError}</p>}
+        <div className="recipient-actions">
+          <button type="button" className="recipient-secondary" onClick={moveBack} disabled={questionIndex === 0 || submitting}>Back</button>
+          {questionIndex < questions.length - 1
+            ? <button type="button" className="recipient-primary" onClick={moveNext} disabled={submitting}>Continue <span>→</span></button>
+            : <button type="button" className="recipient-primary" onClick={submitAnswers} disabled={submitting}>{submitting ? 'Submitting…' : 'Submit answers'} <span>→</span></button>}
+          {questionIndex < questions.length - 1 && <button type="button" className="recipient-skip" onClick={moveNext} disabled={submitting}>Skip</button>}
+        </div>
+        <p className="recipient-privacy">No account is needed. Your answers are shared with the person who created this experience.</p>
+      </section>
+    </main>
+  )
+}

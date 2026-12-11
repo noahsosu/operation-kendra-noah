@@ -199,25 +199,50 @@ function PlatformApp({ route }) {
     setShowCustomForm(false)
   }
 
-  function saveDraft() {
-    if (!draft.title.trim()) { setDraftError('Give your experience a title before saving.'); return }
-    if (!draft.selectedIds.length) { setDraftError('Select at least one question before saving.'); return }
-    const id = draftId || `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
-    const now = new Date().toISOString()
-    setSavedDrafts((items) => {
-      const existing = items.find((item) => item.id === id)
-      const record = { id, title: draft.title.trim(), data: draft, updatedAt: now, createdAt: existing?.createdAt || now }
-      return existing ? items.map((item) => item.id === id ? record : item) : [record, ...items]
-    })
-    setDraftId(id); setDraftError(''); setSavedNotice(true)
+  async function saveDraft() {
+    if (!draft.title.trim()) { setDraftError('Give your experience a title before saving.'); return null }
+    if (!draft.selectedIds.length) { setDraftError('Select at least one question before saving.'); return null }
+    let record = null
+    let id = draftId || `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+    if (isCloudDataConfigured && user?.id) {
+      try {
+        record = await saveCustomerExperience({
+          id: draftId,
+          userId: user.id,
+          draft: { ...draft, images: draft.images || {}, creatorAnswers: draft.creatorAnswers || {} },
+          questions: selectedQuestions,
+          session: readSession(),
+        })
+        id = record.id
+        setDraft(record.data)
+        setCloudReady(true)
+        setAccountNotice('Draft saved to your account.')
+      } catch (error) {
+        setAccountNotice(`Cloud sync is not ready yet. This draft was saved in this browser instead. ${error.message || ''}`)
+      }
+    }
+    if (!record) {
+      const now = new Date().toISOString()
+      const existing = savedDrafts.find((item) => item.id === id)
+      record = { id, title: draft.title.trim(), data: draft, status: 'draft', updatedAt: now, createdAt: existing?.createdAt || now }
+    }
+    setSavedDrafts((items) => items.some((item) => item.id === id)
+      ? items.map((item) => item.id === id ? record : item)
+      : [record, ...items])
+    setDraftId(id)
+    setDraftError('')
+    setSavedNotice(true)
     window.history.replaceState({}, '', `/create?id=${encodeURIComponent(id)}`)
     window.setTimeout(() => setSavedNotice(false), 2400)
+    return id
   }
 
   function openNewExperience() {
     setDraft(EMPTY_DRAFT)
     setDraftId(null)
     setDraftError('')
+    setPublishedLink('')
+    setAccountNotice('')
     window.history.pushState({}, '', '/create')
   }
 
@@ -227,10 +252,45 @@ function PlatformApp({ route }) {
     const copy = { ...record, id: `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, data: { ...record.data, title }, createdAt: now, updatedAt: now }
     setSavedDrafts((items) => [copy, ...items])
   }
-  function deleteExperience(id) {
-    setSavedDrafts((items) => items.filter((item) => item.id !== id))
-    if (draftId === id) { setDraft(EMPTY_DRAFT); setDraftId(null); window.history.replaceState({}, '', '/create') }
-    setDeleteTarget(null)
+  async function deleteExperience(id) {
+    try {
+      if (isCloudDataConfigured && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+        await deleteCustomerExperience(id, readSession())
+      }
+      setSavedDrafts((items) => items.filter((item) => item.id !== id))
+      if (draftId === id) { setDraft(EMPTY_DRAFT); setDraftId(null); window.history.replaceState({}, '', '/create') }
+      setDeleteTarget(null)
+    } catch (error) {
+      setDraftError(error.message || 'Could not delete this experience.')
+      setDeleteTarget(null)
+    }
+  }
+
+  async function publishExperience() {
+    if (!isCloudDataConfigured) {
+      setDraftError('Publishing requires the Supabase database setup from M10.')
+      return
+    }
+    const unanswered = selectedQuestions.filter((question) => !draft.creatorAnswers?.[question.id])
+    if (unanswered.length) {
+      setDraftError(`Answer all ${unanswered.length} remaining questions before publishing.`)
+      return
+    }
+    setPublishBusy(true)
+    setDraftError('')
+    try {
+      const id = await saveDraft()
+      if (!id) return
+      const published = await publishCustomerExperience(id, readSession())
+      const link = `${window.location.origin}/experience/${published.publicToken}`
+      setPublishedLink(link)
+      setSavedDrafts((items) => items.map((item) => item.id === id ? { ...item, status: 'published', publicToken: published.publicToken } : item))
+      setAccountNotice('Your experience is published. Share the recipient link.')
+    } catch (error) {
+      setDraftError(error.message || 'Could not publish this experience.')
+    } finally {
+      setPublishBusy(false)
+    }
   }
 
 

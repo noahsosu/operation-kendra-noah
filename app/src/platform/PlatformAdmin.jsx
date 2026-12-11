@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getCurrentUser, loginAccount, logoutAccount, readSession } from '../lib/platformAuth'
+import { QUESTION_LIBRARY } from '../data/questionLibrary'
 import {
   isPlatformAdmin,
   loadPlatformAdminOverview,
   savePlatformQuestion,
   deletePlatformQuestion,
   savePlatformSettings,
+  seedPlatformQuestionLibrary,
   reviewPlatformReport,
   reviewQuestionSuggestion,
   setCustomerAccountStatus,
@@ -80,7 +82,11 @@ export default function PlatformAdmin() {
     setLoading(true)
     setError('')
     try {
-      const data = await loadPlatformAdminOverview(session.access_token)
+      let data = await loadPlatformAdminOverview(session.access_token)
+      if (!data.questionLibrary?.length) {
+        await seedPlatformQuestionLibrary(QUESTION_LIBRARY, session.access_token)
+        data = await loadPlatformAdminOverview(session.access_token)
+      }
       setOverview(data)
       setSettingsDraft({ allowRegistrations: true, maintenanceMode: false, platformNotice: '', ...(data.settings || {}) })
     } catch (reason) {

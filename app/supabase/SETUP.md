@@ -61,7 +61,8 @@ The standalone platform uses additional tables, storage and protected RPC functi
    `migrations/20261211000000_create_response_storage.sql`.
 4. Then run the complete contents of:
    `migrations/20261211010000_create_standalone_platform.sql`.
-5. Confirm the new tables exist:
+5. Run `tests/standalone_platform_smoke.sql` in SQL Editor to verify the new tables, RLS flags, RPC functions and image bucket.
+6. Confirm the new tables exist:
    - `experiences`
    - `recipient_responses`
    - `platform_questions`

@@ -55,7 +55,8 @@ begin
     or to_regprocedure('public.submit_recipient_response(text,jsonb,text)') is null
     or to_regprocedure('public.get_customer_experience_results(uuid)') is null
     or to_regprocedure('public.publish_customer_experience(uuid)') is null
-    or to_regprocedure('public.get_platform_admin_overview()') is null then
+    or to_regprocedure('public.get_platform_admin_overview()') is null
+    or to_regprocedure('public.archive_platform_experience(uuid)') is null then
     raise exception 'One or more required platform RPC functions are missing.';
   end if;
 end;

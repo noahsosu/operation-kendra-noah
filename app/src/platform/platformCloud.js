@@ -54,7 +54,7 @@ export async function getPublicPlatformSettings() {
   return parseResponse(response)
 }
 
-function mapExperienceRow(row) {
+export function mapExperienceRow(row) {
   const draftData = row.draft_data && typeof row.draft_data === 'object' ? row.draft_data : {}
   return {
     id: row.id,

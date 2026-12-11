@@ -24,7 +24,7 @@ import { CATEGORIES, QUESTIONS } from '../data/questions'
 //
 // Index order within each matrix always follows the option order in
 // questions.js (a=0, b=1, c=2, d=3).
-const COMPATIBILITY_MATRICES = {
+export const COMPATIBILITY_MATRICES = {
   // a: direct immediately · b: thinks then direct · c: subtle hints · d: vents to a friend first
   q1: [
     [1.0, 0.8, 0.3, 0.5],

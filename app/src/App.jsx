@@ -11,6 +11,10 @@ import ResultsPlaceholderScene from './scenes/ResultsPlaceholderScene'
 import FinalMessageScene from './scenes/FinalMessageScene'
 import ExitScene from './scenes/ExitScene'
 import AdminDashboard from './scenes/AdminDashboard'
+import PlatformApp from './platform/PlatformApp'
+import RecipientExperience from './platform/RecipientExperience'
+import ExperienceResults from './platform/ExperienceResults'
+import PlatformAdmin from './platform/PlatformAdmin'
 
 function createSubmissionId() {
   if (window.crypto?.randomUUID) return window.crypto.randomUUID()
@@ -19,10 +23,21 @@ function createSubmissionId() {
 
 function App() {
   const { state, dispatch } = useExperienceState()
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
 
-  // The admin archive is a separate route, not part of Kendra's story flow.
-  if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
-    return <AdminDashboard />
+  // Public domains open the self-service platform; the Kendra domain keeps its original story.
+  const isPublicPlatformHost = ['connection3.vercel.app', 'connectiontheory.vercel.app'].includes(window.location.hostname.toLowerCase())
+  if (isPublicPlatformHost && path === '/') return <PlatformApp route="/platform" />
+
+  // Preserve the original story and its existing admin route.
+  if (path === '/admin') return <AdminDashboard />
+  if (path === '/platform-admin') return <PlatformAdmin />
+  const recipientMatch = path.match(/^\/(?:experience|e)\/([^/]+)$/)
+  if (recipientMatch) return <RecipientExperience token={decodeURIComponent(recipientMatch[1])} />
+  const resultsMatch = path.match(/^\/results\/([^/]+)$/)
+  if (resultsMatch) return <ExperienceResults experienceId={decodeURIComponent(resultsMatch[1])} />
+  if (['/platform', '/dashboard', '/create', '/login', '/register', '/settings'].includes(path)) {
+    return <PlatformApp route={path} />
   }
 
   const handleAdvance = () => dispatch({ type: 'ADVANCE_SCENE' })
@@ -38,22 +53,13 @@ function App() {
     const submissionId = createSubmissionId()
     dispatch({
       type: 'COMPLETE',
-      payload: {
-        result,
-        answers: finalAnswers,
-        submissionId,
-        saveStatus: 'saving',
-      },
+      payload: { result, answers: finalAnswers, submissionId, saveStatus: 'saving' },
     })
-
     try {
       await saveSubmission({ id: submissionId, answers: finalAnswers, result })
       dispatch({ type: 'SAVE_STATUS', payload: { status: 'saved' } })
     } catch (error) {
-      dispatch({
-        type: 'SAVE_STATUS',
-        payload: { status: 'error', error: error.message },
-      })
+      dispatch({ type: 'SAVE_STATUS', payload: { status: 'error', error: error.message } })
     }
   }
 
@@ -63,7 +69,6 @@ function App() {
       dispatch({ type: 'FINAL_SAVE_STATUS', payload: { status: 'blocked' } })
       return
     }
-
     try {
       await saveFinalResponse(state.submissionId, choice)
       dispatch({ type: 'FINAL_SAVE_STATUS', payload: { status: 'saved' } })
@@ -73,48 +78,18 @@ function App() {
   }
 
   switch (state.scene) {
-    case SCENES.WELCOME:
-      return <WelcomeScene onAdvance={handleAdvance} onExit={handleExit} />
-    case SCENES.INTRO:
-      return <IntroScene onAdvance={handleAdvance} onExit={handleExit} />
-    case SCENES.CHARACTERS:
-      return <CharacterIntroScene onAdvance={handleAdvance} onExit={handleExit} />
-    case SCENES.PHOTO_REACTION:
-      return <PhotoReactionScene onAdvance={handleAdvance} onExit={handleExit} />
+    case SCENES.WELCOME: return <WelcomeScene onAdvance={handleAdvance} onExit={handleExit} />
+    case SCENES.INTRO: return <IntroScene onAdvance={handleAdvance} onExit={handleExit} />
+    case SCENES.CHARACTERS: return <CharacterIntroScene onAdvance={handleAdvance} onExit={handleExit} />
+    case SCENES.PHOTO_REACTION: return <PhotoReactionScene onAdvance={handleAdvance} onExit={handleExit} />
     case SCENES.QUESTIONNAIRE:
-      return (
-        <QuestionnaireScene
-          answers={state.answers}
-          currentQuestionIndex={state.currentQuestionIndex}
-          onAnswer={handleAnswer}
-          onSkip={handleSkip}
-          onBack={handleBack}
-          onComplete={handleComplete}
-          onExit={handleExit}
-        />
-      )
+      return <QuestionnaireScene answers={state.answers} currentQuestionIndex={state.currentQuestionIndex} onAnswer={handleAnswer} onSkip={handleSkip} onBack={handleBack} onComplete={handleComplete} onExit={handleExit} />
     case SCENES.RESULTS:
-      return (
-        <ResultsPlaceholderScene
-          result={state.result}
-          saveStatus={state.saveStatus}
-          onContinue={() => dispatch({ type: 'CONTINUE_TO_FINAL' })}
-          onExit={handleExit}
-        />
-      )
+      return <ResultsPlaceholderScene result={state.result} saveStatus={state.saveStatus} onContinue={() => dispatch({ type: 'CONTINUE_TO_FINAL' })} onExit={handleExit} />
     case SCENES.FINAL:
-      return (
-        <FinalMessageScene
-          response={state.finalResponse}
-          saveStatus={state.finalSaveStatus}
-          onRespond={handleFinalResponse}
-          onExit={handleExit}
-        />
-      )
-    case SCENES.EXITED:
-      return <ExitScene />
-    default:
-      return null
+      return <FinalMessageScene response={state.finalResponse} saveStatus={state.finalSaveStatus} onRespond={handleFinalResponse} onExit={handleExit} />
+    case SCENES.EXITED: return <ExitScene />
+    default: return null
   }
 }
 

@@ -26,6 +26,12 @@ describe('standalone platform database migration', () => {
     }
   })
 
+  it('generates immutable recipient tokens on the database side', () => {
+    expect(migration).toContain('function public.protect_experience_public_token()')
+    expect(migration).toMatch(/before insert or update of public_token on public\.experiences/)
+    expect(migration).toContain("new.public_token := replace(gen_random_uuid()::text, '-', '')")
+  })
+
   it('prevents direct customer updates to published experiences', () => {
     expect(migration).toMatch(/create policy "Customers can update their own experiences"[\s\S]*?using \(owner_id = auth\.uid\(\) and status = 'draft'/)
     expect(migration).toMatch(/with check \(owner_id = auth\.uid\(\) and status = 'draft'/)

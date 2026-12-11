@@ -1,0 +1,55 @@
+import { isAuthConfigured } from '../lib/platformAuth'
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '')
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+export function isPlatformAdmin(user) {
+  return user?.app_metadata?.role === 'admin'
+}
+
+async function adminRpc(name, payload, accessToken) {
+  if (!isAuthConfigured || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    throw new Error('The platform database is not configured yet.')
+  }
+  if (!accessToken) throw new Error('Your administrator session has expired. Please sign in again.')
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  })
+  const data = await response.json().catch(() => null)
+  if (!response.ok) throw new Error(data?.message || data?.details || 'The administrator request failed.')
+  return data
+}
+
+// M10 supplies the SECURITY DEFINER RPCs. Each function must independently
+// verify auth.uid() and app_metadata.role='admin'; the UI role check is not
+// a security boundary.
+export function loadPlatformAdminOverview(accessToken) {
+  return adminRpc('get_platform_admin_overview', {}, accessToken)
+}
+
+export function reviewQuestionSuggestion(suggestionId, status, accessToken) {
+  return adminRpc('review_platform_question_suggestion', {
+    p_suggestion_id: suggestionId,
+    p_status: status,
+  }, accessToken)
+}
+
+export function reviewPlatformReport(reportId, status, accessToken) {
+  return adminRpc('review_platform_report', {
+    p_report_id: reportId,
+    p_status: status,
+  }, accessToken)
+}
+
+export function setCustomerAccountStatus(userId, suspended, accessToken) {
+  return adminRpc('set_customer_account_status', {
+    p_user_id: userId,
+    p_suspended: suspended,
+  }, accessToken)
+}

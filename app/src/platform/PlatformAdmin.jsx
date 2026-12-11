@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { getCurrentUser, loginAccount, logoutAccount, readSession } from '../lib/platformAuth'
 import {
   isPlatformAdmin,
@@ -74,7 +74,7 @@ export default function PlatformAdmin() {
     return () => { active = false }
   }, [])
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     const session = readSession()
     if (!session?.access_token) return
     setLoading(true)
@@ -88,11 +88,11 @@ export default function PlatformAdmin() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     if (user && isPlatformAdmin(user)) refresh()
-  }, [user])
+  }, [user, refresh])
 
   async function handleLogin(event) {
     event.preventDefault()

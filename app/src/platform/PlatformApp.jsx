@@ -46,7 +46,7 @@ function PlatformApp({ route }) {
   const [publishedLink, setPublishedLink] = useState('')
   const [publishBusy, setPublishBusy] = useState(false)
   const [publicSettings, setPublicSettings] = useState(null)
-  const [publicSettingsLoading, setPublicSettingsLoading] = useState(route === '/register')
+  const [publicSettingsLoading, setPublicSettingsLoading] = useState(route === '/register' || route === '/platform')
   const [suggestionPrompt, setSuggestionPrompt] = useState('')
   const [suggestionCategory, setSuggestionCategory] = useState('communication')
   const [suggestionOptions, setSuggestionOptions] = useState(['', '', '', ''])
@@ -119,7 +119,7 @@ function PlatformApp({ route }) {
   }, [savedDrafts, draftOwnerId, user?.id])
 
   useEffect(() => {
-    if (route !== '/register') return undefined
+    if (!['/register', '/platform'].includes(route)) return undefined
     let active = true
     getPublicPlatformSettings()
       .then((settings) => { if (active) setPublicSettings(settings) })
@@ -396,6 +396,8 @@ function PlatformApp({ route }) {
     return (
       <main className="platform-shell platform-marketing">
         <nav className="platform-nav"><a className="platform-brand" href="/platform"><span className="brand-mark">c</span> connection</a><div><a href="/login">Log in</a><a className="platform-button platform-button--small" href="/register">Create account</a></div></nav>
+        {publicSettings?.platformNotice && <div className="platform-site-notice" role="status">{publicSettings.platformNotice}</div>}
+        {publicSettings?.maintenanceMode && !publicSettings?.platformNotice && <div className="platform-site-notice" role="status">Some platform features are temporarily paused for maintenance.</div>}
         <section className="platform-hero">
           <span className="platform-kicker">A little more personal</span>
           <h1>Make a moment<br /><em>worth remembering.</em></h1>

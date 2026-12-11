@@ -49,6 +49,7 @@ create policy "Admins can read final responses"
   on public.final_responses for select to authenticated
   using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
+grant usage on schema public to anon, authenticated;
 grant insert on public.submissions to anon;
 grant select, delete on public.submissions to authenticated;
 grant insert on public.final_responses to anon;

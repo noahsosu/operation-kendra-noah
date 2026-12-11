@@ -52,7 +52,7 @@ begin
   end if;
 
   if to_regprocedure('public.get_public_experience(text)') is null
-    or to_regprocedure('public.submit_recipient_response(text,jsonb)') is null
+    or to_regprocedure('public.submit_recipient_response(text,jsonb,text)') is null
     or to_regprocedure('public.get_customer_experience_results(uuid)') is null
     or to_regprocedure('public.publish_customer_experience(uuid)') is null
     or to_regprocedure('public.get_platform_admin_overview()') is null then

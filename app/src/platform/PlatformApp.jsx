@@ -255,7 +255,7 @@ function PlatformApp({ route }) {
   async function deleteExperience(id) {
     try {
       if (isCloudDataConfigured && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
-        await deleteCustomerExperience(id, readSession())
+        await deleteCustomerExperience(id, user.id, readSession())
       }
       setSavedDrafts((items) => items.filter((item) => item.id !== id))
       if (draftId === id) { setDraft(EMPTY_DRAFT); setDraftId(null); window.history.replaceState({}, '', '/create') }

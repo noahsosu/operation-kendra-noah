@@ -732,6 +732,9 @@ begin
   if auth.uid() is null or public.is_platform_user_suspended() then
     raise exception 'Please sign in with an active customer account.';
   end if;
+  if exists (select 1 from public.platform_settings where id = 1 and maintenance_mode = true) then
+    raise exception 'Publishing is temporarily paused while the platform is under maintenance.';
+  end if;
 
   select * into v_experience
   from public.experiences

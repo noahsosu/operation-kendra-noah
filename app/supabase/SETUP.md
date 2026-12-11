@@ -107,7 +107,7 @@ After the migration, visit `/platform-admin` and sign in. The first successful a
 - Administrator RPCs independently verify `app_metadata.role = 'admin'`. The browser role check is only a UI guard.
 - Suspended accounts are blocked from customer data operations by RLS and storage policies.
 - The public image bucket permits public image reads. Upload, replacement and deletion are restricted to the signed-in owner folder.
-- The registration setting currently controls the registration interface. If you need to prevent direct Auth API sign-ups as well, configure a Supabase **Before User Created** Auth Hook before treating registration closure as a hard security control.
+- Registration and maintenance settings are checked by the registration interface and by a database trigger on `auth.users`, so direct Auth API sign-ups are also blocked when registration is closed. Existing platform administrators can still be provisioned.
 
 ## Manual verification checklist
 

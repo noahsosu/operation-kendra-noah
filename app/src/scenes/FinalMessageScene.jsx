@@ -20,7 +20,7 @@ const RESPONSES = {
   },
 }
 
-export default function FinalMessageScene({ response, onRespond, onExit }) {
+export default function FinalMessageScene({ response, saveStatus, onRespond, onExit }) {
   const selectedResponse = response ? RESPONSES[response] : null
 
   return (
@@ -51,6 +51,11 @@ export default function FinalMessageScene({ response, onRespond, onExit }) {
           </>
         )}
       </div>
+
+      {selectedResponse && saveStatus === 'saving' && <p className="save-status">Saving your final response…</p>}
+      {selectedResponse && saveStatus === 'saved' && <p className="save-status">Your final response has been saved.</p>}
+      {selectedResponse && saveStatus === 'error' && <p className="save-status save-status--error">Your final response could not be saved. Please let Noah know.</p>}
+      {selectedResponse && saveStatus === 'blocked' && <p className="save-status save-status--error">The case file was not saved, so this choice could not be recorded.</p>}
 
       {!selectedResponse && (
         <div className="scene__actions final-choices">

@@ -356,6 +356,10 @@ begin
     raise exception 'This experience link is invalid or no longer available.';
   end if;
 
+  if jsonb_object_length(p_answers) <> jsonb_array_length(v_questions) then
+    raise exception 'Answer every question before submitting.';
+  end if;
+
   for v_question_id, v_answer in select key, value from jsonb_each(p_answers)
   loop
     if jsonb_typeof(v_answer) <> 'string' then

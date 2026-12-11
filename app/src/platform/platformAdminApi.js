@@ -65,3 +65,7 @@ export function deletePlatformQuestion(questionId, accessToken) {
 export function savePlatformSettings(settings, accessToken) {
   return adminRpc('update_platform_settings', { p_settings: settings }, accessToken)
 }
+
+export function seedPlatformQuestionLibrary(questions, accessToken) {
+  return adminRpc('seed_platform_question_library', { p_questions: questions }, accessToken)
+}

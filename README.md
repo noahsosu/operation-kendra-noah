@@ -1,5 +1,5 @@
-# operation-kendra-noah
-An interactive romantic comedy compatibility experience
+# Connection Theory
+Some connections are worth investigating.\n\nConnection Theory is an interactive, playful compatibility experience.
 
 
 ## Private response dashboard

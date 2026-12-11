@@ -28,6 +28,7 @@ function PlatformApp({ route }) {
   const [customPrompt, setCustomPrompt] = useState('')
   const [customOptions, setCustomOptions] = useState(['', '', '', ''])
   const [savedNotice, setSavedNotice] = useState(false)
+  const [accountNotice, setAccountNotice] = useState('')
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
@@ -80,7 +81,7 @@ function PlatformApp({ route }) {
     window.setTimeout(() => setSavedNotice(false), 2400)
   }
 
-  if (route === '/platform' || route === '/login' || route === '/register') {
+  if (route === '/platform') {
     return (
       <main className="platform-shell platform-marketing">
         <nav className="platform-nav"><a className="platform-brand" href="/platform"><span className="brand-mark">c</span> connection</a><div><a href="/login">Log in</a><a className="platform-button platform-button--small" href="/register">Create account</a></div></nav>
@@ -93,6 +94,40 @@ function PlatformApp({ route }) {
         </section>
         <section className="platform-benefits"><div><span>01</span><h3>Make it yours</h3><p>Names, images, colours and a message that sounds like you.</p></div><div><span>02</span><h3>Choose the questions</h3><p>Start with 12, add from the library, or write your own.</p></div><div><span>03</span><h3>Share a private link</h3><p>The other person can take part without creating an account.</p></div></section>
         <footer className="platform-footer">A thoughtful way to start a conversation.</footer>
+      </main>
+    )
+  }
+
+
+  if (route === '/login' || route === '/register') {
+    const registering = route === '/register'
+    return (
+      <main className="account-shell">
+        <nav className="platform-nav"><a className="platform-brand" href="/platform"><span className="brand-mark">c</span> connection</a><a href="/platform" className="platform-text-link">Back to website</a></nav>
+        <section className="account-panel">
+          <span className="platform-kicker">{registering ? 'CREATE YOUR WORKSPACE' : 'WELCOME BACK'}</span>
+          <h1>{registering ? <>A space for<br /><em>your stories.</em></> : <>Good to see<br /><em>you again.</em></>}</h1>
+          <p>{registering ? 'Create an account to keep your experiences and responses together.' : 'Sign in to return to your experiences and responses.'}</p>
+          <form className="account-form" onSubmit={(event) => { event.preventDefault(); setAccountNotice('Account services are not connected yet. Your details have not been sent or stored.'); }}>
+            {registering && <label>Your name<input name="name" autoComplete="name" placeholder="Your name" required /></label>}
+            <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required /></label>
+            <label>Password<input name="password" type="password" autoComplete={registering ? 'new-password' : 'current-password'} minLength="8" placeholder="At least 8 characters" required /></label>
+            {registering && <label className="account-consent"><input type="checkbox" required /> I understand this is an early preview and account creation is not active yet.</label>}
+            <button className="platform-button" type="submit">{registering ? 'Create account' : 'Log in'} <span>→</span></button>
+            {accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}
+          </form>
+          <div className="account-switch">{registering ? 'Already have an account?' : 'New to Connection?'} <a href={registering ? '/login' : '/register'}>{registering ? 'Log in' : 'Create an account'}</a></div>
+          <div className="account-preview-note">Preview only · Authentication will be connected in a later milestone.</div>
+        </section>
+      </main>
+    )
+  }
+
+  if (route === '/settings') {
+    return (
+      <main className="dashboard-shell">
+        <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link sidebar-link--active" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">Y</div><div><strong>Your workspace</strong><small>Preview account</small></div></div></aside>
+        <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Settings</span><a href="/platform">View website ↗</a></header><div className="dashboard-content settings-content"><span className="platform-kicker">WORKSPACE PREFERENCES</span><h1>Make this space<br /><em>feel like yours.</em></h1><p className="dashboard-intro">Account and workspace controls will live here.</p><section className="settings-card"><div><strong>Profile</strong><p>Manage your name and account email.</p></div><span>Coming with account setup</span></section><section className="settings-card"><div><strong>Privacy</strong><p>Control who can access your shared experiences and responses.</p></div><span>Coming with publishing</span></section><section className="settings-card"><div><strong>Notifications</strong><p>Choose whether to receive updates when someone responds.</p></div><span>Coming soon</span></section><div className="prototype-note">No account settings are active in this preview. Nothing is being sent to a server.</div></div></section>
       </main>
     )
   }
@@ -142,8 +177,8 @@ function PlatformApp({ route }) {
 
   return (
     <main className="dashboard-shell">
-      <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link sidebar-link--active" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><div className="sidebar-bottom"><div className="avatar-circle">Y</div><div><strong>Your workspace</strong><small>Free preview account</small></div></div></aside>
-      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share it with someone who matters.</p><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create">Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>30</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">Preview workspace</span></div><div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Once you create an experience, it will appear here with its share link, responses and status.</p><a className="platform-text-link" href="/create">Create your first experience →</a></div><div className="prototype-note">This is the standalone interface preview. Account authentication and cloud-saved experiences will be connected in the next platform milestones.</div></div></section>
+      <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link sidebar-link--active" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">Y</div><div><strong>Your workspace</strong><small>Preview account</small></div></div></aside>
+      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share it with someone who matters.</p><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create">Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>30</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">Preview workspace</span></div>{draft.title && draft.title !== EMPTY_DRAFT.title ? <div className="experience-preview-card"><div><span className="platform-kicker">LOCAL DRAFT · NOT PUBLISHED</span><h3>{draft.title}</h3><p>{draft.selectedIds.length} questions · Saved on this device only</p></div><a className="platform-button platform-button--small" href="/create">Continue editing →</a></div> : <div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Once you create an experience, it will appear here with its share link, responses and status.</p><a className="platform-text-link" href="/create">Create your first experience →</a></div>}<div className="prototype-note">This is a local interface preview. Drafts stay in this browser only. Account authentication, cloud storage, publishing and responses are not active yet.</div></div></section>
     </main>
   )
 }

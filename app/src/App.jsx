@@ -24,7 +24,7 @@ function App() {
 
   // Preserve the original story and its existing admin route.
   if (path === '/admin') return <AdminDashboard />
-  if (['/platform', '/dashboard', '/create', '/login', '/register'].includes(path)) {
+  if (['/platform', '/dashboard', '/create', '/login', '/register', '/settings'].includes(path)) {
     return <PlatformApp route={path} />
   }
 

@@ -269,6 +269,19 @@ create policy "Platform admins can read account controls"
   using (public.is_platform_admin());
 
 grant usage on schema public to anon, authenticated;
+
+-- Remove any broad default table grants inherited from the existing project.
+-- The role-specific grants below define the complete direct Data API surface.
+revoke all on table
+  public.platform_questions,
+  public.experiences,
+  public.recipient_responses,
+  public.platform_question_suggestions,
+  public.platform_reports,
+  public.platform_settings,
+  public.platform_user_controls
+from anon, authenticated;
+
 grant select on public.platform_questions to anon, authenticated;
 grant select, insert, update, delete on public.experiences to authenticated;
 grant select on public.recipient_responses to authenticated;

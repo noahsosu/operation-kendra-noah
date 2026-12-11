@@ -116,6 +116,38 @@ drop trigger if exists platform_settings_updated_at on public.platform_settings;
 create trigger platform_settings_updated_at before update on public.platform_settings
 for each row execute function public.platform_set_updated_at();
 
+create or replace function public.enforce_platform_registration_settings()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, auth
+as $
+declare
+  v_allow_registrations boolean;
+  v_maintenance_mode boolean;
+begin
+  -- Existing platform administrators can still be provisioned while closed.
+  if coalesce(new.raw_app_meta_data ->> 'role', '') = 'admin' then
+    return new;
+  end if;
+
+  select allow_registrations, maintenance_mode
+  into v_allow_registrations, v_maintenance_mode
+  from public.platform_settings
+  where id = 1;
+
+  if coalesce(v_allow_registrations, true) = false or coalesce(v_maintenance_mode, false) = true then
+    raise exception 'New account registration is temporarily unavailable.';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists enforce_platform_registration_settings on auth.users;
+create trigger enforce_platform_registration_settings
+before insert on auth.users
+for each row execute function public.enforce_platform_registration_settings();
+
 create or replace function public.is_platform_admin()
 returns boolean
 language sql

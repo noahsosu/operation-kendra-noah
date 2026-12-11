@@ -22,3 +22,11 @@
 .recipient-privacy{margin-top:24px;font-size:9px;line-height:1.6;opacity:.6}
 .recipient-thank-you{min-height:320px;display:flex;flex-direction:column;justify-content:center}.recipient-thank-you>p{font:italic 17px/1.7 var(--p-serif,Georgia,serif)}.recipient-kevin-note{margin-top:24px;padding:14px;background:var(--recipient-tint,#f8eeec);color:var(--recipient-ink,#513b3e);font:italic 12px/1.7 var(--p-serif,Georgia,serif)}
 @media(max-width:520px){.recipient-shell{padding:18px 12px}.recipient-card{padding:24px 20px}.recipient-cover{width:calc(100% + 40px);margin:-24px -20px 22px;height:150px}.recipient-actions{gap:10px}.recipient-primary{padding:12px 14px}}
+
+.recipient-final-choice{margin-top:24px;padding:16px;background:var(--recipient-tint,#f8eeec);color:var(--recipient-ink,#513b3e)}
+.recipient-final-choice>span{font-size:8px;letter-spacing:.14em;font-weight:700;opacity:.7}
+.recipient-final-choice h3{font:500 18px var(--p-serif,Georgia,serif);margin:8px 0}
+.recipient-final-choice p{font-size:10px;line-height:1.6;opacity:.75}
+.recipient-final-choice>div{display:grid;gap:7px;margin-top:12px}
+.recipient-final-choice button{padding:10px 12px;border:1px solid currentColor;background:transparent;color:inherit;text-align:left;font-size:10px;cursor:pointer;opacity:.8}
+.recipient-final-choice button.is-selected{background:var(--recipient-accent,#a86f76);border-color:var(--recipient-accent,#a86f76);color:#fff;opacity:1}

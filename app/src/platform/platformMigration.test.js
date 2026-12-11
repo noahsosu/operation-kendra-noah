@@ -32,6 +32,10 @@ describe('standalone platform database migration', () => {
     expect(migration).toContain("new.public_token := replace(gen_random_uuid()::text, '-', '')")
   })
 
+  it('only allows draft experiences to be published through the owner RPC', () => {
+    expect(migration).toMatch(/function public\.publish_customer_experience\([\s\S]*?if v_experience\.status <> 'draft' then/)
+  })
+
   it('prevents direct customer updates to published experiences', () => {
     expect(migration).toMatch(/create policy "Customers can update their own experiences"[\s\S]*?using \(owner_id = auth\.uid\(\) and status = 'draft'/)
     expect(migration).toMatch(/with check \(owner_id = auth\.uid\(\) and status = 'draft'/)

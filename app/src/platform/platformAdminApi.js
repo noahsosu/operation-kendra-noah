@@ -69,3 +69,7 @@ export function savePlatformSettings(settings, accessToken) {
 export function seedPlatformQuestionLibrary(questions, accessToken) {
   return adminRpc('seed_platform_question_library', { p_questions: questions }, accessToken)
 }
+
+export function archivePlatformExperience(experienceId, accessToken) {
+  return adminRpc('archive_platform_experience', { p_experience_id: experienceId }, accessToken)
+}

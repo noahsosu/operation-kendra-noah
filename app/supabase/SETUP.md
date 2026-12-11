@@ -4,7 +4,7 @@ The app is wired to Supabase for persistent submissions. Complete this one-time 
 
 ## 1. Use the existing database
 
-This repository is already connected to the Supabase project named **Connection Theory (existing Supabase project)**. Use that same project; do not create a replacement project.
+This repository is connected to the existing Supabase project. Its current dashboard name is `operation-kendra-noah`; rename that project to **Connection Theory** in Supabase Project Settings when convenient. Keep the same project and project ID; do not create a replacement project.
 
 The original `submissions` and `final_responses` tables and their Row Level Security policies already exist in the live project. The migration history may not list the original setup migration, so do not use migration history alone to decide whether the original schema is missing.
 
@@ -57,7 +57,7 @@ The standalone platform uses additional tables, storage and protected RPC functi
 
 ## Apply the platform migration
 
-1. Open the same Supabase project already connected to the Vercel application.
+1. Open the existing Supabase project (project ID `zanaobwoqanixvxpjskp`). Its dashboard name can be changed to **Connection Theory** without changing its project ID or database.
 2. Open **SQL Editor**.
 3. Do not run `migrations/20261211000000_create_response_storage.sql`; the original tables and policies are already present in this project.
 4. After the standalone migration has completed its final review and you have approved applying it, run the complete contents of:

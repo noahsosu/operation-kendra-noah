@@ -31,7 +31,7 @@ export async function loadSharedQuestionLibrary() {
   requireCloudConfig()
   const response = await fetch(
     `${SUPABASE_URL}/rest/v1/platform_questions?select=id,category,prompt,measures,options,kevin_intro&is_active=eq.true&order=sort_order.asc`,
-    { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } },
+    { headers: { apikey: SUPABASE_ANON_KEY } },
   )
   const rows = await parseResponse(response)
   return Array.isArray(rows) ? rows.map((row) => ({

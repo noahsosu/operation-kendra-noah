@@ -69,6 +69,26 @@ begin
     or to_regprocedure('public.archive_platform_experience(uuid)') is null then
     raise exception 'One or more required platform RPC functions are missing.';
   end if;
+
+  if not has_function_privilege('anon', 'public.get_public_experience(text)', 'EXECUTE')
+    or not has_function_privilege('anon', 'public.submit_recipient_response(text,jsonb,text)', 'EXECUTE') then
+    raise exception 'Anonymous recipient RPC permissions are missing.';
+  end if;
+
+  if has_function_privilege('anon', 'public.get_customer_experience_results(uuid)', 'EXECUTE')
+    or has_function_privilege('anon', 'public.publish_customer_experience(uuid)', 'EXECUTE')
+    or has_function_privilege('anon', 'public.get_platform_admin_overview()', 'EXECUTE')
+    or has_function_privilege('anon', 'public.seed_platform_question_library(jsonb)', 'EXECUTE')
+    or has_function_privilege('anon', 'public.review_platform_question_suggestion(uuid,text)', 'EXECUTE')
+    or has_function_privilege('anon', 'public.upsert_platform_question(jsonb)', 'EXECUTE')
+    or has_function_privilege('anon', 'public.delete_platform_question(text)', 'EXECUTE')
+    or has_function_privilege('anon', 'public.archive_platform_experience(uuid)', 'EXECUTE')
+    or has_function_privilege('anon', 'public.review_platform_report(uuid,text)', 'EXECUTE')
+    or has_function_privilege('anon', 'public.set_customer_account_status(uuid,boolean)', 'EXECUTE')
+    or has_function_privilege('anon', 'public.update_platform_settings(jsonb)', 'EXECUTE')
+    or has_function_privilege('anon', 'public.is_platform_user_suspended()', 'EXECUTE') then
+    raise exception 'A customer/admin-only RPC is executable by anon.';
+  end if;
 end;
 $$;
 

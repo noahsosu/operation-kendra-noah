@@ -55,3 +55,44 @@ describe('experienceReducer questionnaire navigation', () => {
     expect(exited.currentQuestionIndex).toBe(4)
   })
 })
+
+
+describe('experienceReducer submission tracking', () => {
+  it('stores the completed answers, result, and submission ID', () => {
+    const result = { rawScore: 82 }
+    const answers = { q1: 'q1-a', q2: 'q2-b' }
+    const completed = experienceReducer(initialState, {
+      type: 'COMPLETE',
+      payload: { result, answers, submissionId: 'submission-123', saveStatus: 'saving' },
+    })
+
+    expect(completed.scene).toBe(SCENES.RESULTS)
+    expect(completed.result).toEqual(result)
+    expect(completed.answers).toEqual(answers)
+    expect(completed.submissionId).toBe('submission-123')
+    expect(completed.saveStatus).toBe('saving')
+  })
+
+  it('tracks a saved final response independently from the questionnaire', () => {
+    const completed = experienceReducer(initialState, {
+      type: 'COMPLETE',
+      payload: {
+        result: { rawScore: 82 },
+        answers: { q1: 'q1-a' },
+        submissionId: 'submission-123',
+        saveStatus: 'saved',
+      },
+    })
+    const responded = experienceReducer(completed, {
+      type: 'FINAL_RESPONSE',
+      payload: 'talk',
+    })
+    const saved = experienceReducer(responded, {
+      type: 'FINAL_SAVE_STATUS',
+      payload: { status: 'saved' },
+    })
+
+    expect(saved.finalResponse).toBe('talk')
+    expect(saved.finalSaveStatus).toBe('saved')
+  })
+})

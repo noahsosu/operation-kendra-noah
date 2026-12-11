@@ -45,6 +45,27 @@ create index if not exists experiences_owner_updated_idx
 create index if not exists experiences_public_token_idx
   on public.experiences(public_token) where status = 'published';
 
+create or replace function public.protect_experience_public_token()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+begin
+  if tg_op = 'INSERT' then
+    -- Never allow a customer-supplied predictable recipient token.
+    new.public_token := replace(gen_random_uuid()::text, '-', '');
+  elsif new.public_token is distinct from old.public_token then
+    raise exception 'Recipient links cannot be changed directly.';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists protect_experience_public_token on public.experiences;
+create trigger protect_experience_public_token
+before insert or update of public_token on public.experiences
+for each row execute function public.protect_experience_public_token();
+
 create table if not exists public.recipient_responses (
   id uuid primary key default gen_random_uuid(),
   experience_id uuid not null references public.experiences(id) on delete cascade,

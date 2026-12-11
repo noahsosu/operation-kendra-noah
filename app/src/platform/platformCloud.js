@@ -178,7 +178,9 @@ export async function saveCustomerExperience({ id, userId, draft, questions, ses
       body: JSON.stringify(uploaded),
     })
     const updatedRows = await parseResponse(imageUpdate)
-    return mapExperienceRow(Array.isArray(updatedRows) ? updatedRows[0] : updatedRows)
+    const updated = Array.isArray(updatedRows) ? updatedRows[0] : updatedRows
+    if (!updated?.id) throw new Error('The experience image changes could not be saved.')
+    return mapExperienceRow(updated)
   } catch (error) {
     // If a new cloud record could not finish saving, remove its partial
     // storage objects and row so a browser-only fallback does not leave an

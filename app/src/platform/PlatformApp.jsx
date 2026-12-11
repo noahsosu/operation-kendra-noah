@@ -13,9 +13,9 @@ const EMPTY_DRAFT = {
   customQuestions: [],
 }
 
-function readDraft() {
+function readDraft(storageKey = STORAGE_KEY) {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null')
     return saved ? { ...EMPTY_DRAFT, ...saved } : EMPTY_DRAFT
   } catch {
     return EMPTY_DRAFT
@@ -23,7 +23,7 @@ function readDraft() {
 }
 
 function PlatformApp({ route }) {
-  const [draft, setDraft] = useState(readDraft)
+  const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [expandedCategory, setExpandedCategory] = useState('communication')
   const [showCustomForm, setShowCustomForm] = useState(false)
   const [customPrompt, setCustomPrompt] = useState('')
@@ -38,8 +38,14 @@ function PlatformApp({ route }) {
   const [settingsNotice, setSettingsNotice] = useState('')
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
-  }, [draft])
+    if (!user?.id) return
+    setDraft(readDraft(`${STORAGE_KEY}:${user.id}`))
+  }, [user?.id])
+
+  useEffect(() => {
+    if (!user?.id) return
+    localStorage.setItem(`${STORAGE_KEY}:${user.id}`, JSON.stringify(draft))
+  }, [draft, user?.id])
 
   useEffect(() => {
     let active = true
@@ -142,7 +148,7 @@ function PlatformApp({ route }) {
   }
 
   function saveDraft() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
+    localStorage.setItem(`${STORAGE_KEY}:${user.id}`, JSON.stringify(draft))
     setSavedNotice(true)
     window.setTimeout(() => setSavedNotice(false), 2400)
   }
@@ -202,7 +208,7 @@ function PlatformApp({ route }) {
   if (route === '/settings') {
     return (
       <main className="dashboard-shell">
-        <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link sidebar-link--active" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">Y</div><div><strong>Your workspace</strong><small>{user?.email}</small></div><button className="sidebar-signout" onClick={handleLogout}>Log out</button></div></aside>
+        <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link sidebar-link--active" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div><div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div><button className="sidebar-signout" onClick={handleLogout}>Log out</button></div></aside>
         <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Settings</span><a href="/platform">View website ↗</a></header><div className="dashboard-content settings-content"><span className="platform-kicker">WORKSPACE PREFERENCES</span><h1>Make this space<br /><em>feel like yours.</em></h1><p className="dashboard-intro">Account and workspace controls will live here.</p><form className="settings-card settings-profile-form" onSubmit={saveProfile}><div><strong>Profile name</strong><p>Update the name displayed in your workspace.</p><input value={settingsName} onChange={(event) => setSettingsName(event.target.value)} minLength="2" maxLength="80" required /></div><button className="platform-button platform-button--small" type="submit">Save profile</button></form><section className="settings-card"><div><strong>Email address</strong><p>{user?.email}</p></div><span>Managed by Supabase Auth</span></section><section className="settings-card"><div><strong>Privacy</strong><p>Experience visibility and recipient access controls will be available when publishing is implemented.</p></div><span>Next milestone</span></section>{settingsNotice && <p className="account-notice" role="status">{settingsNotice}</p>}<div className="prototype-note">Your account is authenticated. Experience storage and recipient privacy controls are still being built.</div></div></section>
       </main>
     )
@@ -211,7 +217,7 @@ function PlatformApp({ route }) {
   if (route === '/create') {
     return (
       <main className="builder-shell">
-        <header className="builder-header"><a href="/dashboard" className="platform-brand"><span className="brand-mark">c</span> connection</a><span className="builder-step">YOUR EXPERIENCE · DRAFT</span><button className="platform-button platform-button--small" onClick={saveDraft}>Save draft</button></header>
+        <header className="builder-header"><a href="/dashboard" className="platform-brand"><span className="brand-mark">c</span> connection</a><span className="builder-step">YOUR EXPERIENCE · DRAFT</span><div className="builder-header-actions"><button className="sidebar-signout" onClick={handleLogout}>Log out</button><button className="platform-button platform-button--small" onClick={saveDraft}>Save draft</button></div></header>
         <div className="builder-layout">
           <section className="builder-main">
             <a href="/dashboard" className="back-link">← Dashboard</a>

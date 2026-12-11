@@ -48,7 +48,7 @@ create index if not exists experiences_public_token_idx
 create or replace function public.protect_experience_public_token()
 returns trigger
 language plpgsql
-set search_path = public
+set search_path = ''
 as $$
 begin
   if tg_op = 'INSERT' then
@@ -119,7 +119,7 @@ create table if not exists public.platform_user_controls (
 create or replace function public.platform_set_updated_at()
 returns trigger
 language plpgsql
-set search_path = public
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
@@ -141,7 +141,7 @@ create or replace function public.enforce_platform_registration_settings()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 declare
   v_allow_registrations boolean;
@@ -173,7 +173,7 @@ create or replace function public.is_platform_admin()
 returns boolean
 language sql
 stable
-set search_path = public, auth
+set search_path = ''
 as $$
   select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false);
 $$;
@@ -183,7 +183,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
   select coalesce((
     select controls.suspended
@@ -294,7 +294,7 @@ returns jsonb
 language plpgsql
 stable
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 declare
   v_result jsonb;
@@ -327,7 +327,7 @@ create or replace function public.submit_recipient_response(p_public_token text,
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 declare
   v_experience_id uuid;
@@ -390,7 +390,7 @@ returns jsonb
 language plpgsql
 stable
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 declare
   v_experience jsonb;
@@ -439,7 +439,7 @@ returns jsonb
 language sql
 stable
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
   select jsonb_build_object(
     'allowRegistrations', settings.allow_registrations,
@@ -455,7 +455,7 @@ returns jsonb
 language plpgsql
 stable
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 declare
   v_result jsonb;
@@ -556,7 +556,7 @@ create or replace function public.seed_platform_question_library(p_questions jso
 returns integer
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 declare
   v_question jsonb;
@@ -593,7 +593,7 @@ create or replace function public.review_platform_question_suggestion(p_suggesti
 returns void
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 declare
   v_suggestion public.platform_question_suggestions%rowtype;
@@ -628,7 +628,7 @@ create or replace function public.upsert_platform_question(p_question jsonb)
 returns void
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 declare
   v_id text := p_question ->> 'id';
@@ -668,7 +668,7 @@ create or replace function public.delete_platform_question(p_question_id text)
 returns void
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 begin
   if not public.is_platform_admin() then
@@ -682,7 +682,7 @@ create or replace function public.archive_platform_experience(p_experience_id uu
 returns void
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 begin
   if not public.is_platform_admin() then
@@ -699,7 +699,7 @@ create or replace function public.review_platform_report(p_report_id uuid, p_sta
 returns void
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 begin
   if not public.is_platform_admin() then
@@ -719,7 +719,7 @@ create or replace function public.set_customer_account_status(p_user_id uuid, p_
 returns void
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 begin
   if not public.is_platform_admin() then
@@ -747,7 +747,7 @@ create or replace function public.update_platform_settings(p_settings jsonb)
 returns void
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 begin
   if not public.is_platform_admin() then
@@ -847,7 +847,7 @@ create or replace function public.publish_customer_experience(p_experience_id uu
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 declare
   v_experience public.experiences%rowtype;

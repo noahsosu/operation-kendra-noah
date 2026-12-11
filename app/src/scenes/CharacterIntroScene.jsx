@@ -17,11 +17,11 @@ export default function CharacterIntroScene({ onAdvance, onExit }) {
         </p>
         <div className="people-photos">
           <figure className="people-photo">
-            <img src="/assets/people/kendra.jpg" alt="Kendra" />
+            <img src="/assets/people/kendra.jpg" alt="Kendra" loading="lazy" decoding="async" />
             <figcaption>Kendra</figcaption>
           </figure>
           <figure className="people-photo">
-            <img src="/assets/people/noah.jpg" alt="Noah" />
+            <img src="/assets/people/noah.jpg" alt="Noah" loading="lazy" decoding="async" />
             <figcaption>Noah</figcaption>
           </figure>
         </div>

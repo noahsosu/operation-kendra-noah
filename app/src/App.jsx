@@ -1,6 +1,7 @@
 import { useExperienceState, SCENES } from './state/experienceState'
 import { compareAnswers } from './lib/scoring'
 import { NOAH_ANSWERS } from './data/noahAnswers'
+import { saveFinalResponse, saveSubmission } from './lib/submissions'
 import WelcomeScene from './scenes/WelcomeScene'
 import IntroScene from './scenes/IntroScene'
 import CharacterIntroScene from './scenes/CharacterIntroScene'
@@ -9,19 +10,66 @@ import QuestionnaireScene from './scenes/QuestionnaireScene'
 import ResultsPlaceholderScene from './scenes/ResultsPlaceholderScene'
 import FinalMessageScene from './scenes/FinalMessageScene'
 import ExitScene from './scenes/ExitScene'
+import AdminDashboard from './scenes/AdminDashboard'
+
+function createSubmissionId() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID()
+  return `submission-${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
 
 function App() {
   const { state, dispatch } = useExperienceState()
+
+  // The admin archive is a separate route, not part of Kendra's story flow.
+  if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
+    return <AdminDashboard />
+  }
 
   const handleAdvance = () => dispatch({ type: 'ADVANCE_SCENE' })
   const handleExit = () => dispatch({ type: 'EXIT' })
   const handleAnswer = (questionId, optionId) =>
     dispatch({ type: 'ANSWER', payload: { questionId, optionId } })
-  const handleSkip = () => dispatch({ type: 'SKIP' })
+  const handleSkip = (questionId) =>
+    dispatch({ type: 'SKIP', payload: { questionId } })
   const handleBack = () => dispatch({ type: 'BACK' })
-  const handleComplete = (finalAnswers) => {
+
+  const handleComplete = async (finalAnswers) => {
     const result = compareAnswers(finalAnswers, NOAH_ANSWERS)
-    dispatch({ type: 'COMPLETE', payload: result })
+    const submissionId = createSubmissionId()
+    dispatch({
+      type: 'COMPLETE',
+      payload: {
+        result,
+        answers: finalAnswers,
+        submissionId,
+        saveStatus: 'saving',
+      },
+    })
+
+    try {
+      await saveSubmission({ id: submissionId, answers: finalAnswers, result })
+      dispatch({ type: 'SAVE_STATUS', payload: { status: 'saved' } })
+    } catch (error) {
+      dispatch({
+        type: 'SAVE_STATUS',
+        payload: { status: 'error', error: error.message },
+      })
+    }
+  }
+
+  const handleFinalResponse = async (choice) => {
+    dispatch({ type: 'FINAL_RESPONSE', payload: choice })
+    if (state.saveStatus !== 'saved' || !state.submissionId) {
+      dispatch({ type: 'FINAL_SAVE_STATUS', payload: { status: 'blocked' } })
+      return
+    }
+
+    try {
+      await saveFinalResponse(state.submissionId, choice)
+      dispatch({ type: 'FINAL_SAVE_STATUS', payload: { status: 'saved' } })
+    } catch {
+      dispatch({ type: 'FINAL_SAVE_STATUS', payload: { status: 'error' } })
+    }
   }
 
   switch (state.scene) {
@@ -49,6 +97,7 @@ function App() {
       return (
         <ResultsPlaceholderScene
           result={state.result}
+          saveStatus={state.saveStatus}
           onContinue={() => dispatch({ type: 'CONTINUE_TO_FINAL' })}
           onExit={handleExit}
         />
@@ -57,7 +106,9 @@ function App() {
       return (
         <FinalMessageScene
           response={state.finalResponse}
-          onRespond={(choice) => dispatch({ type: 'FINAL_RESPONSE', payload: choice })}
+          saveStatus={state.finalSaveStatus}
+          onRespond={handleFinalResponse}
+          onExit={handleExit}
         />
       )
     case SCENES.EXITED:

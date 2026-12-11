@@ -1,4 +1,5 @@
 import Kevin from '../components/kevin/Kevin'
+import ExitControl from '../components/ui/ExitControl'
 import './scenes.css'
 
 const RESPONSES = {
@@ -19,11 +20,12 @@ const RESPONSES = {
   },
 }
 
-export default function FinalMessageScene({ response, onRespond }) {
+export default function FinalMessageScene({ response, saveStatus, onRespond, onExit }) {
   const selectedResponse = response ? RESPONSES[response] : null
 
   return (
     <div className="scene final-scene">
+      <ExitControl onExit={onExit} />
       <div className="scene__kevin">
         <Kevin expression={selectedResponse?.expression ?? 'embarrassed'} size="lg" />
       </div>
@@ -49,6 +51,11 @@ export default function FinalMessageScene({ response, onRespond }) {
           </>
         )}
       </div>
+
+      {selectedResponse && saveStatus === 'saving' && <p className="save-status">Saving your final response…</p>}
+      {selectedResponse && saveStatus === 'saved' && <p className="save-status">Your final response has been saved.</p>}
+      {selectedResponse && saveStatus === 'error' && <p className="save-status save-status--error">Your final response could not be saved. Please let Noah know.</p>}
+      {selectedResponse && saveStatus === 'blocked' && <p className="save-status save-status--error">The case file was not saved, so this choice could not be recorded.</p>}
 
       {!selectedResponse && (
         <div className="scene__actions final-choices">

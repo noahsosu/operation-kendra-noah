@@ -14,7 +14,7 @@
   width: 100%;
   max-width: var(--max-width-content);
   margin: 0 auto;
-  padding: var(--space-xl) var(--space-lg);
+  padding: calc(var(--space-xl) + env(safe-area-inset-top)) calc(var(--space-lg) + env(safe-area-inset-right)) calc(var(--space-xl) + env(safe-area-inset-bottom)) calc(var(--space-lg) + env(safe-area-inset-left));
   text-align: center;
   background: var(--color-cream);
 }
@@ -62,7 +62,7 @@
 .final-question { margin: var(--space-sm) 0 0; color: var(--color-ink); font-family: var(--font-display); font-size: var(--fs-lg); }
 .final-choices { margin-top: var(--space-md); }
 .final-signoff { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--color-ink); }
-@media (max-width: 380px) { .scene { padding-inline: var(--space-md); } .kevin-confession { align-items: flex-start; } }
+@media (max-width: 380px) { .scene { padding-inline: calc(var(--space-md) + env(safe-area-inset-left)) calc(var(--space-md) + env(safe-area-inset-right)); } .kevin-confession { align-items: flex-start; } }
 
 
 /* Kendra and Noah photo introduction */
@@ -99,3 +99,8 @@
   .people-photos { gap: var(--space-sm); }
   .people-photo img { height: 170px; }
 }
+
+
+.save-status { width: 100%; margin: 0; color: var(--color-ink-soft); font-size: var(--fs-xs); line-height: 1.45; text-align: center; }
+.save-status--error { color: #9b3f48; }
+.primary-button:disabled { opacity: .6; cursor: wait; }

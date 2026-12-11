@@ -42,7 +42,7 @@ function getKevinVerdict(score) {
   }
 }
 
-export default function ResultsPlaceholderScene({ result, onContinue, onExit }) {
+export default function ResultsPlaceholderScene({ result, saveStatus, onContinue, onExit }) {
   if (!result) {
     return (
       <div className="scene">
@@ -77,6 +77,9 @@ export default function ResultsPlaceholderScene({ result, onContinue, onExit }) 
         <p className="results-eyebrow">THE INVESTIGATION REPORT</p>
         <h1 className="scene__title">The compatibility file</h1>
         <p className="scene__text">{verdict.line}</p>
+        {saveStatus === 'saving' && <p className="save-status">Saving this case file…</p>}
+        {saveStatus === 'saved' && <p className="save-status">Your answers have been saved.</p>}
+        {saveStatus === 'error' && <p className="save-status save-status--error">Your answers could not be saved. Please let Noah know before closing this page.</p>}
 
         <section className="score-card" aria-label="Overall compatibility result">
           <span className="score-card__label">OVERALL COMPARISON</span>
@@ -105,6 +108,7 @@ export default function ResultsPlaceholderScene({ result, onContinue, onExit }) 
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={category.score ?? 0}
+                aria-valuetext={category.score === null ? 'No answers recorded' : `${category.score}%`}
               >
                 <div
                   className="category-score__fill"
@@ -165,8 +169,8 @@ export default function ResultsPlaceholderScene({ result, onContinue, onExit }) 
         </div>
       </div>
       <div className="scene__actions">
-        <button type="button" className="primary-button" onClick={onContinue}>
-          See Noah’s message
+        <button type="button" className="primary-button" onClick={onContinue} disabled={saveStatus === 'saving'}>
+          {saveStatus === 'saving' ? 'Saving case file…' : 'See Noah’s message'}
         </button>
       </div>
     </div>

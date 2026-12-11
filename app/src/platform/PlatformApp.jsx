@@ -149,6 +149,7 @@ function PlatformApp({ route }) {
     const question = {
       id,
       category: 'custom',
+      isCustom: true,
       prompt,
       measures: 'Creator-written question.',
       options: options.map((text, index) => ({ id: `${id}-${index + 1}`, text })),

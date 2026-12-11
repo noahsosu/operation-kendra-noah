@@ -36,6 +36,7 @@ function PlatformApp({ route }) {
   const [settingsName, setSettingsName] = useState('')
   const [settingsNotice, setSettingsNotice] = useState('')
   const [draftError, setDraftError] = useState('')
+  const [storageError, setStorageError] = useState('')
 
   useEffect(() => {
     if (!user?.id) return
@@ -54,7 +55,12 @@ function PlatformApp({ route }) {
 
   useEffect(() => {
     if (!user?.id || draftOwnerId !== user.id) return
-    localStorage.setItem(`${STORAGE_KEY}:experiences:${user.id}`, JSON.stringify(savedDrafts))
+    try {
+      localStorage.setItem(`${STORAGE_KEY}:experiences:${user.id}`, JSON.stringify(savedDrafts))
+      setStorageError('')
+    } catch {
+      setStorageError('This browser is running low on draft storage. Remove unused images or drafts, then try saving again.')
+    }
   }, [savedDrafts, draftOwnerId, user?.id])
 
   useEffect(() => {
@@ -299,7 +305,7 @@ function PlatformApp({ route }) {
             {draft.customQuestions.length > 0 && <section className="custom-saved"><span className="platform-kicker">YOUR PRIVATE QUESTIONS</span>{draft.customQuestions.map((question) => <div className="private-question" key={question.id}><label><input type="checkbox" checked={draft.selectedIds.includes(question.id)} onChange={() => toggleQuestion(question.id)} /><strong>{question.prompt}</strong></label><button onClick={() => setDraft({ ...draft, customQuestions: draft.customQuestions.filter((item) => item.id !== question.id), selectedIds: draft.selectedIds.filter((id) => id !== question.id) })}>Remove</button></div>)}</section>}
             <button className="custom-question-cta" onClick={() => setShowCustomForm(!showCustomForm)}><span>＋</span><span><strong>Write your own question</strong><small>Only you can see and reuse your custom questions.</small></span><span>{showCustomForm ? '−' : '→'}</span></button>
             {showCustomForm && <form className="custom-question-form" onSubmit={saveCustomQuestion}><label>Your question<textarea value={customPrompt} onChange={(event) => setCustomPrompt(event.target.value)} maxLength={240} placeholder="What would you like to ask?" required /></label><div className="custom-options-grid">{customOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setCustomOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Answer option ${index + 1}`} /></label>)}</div><p className="form-hint">Add at least two answer options. You can leave the other fields empty.</p><button className="platform-button" type="submit">Add to my questions</button></form>}
-            <div className="builder-bottom"><span>{savedNotice ? 'Draft saved on this device.' : 'Your draft is saved locally in this browser.'}</span><button className="platform-button" onClick={saveDraft}>Save and continue <span>→</span></button></div>
+            {storageError && <p className="account-notice account-error" role="alert">{storageError}</p>}<div className="builder-bottom"><span>{savedNotice ? 'Draft saved on this device.' : 'Your draft is saved locally in this browser.'}</span><button className="platform-button" onClick={saveDraft}>Save and continue <span>→</span></button></div>
           </section>
           <aside className="builder-aside"><div className="aside-sticky"><span className="platform-kicker">LIVE PREVIEW</span><div className={"experience-mini-preview theme-" + draft.theme}>{draft.images?.cover && <img className="experience-preview-cover" src={draft.images.cover} alt="Experience cover preview" />}<div className="experience-preview-people">{draft.images?.creator && <img src={draft.images.creator} alt="Your photo" />}{draft.images?.recipient && <img src={draft.images.recipient} alt="Recipient photo" />}</div><span>{draft.creatorName || "YOUR NAME"} + {draft.otherName || "THEIR NAME"}</span><h3>{draft.title || "Your experience title"}</h3><p>{draft.welcomeMessage}</p><small>{draft.selectedIds.length} questions selected</small></div><h3>Your question set</h3><strong className="aside-total">{draft.selectedIds.length}<small> / 30</small></strong><p>questions selected</p><div className="aside-selected-list">{selectedQuestions.slice(0, 5).map((question, index) => <div key={question.id}><span>{String(index + 1).padStart(2, '0')}</span>{question.prompt}</div>)}{selectedQuestions.length > 5 && <small>+ {selectedQuestions.length - 5} more questions</small>}{selectedQuestions.length === 0 && <small>Your selected questions will appear here.</small>}</div><div className="aside-note">A good conversation matters more than a long questionnaire. Choose only what feels useful.</div></div></aside>
         </div>

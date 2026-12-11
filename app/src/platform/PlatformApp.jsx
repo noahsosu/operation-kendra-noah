@@ -3,7 +3,7 @@ import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionL
 import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, updateAccountName } from '../lib/platformAuth'
 import ExperienceImageFields from './ExperienceImageFields'
 import CreatorAnswerFields from './CreatorAnswerFields'
-import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience } from './platformCloud'
+import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, getPublicPlatformSettings } from './platformCloud'
 import './platform.css'
 
 const STORAGE_KEY = 'connection-platform-prototype'
@@ -45,6 +45,12 @@ function PlatformApp({ route }) {
   const [cloudReady, setCloudReady] = useState(false)
   const [publishedLink, setPublishedLink] = useState('')
   const [publishBusy, setPublishBusy] = useState(false)
+  const [publicSettings, setPublicSettings] = useState(null)
+  const [suggestionPrompt, setSuggestionPrompt] = useState('')
+  const [suggestionCategory, setSuggestionCategory] = useState('communication')
+  const [suggestionOptions, setSuggestionOptions] = useState(['', '', '', ''])
+  const [suggestionNotice, setSuggestionNotice] = useState('')
+  const [suggestionBusy, setSuggestionBusy] = useState(false)
 
   useEffect(() => {
     if (!user?.id) return
@@ -99,6 +105,15 @@ function PlatformApp({ route }) {
   }, [savedDrafts, draftOwnerId, user?.id])
 
   useEffect(() => {
+    if (route !== '/register') return undefined
+    let active = true
+    getPublicPlatformSettings()
+      .then((settings) => { if (active) setPublicSettings(settings) })
+      .catch(() => {})
+    return () => { active = false }
+  }, [route])
+
+  useEffect(() => {
     let active = true
     const syncUser = async () => {
       const current = await getCurrentUser(readSession())
@@ -124,6 +139,7 @@ function PlatformApp({ route }) {
     const values = new FormData(event.currentTarget)
     try {
       if (route === '/register') {
+        if (publicSettings && (!publicSettings.allowRegistrations || publicSettings.maintenanceMode)) throw new Error('New registrations are temporarily unavailable. Please try again later.')
         const result = await registerAccount({ name: values.get('name'), email: values.get('email'), password: values.get('password') })
         if (result.access_token) window.location.assign('/dashboard')
         else setAccountNotice('Your account request was received. Check your email for the confirmation link, then log in.')
@@ -142,6 +158,32 @@ function PlatformApp({ route }) {
     await logoutAccount()
     setUser(null)
     window.location.assign('/login')
+  }
+
+  async function submitQuestionSuggestionForm(event) {
+    event.preventDefault()
+    setSuggestionNotice('')
+    const prompt = suggestionPrompt.trim()
+    const options = suggestionOptions.map((text) => text.trim()).filter(Boolean)
+    if (!prompt || options.length < 2) {
+      setSuggestionNotice('Add a question and at least two answer options.')
+      return
+    }
+    setSuggestionBusy(true)
+    try {
+      await submitQuestionSuggestion({
+        prompt,
+        category: suggestionCategory,
+        options: options.map((text, index) => ({ id: `suggest-${Date.now()}-${index + 1}`, text })),
+      }, readSession())
+      setSuggestionPrompt('')
+      setSuggestionOptions(['', '', '', ''])
+      setSuggestionNotice('Your suggestion has been sent to the platform owner for review.')
+    } catch (error) {
+      setSuggestionNotice(error.message || 'Could not submit your suggestion. Complete the Supabase setup first.')
+    } finally {
+      setSuggestionBusy(false)
+    }
   }
 
   async function saveProfile(event) {
@@ -350,7 +392,7 @@ function PlatformApp({ route }) {
     return (
       <main className="dashboard-shell">
         <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link sidebar-link--active" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div><div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div><button className="sidebar-signout" onClick={handleLogout}>Log out</button></div></aside>
-        <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Settings</span><a href="/platform">View website ↗</a></header><div className="dashboard-content settings-content"><span className="platform-kicker">WORKSPACE PREFERENCES</span><h1>Make this space<br /><em>feel like yours.</em></h1><p className="dashboard-intro">Account and workspace controls will live here.</p><form className="settings-card settings-profile-form" onSubmit={saveProfile}><div><strong>Profile name</strong><p>Update the name displayed in your workspace.</p><input value={settingsName} onChange={(event) => setSettingsName(event.target.value)} minLength="2" maxLength="80" required /></div><button className="platform-button platform-button--small" type="submit">Save profile</button></form><section className="settings-card"><div><strong>Email address</strong><p>{user?.email}</p></div><span>Managed by Supabase Auth</span></section><section className="settings-card"><div><strong>Privacy</strong><p>Experience visibility and recipient access controls will be available when publishing is implemented.</p></div><span>Next milestone</span></section>{settingsNotice && <p className="account-notice" role="status">{settingsNotice}</p>}<div className="prototype-note">Your account is authenticated. Experience storage and recipient privacy controls are still being built.</div></div></section>
+        <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Settings</span><a href="/platform">View website ↗</a></header><div className="dashboard-content settings-content"><span className="platform-kicker">WORKSPACE PREFERENCES</span><h1>Make this space<br /><em>feel like yours.</em></h1><p className="dashboard-intro">Manage your profile and contribute ideas to the shared question library.</p><form className="settings-card settings-profile-form" onSubmit={saveProfile}><div><strong>Profile name</strong><p>Update the name displayed in your workspace.</p><input value={settingsName} onChange={(event) => setSettingsName(event.target.value)} minLength="2" maxLength="80" required /></div><button className="platform-button platform-button--small" type="submit">Save profile</button></form><section className="settings-card"><div><strong>Email address</strong><p>{user?.email}</p></div><span>Managed by Supabase Auth</span></section><section className="settings-card"><div><strong>Privacy</strong><p>Published experiences use private, unguessable recipient links. Only your account can access your saved experiences and response dashboard.</p></div><span>Platform controls</span></section><section className="settings-card settings-suggestion-card"><div><strong>Suggest a shared question</strong><p>Send a creator-written question to the platform owner. It remains private unless it is reviewed and approved for the shared library.</p></div><form onSubmit={submitQuestionSuggestionForm}><label>Question<textarea value={suggestionPrompt} onChange={(event) => setSuggestionPrompt(event.target.value)} maxLength={500} required /></label><label>Category<select value={suggestionCategory} onChange={(event) => setSuggestionCategory(event.target.value)}><option value="communication">Communication</option><option value="values">Values & expectations</option><option value="personality">Personality</option><option value="lifestyle">Lifestyle</option><option value="interests">Interests & humour</option></select></label><div className="settings-suggestion-options">{suggestionOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setSuggestionOptions((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} /></label>)}</div><button className="platform-button platform-button--small" type="submit" disabled={suggestionBusy}>{suggestionBusy ? 'Sending…' : 'Send for review'}</button>{suggestionNotice && <p className="account-notice" role="status">{suggestionNotice}</p>}</form></section>{settingsNotice && <p className="account-notice" role="status">{settingsNotice}</p>}<div className="prototype-note">{cloudReady ? 'Your experiences are synchronised with your account.' : 'Your account is authenticated. Drafts remain on this device until the Supabase migration is applied.'}</div></div></section>
       </main>
     )
   }
@@ -418,10 +460,10 @@ function PlatformApp({ route }) {
   return (
     <main className="dashboard-shell">
       <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link sidebar-link--active" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div><div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div><button className="sidebar-signout" onClick={handleLogout}>Log out</button></div></aside>
-      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share it with someone who matters.</p><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>{sharedQuestions.length}</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">{savedDrafts.length} saved locally</span></div>
-{savedDrafts.length ? <div className="experience-list">{savedDrafts.map((record) => <article className="experience-preview-card" key={record.id}><div><span className="platform-kicker">{record.status === 'published' ? 'PUBLISHED EXPERIENCE' : cloudReady ? 'CLOUD DRAFT' : 'LOCAL DRAFT · NOT PUBLISHED'}</span><h3>{record.title}</h3><p>{record.data.selectedIds.length} questions · Updated {new Date(record.updatedAt).toLocaleDateString()}</p></div><div className="experience-card-actions"><a className="platform-button platform-button--small" href={`/create?id=${encodeURIComponent(record.id)}`}>Edit</a>{record.status === 'published' && <><a className="text-action" href={`/experience/${record.publicToken}`}>Recipient link</a><a className="text-action" href={`/results/${record.id}`}>Results</a></>}<button className="text-action" onClick={() => duplicateExperience(record)}>Duplicate</button><button className="text-action text-action--danger" onClick={() => setDeleteTarget(record.id)}>Delete</button></div></article>)}</div> : <div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Save an experience and it will appear here. Sharing and responses will be added after cloud storage is implemented.</p><a className="platform-text-link" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Create your first experience →</a></div>}
+      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share it with someone who matters.</p><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>{sharedQuestions.length}</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">{savedDrafts.length} {cloudReady ? 'saved experiences' : 'local drafts'}</span></div>
+{savedDrafts.length ? <div className="experience-list">{savedDrafts.map((record) => <article className="experience-preview-card" key={record.id}><div><span className="platform-kicker">{record.status === 'published' ? 'PUBLISHED EXPERIENCE' : cloudReady ? 'CLOUD DRAFT' : 'LOCAL DRAFT · NOT PUBLISHED'}</span><h3>{record.title}</h3><p>{record.data.selectedIds.length} questions · Updated {new Date(record.updatedAt).toLocaleDateString()}</p></div><div className="experience-card-actions"><a className="platform-button platform-button--small" href={`/create?id=${encodeURIComponent(record.id)}`}>Edit</a>{record.status === 'published' && <><a className="text-action" href={`/experience/${record.publicToken}`}>Recipient link</a><a className="text-action" href={`/results/${record.id}`}>Results</a></>}<button className="text-action" onClick={() => duplicateExperience(record)}>Duplicate</button><button className="text-action text-action--danger" onClick={() => setDeleteTarget(record.id)}>Delete</button></div></article>)}</div> : <div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Save an experience and it will appear here. Once published, you can share its private recipient link and review responses.</p><a className="platform-text-link" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Create your first experience →</a></div>}
 {deleteTarget && <div className="confirm-overlay" role="presentation"><section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title"><h3 id="delete-title">Delete this draft?</h3><p>This removes the saved copy from this browser. This cannot be undone.</p><div><button className="text-action" onClick={() => setDeleteTarget(null)}>Cancel</button><button className="platform-button platform-button--small" onClick={() => deleteExperience(deleteTarget)}>Delete draft</button></div></section></div>}
-<div className="prototype-note">Your account is authenticated. Experience drafts are still stored only in this browser until cloud persistence is connected.</div></div></section>
+<div className="prototype-note">{cloudReady ? 'Cloud storage is connected. Your experiences sync to your account.' : 'Cloud storage is not ready yet. Your drafts are backed up in this browser.'}</div></div></section>
     </main>
   )
 }

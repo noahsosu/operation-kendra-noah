@@ -2,13 +2,15 @@
 
 The app is wired to Supabase for persistent submissions. Complete this one-time setup before testing submissions across devices.
 
-## 1. Create the database
+## 1. Use the existing database
 
-1. Create a free project at https://supabase.com/dashboard.
-2. Open **SQL Editor** in that project.
-3. Paste and run the contents of `supabase/migrations/20261211000000_create_response_storage.sql`.
+This repository is already connected to the Supabase project named **operation-kendra-noah**. Use that same project; do not create a replacement project.
 
-The migration creates two tables. Public visitors can insert answers and a final choice, but cannot read submissions. Reads and deletes are restricted by Row Level Security to authenticated users whose Supabase Auth app metadata contains `role: admin`.
+The original `submissions` and `final_responses` tables and their Row Level Security policies already exist in the live project. The migration history may not list the original setup migration, so do not use migration history alone to decide whether the original schema is missing.
+
+**Do not rerun** `supabase/migrations/20261211000000_create_response_storage.sql` against the existing project. It is the original backend setup, not the standalone platform migration. Verify that the two original tables and their policies remain present before proceeding.
+
+The original backend allows public visitors to insert answers and a final choice, but restricts reads and deletes to authenticated users whose Supabase Auth app metadata contains `role: admin`.
 
 ## 2. Create your admin account
 
@@ -57,9 +59,8 @@ The standalone platform uses additional tables, storage and protected RPC functi
 
 1. Open the same Supabase project already connected to the Vercel application.
 2. Open **SQL Editor**.
-3. Run the existing migration first if it has not already been applied:
-   `migrations/20261211000000_create_response_storage.sql`.
-4. Then run the complete contents of:
+3. Do not run `migrations/20261211000000_create_response_storage.sql`; the original tables and policies are already present in this project.
+4. After the standalone migration has completed its final review and you have approved applying it, run the complete contents of:
    `migrations/20261211010000_create_standalone_platform.sql`.
 5. Run `tests/standalone_platform_smoke.sql` in SQL Editor to verify the new tables, RLS flags, RPC functions and image bucket.
 6. Confirm the new tables exist:
@@ -112,7 +113,8 @@ After the migration, visit `/platform-admin` and sign in. The first successful a
 
 ## Manual verification checklist
 
-- [ ] Run both migrations in the correct order.
+- [ ] Verify the original tables and policies are present; do not rerun the original base migration.
+- [ ] After explicit approval, run only the standalone platform migration.
 - [ ] Confirm the `experience-images` bucket exists and is public.
 - [ ] Sign in to `/platform-admin` with the platform-owner account.
 - [ ] Confirm the shared question library contains 30 questions.

@@ -9,6 +9,9 @@ const EMPTY_DRAFT = {
   creatorName: '',
   otherName: '',
   direction: 'I am asking someone',
+  welcomeMessage: 'A few questions, a little curiosity, and no pressure.',
+  closingMessage: 'Thank you for taking a moment to answer.',
+  theme: 'rose',
   selectedIds: QUESTION_LIBRARY.slice(0, 12).map((question) => question.id),
   customQuestions: [],
 }
@@ -37,6 +40,7 @@ function PlatformApp({ route }) {
   const [user, setUser] = useState(null)
   const [settingsName, setSettingsName] = useState('')
   const [settingsNotice, setSettingsNotice] = useState('')
+  const [draftError, setDraftError] = useState('')
 
   useEffect(() => {
     if (!user?.id) return
@@ -150,6 +154,11 @@ function PlatformApp({ route }) {
   }
 
   function saveDraft() {
+    if (!draft.title.trim()) {
+      setDraftError('Give your experience a title before saving.')
+      return
+    }
+    setDraftError('')
     localStorage.setItem(`${STORAGE_KEY}:${user.id}`, JSON.stringify(draft))
     setSavedNotice(true)
     window.setTimeout(() => setSavedNotice(false), 2400)
@@ -230,7 +239,15 @@ function PlatformApp({ route }) {
               <label>What should we call this experience?<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="e.g. A little getting-to-know-you" /></label>
               <div className="builder-fields"><label>Your name<input value={draft.creatorName} onChange={(event) => setDraft({ ...draft, creatorName: event.target.value })} placeholder="Your name" /></label><label>Their name<input value={draft.otherName} onChange={(event) => setDraft({ ...draft, otherName: event.target.value })} placeholder="Their name" /></label></div>
               <label>Which best describes this experience?<select value={draft.direction} onChange={(event) => setDraft({ ...draft, direction: event.target.value })}><option>I am asking someone</option><option>Someone is asking me</option><option>We are creating this together</option></select></label>
+              <label>Opening message<textarea value={draft.welcomeMessage} onChange={(event) => setDraft({ ...draft, welcomeMessage: event.target.value })} maxLength={280} rows={3} placeholder="A short note before the questions begin." /></label>
+              <label>Closing message<textarea value={draft.closingMessage} onChange={(event) => setDraft({ ...draft, closingMessage: event.target.value })} maxLength={280} rows={2} placeholder="A thank-you message after the questions." /></label>
+              <div className="theme-picker"><span className="theme-label">Choose a starting theme</span><div className="theme-options">
+                <label className={draft.theme === 'rose' ? 'theme-option is-active' : 'theme-option'}><input type="radio" name="theme" value="rose" checked={draft.theme === 'rose'} onChange={() => setDraft({ ...draft, theme: 'rose' })} /><span className="theme-swatch theme-swatch--rose" />Rose</label>
+                <label className={draft.theme === 'sage' ? 'theme-option is-active' : 'theme-option'}><input type="radio" name="theme" value="sage" checked={draft.theme === 'sage'} onChange={() => setDraft({ ...draft, theme: 'sage' })} /><span className="theme-swatch theme-swatch--sage" />Sage</label>
+                <label className={draft.theme === 'midnight' ? 'theme-option is-active' : 'theme-option'}><input type="radio" name="theme" value="midnight" checked={draft.theme === 'midnight'} onChange={() => setDraft({ ...draft, theme: 'midnight' })} /><span className="theme-swatch theme-swatch--midnight" />Midnight</label>
+              </div></div>
             </div>
+            {draftError && <p className="account-notice account-error" role="alert">{draftError}</p>}
             <div className="question-builder-heading"><div><span className="platform-kicker">THE QUESTION SET</span><h2>Choose what feels right.</h2><p>We've selected the original 12 to get you started. Add or remove any question.</p></div><div className="selected-counter"><strong>{draft.selectedIds.length}</strong><span>selected</span></div></div>
             <div className="question-progress"><span style={{ width: `${Math.min(100, draft.selectedIds.length / 30 * 100)}%` }} /></div>
             <div className="selected-summary"><strong>Your selection</strong><span>{draft.selectedIds.length === 0 ? 'No questions selected yet' : `${draft.selectedIds.length} questions in your experience`}</span><button onClick={() => setDraft({ ...draft, selectedIds: [] })}>Clear all</button></div>
@@ -253,7 +270,7 @@ function PlatformApp({ route }) {
             {showCustomForm && <form className="custom-question-form" onSubmit={saveCustomQuestion}><label>Your question<textarea value={customPrompt} onChange={(event) => setCustomPrompt(event.target.value)} maxLength={240} placeholder="What would you like to ask?" required /></label><div className="custom-options-grid">{customOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setCustomOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Answer option ${index + 1}`} /></label>)}</div><p className="form-hint">Add at least two answer options. You can leave the other fields empty.</p><button className="platform-button" type="submit">Add to my questions</button></form>}
             <div className="builder-bottom"><span>{savedNotice ? 'Draft saved on this device.' : 'Your draft is saved locally in this prototype.'}</span><button className="platform-button" onClick={saveDraft}>Save and continue <span>→</span></button></div>
           </section>
-          <aside className="builder-aside"><div className="aside-sticky"><span className="platform-kicker">A QUICK LOOK</span><h3>Your question set</h3><strong className="aside-total">{draft.selectedIds.length}<small> / 30</small></strong><p>questions selected</p><div className="aside-selected-list">{selectedQuestions.slice(0, 5).map((question, index) => <div key={question.id}><span>{String(index + 1).padStart(2, '0')}</span>{question.prompt}</div>)}{selectedQuestions.length > 5 && <small>+ {selectedQuestions.length - 5} more questions</small>}{selectedQuestions.length === 0 && <small>Your selected questions will appear here.</small>}</div><div className="aside-note">A good conversation matters more than a long questionnaire. Choose only what feels useful.</div></div></aside>
+          <aside className="builder-aside"><div className="aside-sticky"><span className="platform-kicker">LIVE PREVIEW</span><div className={"experience-mini-preview theme-" + draft.theme}><span>{draft.creatorName || "YOUR NAME"} + {draft.otherName || "THEIR NAME"}</span><h3>{draft.title || "Your experience title"}</h3><p>{draft.welcomeMessage}</p><small>{draft.selectedIds.length} questions selected</small></div><h3>Your question set</h3><strong className="aside-total">{draft.selectedIds.length}<small> / 30</small></strong><p>questions selected</p><div className="aside-selected-list">{selectedQuestions.slice(0, 5).map((question, index) => <div key={question.id}><span>{String(index + 1).padStart(2, '0')}</span>{question.prompt}</div>)}{selectedQuestions.length > 5 && <small>+ {selectedQuestions.length - 5} more questions</small>}{selectedQuestions.length === 0 && <small>Your selected questions will appear here.</small>}</div><div className="aside-note">A good conversation matters more than a long questionnaire. Choose only what feels useful.</div></div></aside>
         </div>
       </main>
     )

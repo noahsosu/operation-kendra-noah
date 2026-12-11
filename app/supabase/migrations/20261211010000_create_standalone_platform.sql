@@ -49,7 +49,7 @@ create or replace function public.protect_experience_public_token()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $$
 begin
   if tg_op = 'INSERT' then
     -- Never allow a customer-supplied predictable recipient token.
@@ -59,7 +59,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists protect_experience_public_token on public.experiences;
 create trigger protect_experience_public_token

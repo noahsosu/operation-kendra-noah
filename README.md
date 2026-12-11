@@ -1,9 +1,44 @@
 # Connection Theory
-Some connections are worth investigating.\n\nConnection Theory is an interactive, playful compatibility experience.
 
+**Some connections are worth investigating.**
 
-## Private response dashboard
+Connection Theory is a playful, customizable compatibility experience. Creators build question-based experiences, share private recipient links, and review responses. The original Noah and Kendra story remains available alongside the standalone multi-user platform.
 
-The app includes a private admin dashboard at `/admin`. Completed questionnaire answers and the final choice are stored in Supabase; only an authenticated admin account can read or delete them.
+## Main routes
 
-Follow [the Supabase setup guide](app/supabase/SETUP.md) before deploying the response-storage feature. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel. Never expose a Supabase service-role key in frontend code.
+- `/platform` — product landing page
+- `/register` and `/login` — customer accounts
+- `/dashboard` — customer workspace
+- `/create` — experience builder
+- `/experience/:token` — public recipient experience
+- `/results/:experienceId` — private customer results
+- `/platform-admin` — platform-owner administration
+- `/` and `/admin` — original story and its private response dashboard
+
+## Stack
+
+- React and Vite
+- Supabase Auth, PostgreSQL, Row Level Security, RPC functions and Storage
+- Vercel deployment
+
+## Setup and deployment
+
+Read [the Supabase and launch setup guide](app/supabase/SETUP.md) before configuring the live platform.
+
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel for Preview and Production. Use only the public publishable/anon key in browser builds. Never expose a Supabase service-role key.
+
+The existing Supabase project and original `submissions` / `final_responses` tables must be preserved. Do not rerun the original response-storage migration. The standalone platform migration is additive and must be applied only after reviewing the instructions and approving the change.
+
+## Development
+
+From the `app` directory:
+
+```bash
+npm install
+npm run lint
+npm test
+npm run build
+npm run dev
+```
+
+Compatibility comparisons are intended for playful reflection, not scientific assessment or relationship prediction.

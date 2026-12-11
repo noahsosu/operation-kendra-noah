@@ -193,7 +193,7 @@ export default function PlatformAdmin() {
   return (
     <main className="platform-admin-shell">
       <aside className="platform-admin-sidebar">
-        <a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a>
+        <a href="/platform" className="platform-brand"><span className="brand-mark">c</span> Connection Theory</a>
         <span className="platform-admin-sidebar-label">PLATFORM CONTROL</span>
         <nav>{ADMIN_TABS.map(([id, label]) => <button key={id} className={activeTab === id ? 'is-active' : ''} onClick={() => setActiveTab(id)}>{label}</button>)}</nav>
         <div className="platform-admin-sidebar-bottom"><strong>{user.user_metadata?.full_name || 'Platform owner'}</strong><small>{user.email}</small><button onClick={handleSignOut}>Sign out</button></div>

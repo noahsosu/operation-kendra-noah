@@ -373,11 +373,12 @@ function PlatformApp({ route }) {
           <h1>{registering ? <>A space for<br /><em>your stories.</em></> : <>Good to see<br /><em>you again.</em></>}</h1>
           <p>{registering ? 'Create an account to keep your experiences and responses together.' : 'Sign in to return to your experiences and responses.'}</p>
           {!isAuthConfigured && <p className="account-notice" role="status">Authentication is not configured. Add the public Supabase URL and anon key to the app environment.</p>}
+          {registering && publicSettings && (publicSettings.maintenanceMode || !publicSettings.allowRegistrations) && <p className="account-notice" role="status">New registrations are temporarily unavailable. Please try again later.</p>}
           <form className="account-form" onSubmit={handleAccountSubmit}>
             {registering && <label>Your name<input name="name" autoComplete="name" placeholder="Your name" minLength="2" maxLength="80" required /></label>}
             <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required /></label>
             <label>Password<input name="password" type="password" autoComplete={registering ? 'new-password' : 'current-password'} minLength="8" placeholder="At least 8 characters" required /></label>
-            <button className="platform-button" type="submit" disabled={!isAuthConfigured || accountBusy}>{accountBusy ? 'Please wait…' : registering ? 'Create account' : 'Log in'} <span>→</span></button>
+            <button className="platform-button" type="submit" disabled={!isAuthConfigured || accountBusy || (registering && publicSettings && (publicSettings.maintenanceMode || !publicSettings.allowRegistrations))}>{accountBusy ? 'Please wait…' : registering ? 'Create account' : 'Log in'} <span>→</span></button>
             {accountError && <p className="account-notice account-error" role="alert">{accountError}</p>}
             {accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}
           </form>

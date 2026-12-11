@@ -25,6 +25,10 @@ function App() {
   const { state, dispatch } = useExperienceState()
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
 
+  // Public domains open the self-service platform; the Kendra domain keeps its original story.
+  const isPublicPlatformHost = ['connection3.vercel.app', 'connectiontheory.vercel.app'].includes(window.location.hostname.toLowerCase())
+  if (isPublicPlatformHost && path === '/') return <PlatformApp route="/platform" />
+
   // Preserve the original story and its existing admin route.
   if (path === '/admin') return <AdminDashboard />
   if (path === '/platform-admin') return <PlatformAdmin />

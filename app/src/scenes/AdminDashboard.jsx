@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { QUESTIONS } from '../data/questions'
 import {
   deleteAdminSubmission,
@@ -164,7 +164,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  async function refresh(currentSession = session) {
+  const refresh = useCallback(async (currentSession = session) => {
     if (!currentSession) return
     setLoading(true)
     setError('')
@@ -181,11 +181,11 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [session])
 
   useEffect(() => {
     if (session) refresh(session)
-  }, [session])
+  }, [session, refresh])
 
   const selected = useMemo(
     () => submissions.find((submission) => submission.id === selectedId) || null,
@@ -199,8 +199,7 @@ export default function AdminDashboard() {
 
   async function handleDelete(id) {
     try {
-      const { deleteAdminSubmission: remove } = await import('../lib/submissions')
-      await remove(id, session)
+      await deleteAdminSubmission(id, session)
       const remaining = submissions.filter((item) => item.id !== id)
       setSubmissions(remaining)
       setSelectedId(remaining[0]?.id ?? null)

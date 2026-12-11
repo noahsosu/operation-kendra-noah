@@ -33,7 +33,15 @@ function ResponseComparison({ experience, response }) {
         <div className="result-score"><strong>{comparison.rawScore === null ? '—' : `${comparison.rawScore}%`}</strong><span>comparison</span></div>
       </div>
       <p className="result-kevin-commentary">{commentary.line}</p>
-      <div className="result-response-meta"><span>{comparison.answeredCount} of {comparison.totalQuestionCount} questions compared</span><span>{finalResponseLabel(response.finalResponse)}</span></div>
+      <div className="result-response-meta"><span>{comparison.answeredCount} of {comparison.totalQuestionCount} questions compared</span><span>{comparison.sharedAnswers.length} same answers · {comparison.differences.length} different</span><span>{finalResponseLabel(response.finalResponse)}</span></div>
+      <div className="result-category-list">
+        {Object.entries(comparison.categoryScores).map(([key, category]) => (
+          <div className="result-category-row" key={key}>
+            <div><span>{category.label}</span><strong>{category.score === null ? '—' : `${category.score}%`}</strong></div>
+            <div className="result-category-track"><span style={{ width: `${category.score ?? 0}%` }} /></div>
+          </div>
+        ))}
+      </div>
       <button className="text-action result-details-toggle" type="button" onClick={() => setShowDetails((value) => !value)}>{showDetails ? 'Hide answer details −' : 'View answer details +'}</button>
       {showDetails && (
         <div className="result-detail-list">

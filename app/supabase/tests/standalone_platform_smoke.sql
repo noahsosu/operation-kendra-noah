@@ -51,6 +51,16 @@ begin
     raise exception 'The public experience-images storage bucket is missing.';
   end if;
 
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Owners read experience images'
+      and cmd = 'SELECT'
+  ) then
+    raise exception 'The owner image-read policy is missing; upsert and delete operations may fail.';
+  end if;
+
   if to_regprocedure('public.get_public_experience(text)') is null
     or to_regprocedure('public.submit_recipient_response(text,jsonb,text)') is null
     or to_regprocedure('public.get_customer_experience_results(uuid)') is null

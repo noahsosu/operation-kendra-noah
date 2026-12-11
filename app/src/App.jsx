@@ -25,7 +25,7 @@ function App() {
 
   // Preserve the original story and its existing admin route.
   if (path === '/admin') return <AdminDashboard />
-  const recipientMatch = path.match(/^\\/(?:experience|e)\\/([^/]+)$/)
+  const recipientMatch = path.match(/^\/(?:experience|e)\/([^/]+)$/)
   if (recipientMatch) return <RecipientExperience token={decodeURIComponent(recipientMatch[1])} />
   if (['/platform', '/dashboard', '/create', '/login', '/register', '/settings'].includes(path)) {
     return <PlatformApp route={path} />

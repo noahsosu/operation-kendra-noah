@@ -335,7 +335,7 @@ function PlatformApp({ route }) {
   async function deleteExperience(id) {
     try {
       if (isCloudDataConfigured && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
-        await deleteCustomerExperience(id, user.id, readSession())
+        await deleteCustomerExperience(id, user.id, readSession(), savedDrafts.find((item) => item.id === id)?.data?.images || {})
       }
       setSavedDrafts((items) => items.filter((item) => item.id !== id))
       if (draftId === id) { setDraft(EMPTY_DRAFT); setDraftId(null); window.history.replaceState({}, '', '/create') }

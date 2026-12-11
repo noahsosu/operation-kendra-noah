@@ -20,7 +20,7 @@ function questionCompatibility(question, answerA, answerB) {
   }
 
   if (indexA === indexB) return 100
-  return question.isCustom
+  return (question.isCustom || question.category === 'custom')
     ? DEFAULT_CUSTOM_MISMATCH_SCORE
     : (question.differentAnswerScore ?? DEFAULT_LIBRARY_MISMATCH_SCORE)
 }

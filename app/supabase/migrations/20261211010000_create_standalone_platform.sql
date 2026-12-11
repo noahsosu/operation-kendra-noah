@@ -197,7 +197,7 @@ create policy "Customers can create their own experiences"
 drop policy if exists "Customers can update their own experiences" on public.experiences;
 create policy "Customers can update their own experiences"
   on public.experiences for update to authenticated
-  using (owner_id = auth.uid() and not public.is_platform_user_suspended())
+  using (owner_id = auth.uid() and status = 'draft' and not public.is_platform_user_suspended())
   with check (owner_id = auth.uid() and status = 'draft' and not public.is_platform_user_suspended());
 
 drop policy if exists "Customers can delete their own experiences" on public.experiences;

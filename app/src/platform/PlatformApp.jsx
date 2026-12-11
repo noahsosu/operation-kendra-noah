@@ -3,6 +3,7 @@ import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionL
 import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, updateAccountName } from '../lib/platformAuth'
 import ExperienceImageFields from './ExperienceImageFields'
 import CreatorAnswerFields from './CreatorAnswerFields'
+import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience } from './platformCloud'
 import './platform.css'
 
 const STORAGE_KEY = 'connection-platform-prototype'
@@ -14,6 +15,8 @@ const EMPTY_DRAFT = {
   welcomeMessage: 'A few questions, a little curiosity, and no pressure.',
   closingMessage: 'Thank you for taking a moment to answer.',
   theme: 'rose',
+  images: {},
+  creatorAnswers: {},
   selectedIds: QUESTION_LIBRARY.slice(0, 12).map((question) => question.id),
   customQuestions: [],
 }
@@ -38,20 +41,51 @@ function PlatformApp({ route }) {
   const [settingsNotice, setSettingsNotice] = useState('')
   const [draftError, setDraftError] = useState('')
   const [storageError, setStorageError] = useState('')
+  const [sharedQuestions, setSharedQuestions] = useState(QUESTION_LIBRARY)
+  const [cloudReady, setCloudReady] = useState(false)
+  const [publishedLink, setPublishedLink] = useState('')
+  const [publishBusy, setPublishBusy] = useState(false)
 
   useEffect(() => {
     if (!user?.id) return
     const key = `${STORAGE_KEY}:experiences:${user.id}`
-    let records = []
+    let localRecords = []
     try {
       const parsed = JSON.parse(localStorage.getItem(key) || '[]')
-      if (Array.isArray(parsed)) records = parsed
-    } catch { records = [] }
-    setSavedDrafts(records)
-    const requested = records.find((item) => item.id === draftId)
-    setDraft(requested ? requested.data : EMPTY_DRAFT)
-    setDraftId(requested?.id || null)
+      if (Array.isArray(parsed)) localRecords = parsed
+    } catch { localRecords = [] }
+    setSavedDrafts(localRecords)
+    const localRequested = localRecords.find((item) => item.id === draftId)
+    setDraft(localRequested ? localRequested.data : EMPTY_DRAFT)
+    setDraftId(localRequested?.id || null)
     setDraftOwnerId(user.id)
+
+    let active = true
+    if (isCloudDataConfigured) {
+      loadCustomerExperiences(user.id, readSession())
+        .then((records) => {
+          if (!active) return
+          setSavedDrafts(records)
+          const requested = records.find((item) => item.id === draftId)
+          if (requested) {
+            setDraft(requested.data)
+            setDraftId(requested.id)
+          } else if (draftId && !localRequested) {
+            setDraft(EMPTY_DRAFT)
+            setDraftId(null)
+          }
+          setCloudReady(true)
+        })
+        .catch(() => {
+          if (active) setAccountNotice('Cloud database setup is not complete yet. Your drafts are being kept in this browser for now.')
+        })
+    }
+    loadSharedQuestionLibrary()
+      .then((questions) => {
+        if (active && questions.length) setSharedQuestions(questions)
+      })
+      .catch(() => {})
+    return () => { active = false }
   }, [user?.id])
 
   useEffect(() => {
@@ -124,8 +158,8 @@ function PlatformApp({ route }) {
 
 
   const allQuestions = useMemo(
-    () => [...QUESTION_LIBRARY, ...draft.customQuestions],
-    [draft.customQuestions],
+    () => [...sharedQuestions, ...draft.customQuestions],
+    [sharedQuestions, draft.customQuestions],
   )
   const selectedQuestions = allQuestions.filter((question) => draft.selectedIds.includes(question.id))
 
@@ -288,11 +322,11 @@ function PlatformApp({ route }) {
             />
             {draftError && <p className="account-notice account-error" role="alert">{draftError}</p>}
             <div className="question-builder-heading"><div><span className="platform-kicker">THE QUESTION SET</span><h2>Choose what feels right.</h2><p>We've selected the original 12 to get you started. Add or remove any question.</p></div><div className="selected-counter"><strong>{draft.selectedIds.length}</strong><span>selected</span></div></div>
-            <div className="question-progress"><span style={{ width: `${Math.min(100, draft.selectedIds.length / 30 * 100)}%` }} /></div>
+            <div className="question-progress"><span style={{ width: `${Math.min(100, draft.selectedIds.length / Math.max(1, allQuestions.length) * 100)}%` }} /></div>
             <div className="selected-summary"><strong>Your selection</strong><span>{draft.selectedIds.length === 0 ? 'No questions selected yet' : `${draft.selectedIds.length} questions in your experience`}</span><button onClick={() => setDraft({ ...draft, selectedIds: [] })}>Clear all</button></div>
             <div className="question-accordion">
               {QUESTION_LIBRARY_CATEGORIES.map((category) => {
-                const questions = QUESTION_LIBRARY.filter((question) => question.category === category.id)
+                const questions = sharedQuestions.filter((question) => question.category === category.id)
                 const selectedCount = questions.filter((question) => draft.selectedIds.includes(question.id)).length
                 const expanded = expandedCategory === category.id
                 return <section className="question-category" key={category.id}>
@@ -314,7 +348,7 @@ function PlatformApp({ route }) {
             />
             {storageError && <p className="account-notice account-error" role="alert">{storageError}</p>}<div className="builder-bottom"><span>{savedNotice ? 'Draft saved on this device.' : 'Your draft is saved locally in this browser.'}</span><button className="platform-button" onClick={saveDraft}>Save and continue <span>→</span></button></div>
           </section>
-          <aside className="builder-aside"><div className="aside-sticky"><span className="platform-kicker">LIVE PREVIEW</span><div className={"experience-mini-preview theme-" + draft.theme}>{draft.images?.cover && <img className="experience-preview-cover" src={draft.images.cover} alt="Experience cover preview" />}<div className="experience-preview-people">{draft.images?.creator && <img src={draft.images.creator} alt="Your photo" />}{draft.images?.recipient && <img src={draft.images.recipient} alt="Recipient photo" />}</div><span>{draft.creatorName || "YOUR NAME"} + {draft.otherName || "THEIR NAME"}</span><h3>{draft.title || "Your experience title"}</h3><p>{draft.welcomeMessage}</p><small>{draft.selectedIds.length} questions selected</small></div><h3>Your question set</h3><strong className="aside-total">{draft.selectedIds.length}<small> / 30</small></strong><p>questions selected</p><div className="aside-selected-list">{selectedQuestions.slice(0, 5).map((question, index) => <div key={question.id}><span>{String(index + 1).padStart(2, '0')}</span>{question.prompt}</div>)}{selectedQuestions.length > 5 && <small>+ {selectedQuestions.length - 5} more questions</small>}{selectedQuestions.length === 0 && <small>Your selected questions will appear here.</small>}</div><div className="aside-note">A good conversation matters more than a long questionnaire. Choose only what feels useful.</div></div></aside>
+          <aside className="builder-aside"><div className="aside-sticky"><span className="platform-kicker">LIVE PREVIEW</span><div className={"experience-mini-preview theme-" + draft.theme}>{draft.images?.cover && <img className="experience-preview-cover" src={draft.images.cover} alt="Experience cover preview" />}<div className="experience-preview-people">{draft.images?.creator && <img src={draft.images.creator} alt="Your photo" />}{draft.images?.recipient && <img src={draft.images.recipient} alt="Recipient photo" />}</div><span>{draft.creatorName || "YOUR NAME"} + {draft.otherName || "THEIR NAME"}</span><h3>{draft.title || "Your experience title"}</h3><p>{draft.welcomeMessage}</p><small>{draft.selectedIds.length} questions selected</small></div><h3>Your question set</h3><strong className="aside-total">{draft.selectedIds.length}<small> / {allQuestions.length}</small></strong><p>questions selected</p><div className="aside-selected-list">{selectedQuestions.slice(0, 5).map((question, index) => <div key={question.id}><span>{String(index + 1).padStart(2, '0')}</span>{question.prompt}</div>)}{selectedQuestions.length > 5 && <small>+ {selectedQuestions.length - 5} more questions</small>}{selectedQuestions.length === 0 && <small>Your selected questions will appear here.</small>}</div><div className="aside-note">A good conversation matters more than a long questionnaire. Choose only what feels useful.</div></div></aside>
         </div>
       </main>
     )
@@ -323,7 +357,7 @@ function PlatformApp({ route }) {
   return (
     <main className="dashboard-shell">
       <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link sidebar-link--active" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div><div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div><button className="sidebar-signout" onClick={handleLogout}>Log out</button></div></aside>
-      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share it with someone who matters.</p><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>30</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">{savedDrafts.length} saved locally</span></div>
+      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share it with someone who matters.</p><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>{sharedQuestions.length}</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">{savedDrafts.length} saved locally</span></div>
 {savedDrafts.length ? <div className="experience-list">{savedDrafts.map((record) => <article className="experience-preview-card" key={record.id}><div><span className="platform-kicker">LOCAL DRAFT · NOT PUBLISHED</span><h3>{record.title}</h3><p>{record.data.selectedIds.length} questions · Updated {new Date(record.updatedAt).toLocaleDateString()}</p></div><div className="experience-card-actions"><a className="platform-button platform-button--small" href={`/create?id=${encodeURIComponent(record.id)}`}>Edit</a><button className="text-action" onClick={() => duplicateExperience(record)}>Duplicate</button><button className="text-action text-action--danger" onClick={() => setDeleteTarget(record.id)}>Delete</button></div></article>)}</div> : <div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Save an experience and it will appear here. Sharing and responses will be added after cloud storage is implemented.</p><a className="platform-text-link" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Create your first experience →</a></div>}
 {deleteTarget && <div className="confirm-overlay" role="presentation"><section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title"><h3 id="delete-title">Delete this draft?</h3><p>This removes the saved copy from this browser. This cannot be undone.</p><div><button className="text-action" onClick={() => setDeleteTarget(null)}>Cancel</button><button className="platform-button platform-button--small" onClick={() => deleteExperience(deleteTarget)}>Delete draft</button></div></section></div>}
 <div className="prototype-note">Your account is authenticated. Experience drafts are still stored only in this browser until cloud persistence is connected.</div></div></section>

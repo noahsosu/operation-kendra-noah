@@ -90,6 +90,24 @@ begin
     raise exception 'Anonymous recipient RPC permissions are missing.';
   end if;
 
+  if not has_function_privilege('authenticated', 'public.get_customer_experience_results(uuid)', 'EXECUTE')
+    or not has_function_privilege('authenticated', 'public.publish_customer_experience(uuid)', 'EXECUTE')
+    or not has_function_privilege('authenticated', 'public.get_platform_admin_overview()', 'EXECUTE')
+    or not has_function_privilege('authenticated', 'public.is_platform_admin()', 'EXECUTE')
+    or not has_function_privilege('authenticated', 'public.is_platform_user_suspended()', 'EXECUTE') then
+    raise exception 'Authenticated platform RPC permissions are missing.';
+  end if;
+
+  if has_function_privilege('anon', 'public.is_platform_admin()', 'EXECUTE')
+    or has_function_privilege('anon', 'public.protect_experience_public_token()', 'EXECUTE')
+    or has_function_privilege('anon', 'public.platform_set_updated_at()', 'EXECUTE')
+    or has_function_privilege('anon', 'public.enforce_platform_registration_settings()', 'EXECUTE')
+    or has_function_privilege('authenticated', 'public.protect_experience_public_token()', 'EXECUTE')
+    or has_function_privilege('authenticated', 'public.platform_set_updated_at()', 'EXECUTE')
+    or has_function_privilege('authenticated', 'public.enforce_platform_registration_settings()', 'EXECUTE') then
+    raise exception 'An internal or administrator helper function has excessive execute privileges.';
+  end if;
+
   if has_function_privilege('anon', 'public.get_customer_experience_results(uuid)', 'EXECUTE')
     or has_function_privilege('anon', 'public.publish_customer_experience(uuid)', 'EXECUTE')
     or has_function_privilege('anon', 'public.get_platform_admin_overview()', 'EXECUTE')

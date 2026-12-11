@@ -16,15 +16,6 @@ const EMPTY_DRAFT = {
   customQuestions: [],
 }
 
-function readDraft(storageKey = STORAGE_KEY) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null')
-    return saved ? { ...EMPTY_DRAFT, ...saved } : EMPTY_DRAFT
-  } catch {
-    return EMPTY_DRAFT
-  }
-}
-
 function PlatformApp({ route }) {
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [draftOwnerId, setDraftOwnerId] = useState(null)
@@ -180,7 +171,6 @@ function PlatformApp({ route }) {
     window.setTimeout(() => setSavedNotice(false), 2400)
   }
 
-  function openNewExperience() { setDraft(EMPTY_DRAFT); setDraftId(null); setDraftError(''); window.history.pushState({}, '', '/create') }
   function duplicateExperience(record) {
     const now = new Date().toISOString()
     const title = `${record.title} (copy)`

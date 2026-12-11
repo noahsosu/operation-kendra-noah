@@ -99,8 +99,22 @@ export async function loadCustomerExperiences(userId, session) {
   return Array.isArray(rows) ? rows.map(mapExperienceRow) : []
 }
 
+async function removeExperienceImage(userId, experienceId, slot, session) {
+  const path = `${userId}/${experienceId}/${slot}.jpg`
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/experience-images`, {
+    method: 'DELETE',
+    headers: authHeaders(session),
+    body: JSON.stringify({ prefixes: [path] }),
+  })
+  await parseResponse(response)
+}
+
 async function uploadExperienceImage(dataUrl, userId, experienceId, slot, session) {
-  if (!dataUrl?.startsWith('data:image/')) return dataUrl || null
+  if (!dataUrl) {
+    await removeExperienceImage(userId, experienceId, slot, session)
+    return null
+  }
+  if (!dataUrl.startsWith('data:image/')) return dataUrl
   const blob = await fetch(dataUrl).then((response) => response.blob())
   const path = `${userId}/${experienceId}/${slot}.jpg`
   const response = await fetch(`${SUPABASE_URL}/storage/v1/object/experience-images/${path}`, {
@@ -172,8 +186,9 @@ export async function publishCustomerExperience(experienceId, session) {
   return { id: row.id, publicToken: row.public_token, status: row.status }
 }
 
-export async function deleteCustomerExperience(experienceId, session) {
+export async function deleteCustomerExperience(experienceId, userId, session) {
   requireCloudConfig()
+  await Promise.all(['cover', 'creator', 'recipient'].map((slot) => removeExperienceImage(userId, experienceId, slot, session)))
   const response = await fetch(`${SUPABASE_URL}/rest/v1/experiences?id=eq.${encodeURIComponent(experienceId)}`, {
     method: 'DELETE',
     headers: authHeaders(session, { Prefer: 'return=minimal' }),

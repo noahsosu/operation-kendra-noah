@@ -46,3 +46,81 @@ Visit `https://YOUR-VERCEL-DOMAIN/admin` and sign in with the admin email/passwo
 - The dashboard can only read data after admin sign-in.
 - If the database is not configured or a save fails, the experience continues, but a visible save-status note appears. Do not treat a failed save as a recorded submission.
 - A visitor who leaves before completing the questionnaire will not create a completed submission.
+
+---
+
+# Standalone multi-user platform setup
+
+The standalone platform uses additional tables, storage and protected RPC functions. This setup is additive; it does not replace the original `submissions` and `final_responses` tables or the existing `/admin` dashboard.
+
+## Apply the platform migration
+
+1. Open the same Supabase project already connected to the Vercel application.
+2. Open **SQL Editor**.
+3. Run the existing migration first if it has not already been applied:
+   `migrations/20261211000000_create_response_storage.sql`.
+4. Then run the complete contents of:
+   `migrations/20261211010000_create_standalone_platform.sql`.
+5. Confirm the new tables exist:
+   - `experiences`
+   - `recipient_responses`
+   - `platform_questions`
+   - `platform_question_suggestions`
+   - `platform_reports`
+   - `platform_settings`
+   - `platform_user_controls`
+
+The migration also creates the public `experience-images` storage bucket, ownership policies, Row Level Security policies and RPC functions used by the customer, recipient and administrator interfaces.
+
+## Platform owner account
+
+Use the existing administrator account if it is the account you want to own the platform. Confirm its Supabase Auth **app metadata** contains:
+
+```json
+{ "role": "admin" }
+```
+
+If it does not, use the SQL role update in the earlier setup section, sign out, and sign in again. Do not put the role in editable user metadata.
+
+After the migration, visit `/platform-admin` and sign in. The first successful administrator overview request seeds the shared 30-question library into `platform_questions`. The administrator can then manage the library, review suggestions, manage reports and change platform settings.
+
+## Customer and recipient workflow
+
+1. Register a normal customer account at `/register`.
+2. Create an experience and choose questions.
+3. Add images if wanted. Images are compressed in the browser and uploaded to the `experience-images` bucket when the draft is saved.
+4. Complete your own answers to every selected question.
+5. Save the draft. It is stored in `experiences` and scoped to its owner by RLS.
+6. Publish. The database function verifies ownership and validates every creator answer before generating an active public link.
+7. Open the recipient link in a private/incognito browser window. The recipient does not need an account.
+8. Submit recipient answers. The public RPC validates the token and every question/option ID before inserting a response.
+9. Return to the customer dashboard and open the results page.
+
+## Security boundaries
+
+- The browser uses only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+- Never add a service-role key to Vercel frontend variables or commit one to GitHub.
+- Customer experience rows are owner-scoped by RLS.
+- Recipient answers are submitted through a database function; there is no anonymous table-read policy.
+- The public experience function returns only fields required by the recipient page. It does not return creator answers, owner email or private account data.
+- Customer results are returned only after the database function verifies `auth.uid() = owner_id`.
+- Administrator RPCs independently verify `app_metadata.role = 'admin'`. The browser role check is only a UI guard.
+- Suspended accounts are blocked from customer data operations by RLS and storage policies.
+- The public image bucket permits public image reads. Upload, replacement and deletion are restricted to the signed-in owner folder.
+- The registration setting currently controls the registration interface. If you need to prevent direct Auth API sign-ups as well, configure a Supabase **Before User Created** Auth Hook before treating registration closure as a hard security control.
+
+## Manual verification checklist
+
+- [ ] Run both migrations in the correct order.
+- [ ] Confirm the `experience-images` bucket exists and is public.
+- [ ] Sign in to `/platform-admin` with the platform-owner account.
+- [ ] Confirm the shared question library contains 30 questions.
+- [ ] Register a separate normal customer account.
+- [ ] Confirm the normal customer cannot open `/platform-admin`.
+- [ ] Save an experience and verify it appears in `experiences`.
+- [ ] Confirm a second customer cannot read or edit the first customer's experience.
+- [ ] Publish an experience and copy its recipient link.
+- [ ] Open the recipient link in a private browser without signing in.
+- [ ] Submit recipient answers and verify a row appears in `recipient_responses`.
+- [ ] Sign in as the owner and verify the results page shows only that owner's responses.
+- [ ] Verify the original `/` experience and `/admin` dashboard still work.

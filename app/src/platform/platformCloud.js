@@ -166,18 +166,34 @@ export async function saveCustomerExperience({ id, userId, draft, questions, ses
   if (!saved?.id) throw new Error('Supabase did not return the saved experience.')
 
   const images = draft.images || {}
-  const uploaded = {
-    cover_image_url: await uploadExperienceImage(images.cover, userId, saved.id, 'cover', session, saved.cover_image_url),
-    creator_image_url: await uploadExperienceImage(images.creator, userId, saved.id, 'creator', session, saved.creator_image_url),
-    recipient_image_url: await uploadExperienceImage(images.recipient, userId, saved.id, 'recipient', session, saved.recipient_image_url),
+  try {
+    const uploaded = {}
+    uploaded.cover_image_url = await uploadExperienceImage(images.cover, userId, saved.id, 'cover', session, saved.cover_image_url)
+    uploaded.creator_image_url = await uploadExperienceImage(images.creator, userId, saved.id, 'creator', session, saved.creator_image_url)
+    uploaded.recipient_image_url = await uploadExperienceImage(images.recipient, userId, saved.id, 'recipient', session, saved.recipient_image_url)
+
+    const imageUpdate = await fetch(`${SUPABASE_URL}/rest/v1/experiences?id=eq.${saved.id}`, {
+      method: 'PATCH',
+      headers: authHeaders(session, { Prefer: 'return=representation' }),
+      body: JSON.stringify(uploaded),
+    })
+    const updatedRows = await parseResponse(imageUpdate)
+    return mapExperienceRow(Array.isArray(updatedRows) ? updatedRows[0] : updatedRows)
+  } catch (error) {
+    // If a new cloud record could not finish saving, remove its partial
+    // storage objects and row so a browser-only fallback does not leave an
+    // orphaned or misleading cloud draft behind.
+    if (!isExisting) {
+      await Promise.all(['cover', 'creator', 'recipient'].map((slot) =>
+        removeExperienceImage(userId, saved.id, slot, session).catch(() => {}),
+      ))
+      await fetch(`${SUPABASE_URL}/rest/v1/experiences?id=eq.${saved.id}`, {
+        method: 'DELETE',
+        headers: authHeaders(session, { Prefer: 'return=minimal' }),
+      }).catch(() => {})
+    }
+    throw error
   }
-  const imageUpdate = await fetch(`${SUPABASE_URL}/rest/v1/experiences?id=eq.${saved.id}`, {
-    method: 'PATCH',
-    headers: authHeaders(session, { Prefer: 'return=representation' }),
-    body: JSON.stringify(uploaded),
-  })
-  const updatedRows = await parseResponse(imageUpdate)
-  return mapExperienceRow(Array.isArray(updatedRows) ? updatedRows[0] : updatedRows)
 }
 
 export async function publishCustomerExperience(experienceId, session) {

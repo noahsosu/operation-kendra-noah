@@ -60,7 +60,7 @@ export default function PlatformAdmin() {
   const [notice, setNotice] = useState('')
   const [activeTab, setActiveTab] = useState('overview')
   const [busyAction, setBusyAction] = useState('')
-  const [questionForm, setQuestionForm] = useState({ id: '', prompt: '', category: 'communication', options: ['', '', '', ''] })
+  const [questionForm, setQuestionForm] = useState({ id: '', prompt: '', category: 'communication', options: ['', '', '', ''], optionIds: [] })
   const [showQuestionForm, setShowQuestionForm] = useState(false)
   const [settingsDraft, setSettingsDraft] = useState({ allowRegistrations: true, maintenanceMode: false, platformNotice: '' })
 
@@ -118,7 +118,7 @@ export default function PlatformAdmin() {
     const session = readSession()
     if (!session?.access_token) {
       setError('Your administrator session has expired. Please sign in again.')
-      return
+      return false
     }
     setBusyAction(actionKey)
     setError('')
@@ -127,8 +127,10 @@ export default function PlatformAdmin() {
       await action(session.access_token)
       setNotice('The administrator change was saved.')
       await refresh()
+      return true
     } catch (reason) {
       setError(reason.message || 'The change could not be saved.')
+      return false
     } finally {
       setBusyAction('')
     }
@@ -143,8 +145,9 @@ export default function PlatformAdmin() {
       return
     }
     const id = questionForm.id || `admin-q-${window.crypto?.randomUUID?.() || Date.now()}`
-    await runAdminAction(id, (token) => savePlatformQuestion({ ...questionForm, id, prompt, options: options.map((text, index) => ({ id: `${id}-${index + 1}`, text })) }, token))
-    setQuestionForm({ id: '', prompt: '', category: 'communication', options: ['', '', '', ''] })
+    const saved = await runAdminAction(id, (token) => savePlatformQuestion({ ...questionForm, id, prompt, options: options.map((text, index) => ({ id: questionForm.optionIds[index] || `${id}-${index + 1}`, text })) }, token))
+    if (!saved) return
+    setQuestionForm({ id: '', prompt: '', category: 'communication', options: ['', '', '', ''], optionIds: [] })
     setShowQuestionForm(false)
   }
 
@@ -230,7 +233,7 @@ export default function PlatformAdmin() {
 
           {activeTab === 'library' && overview && (
             <section className="platform-admin-library">
-              <div className="platform-admin-library-heading"><p>Questions available to customers when they build an experience.</p><button className="platform-button platform-button--small" onClick={() => { setQuestionForm({ id: '', prompt: '', category: 'communication', options: ['', '', '', ''] }); setShowQuestionForm((value) => !value) }}>{showQuestionForm ? 'Close form' : 'Add shared question'}</button></div>
+              <div className="platform-admin-library-heading"><p>Questions available to customers when they build an experience.</p><button className="platform-button platform-button--small" onClick={() => { setQuestionForm({ id: '', prompt: '', category: 'communication', options: ['', '', '', ''], optionIds: [] }); setShowQuestionForm((value) => !value) }}>{showQuestionForm ? 'Close form' : 'Add shared question'}</button></div>
               {showQuestionForm && <form className="platform-admin-question-form" onSubmit={saveQuestion}>
                 <label>Question prompt<textarea value={questionForm.prompt} onChange={(event) => setQuestionForm((current) => ({ ...current, prompt: event.target.value }))} required /></label>
                 <label>Category<select value={questionForm.category} onChange={(event) => setQuestionForm((current) => ({ ...current, category: event.target.value }))}><option value="communication">Communication</option><option value="values">Values & expectations</option><option value="personality">Personality</option><option value="lifestyle">Lifestyle</option><option value="interests">Interests & humour</option></select></label>
@@ -238,7 +241,7 @@ export default function PlatformAdmin() {
                 <button className="platform-button platform-button--small" type="submit" disabled={busyAction === 'platform-question'}>Save shared question</button>
               </form>}
               <div className="platform-admin-question-list">
-                {(overview.questionLibrary || []).map((question) => <article key={question.id}><div><span className="platform-kicker">{question.category}</span><h2>{question.prompt}</h2><ul>{(question.options || []).map((option) => <li key={option.id}>{option.text}</li>)}</ul></div><div><button onClick={() => { setQuestionForm({ id: question.id, prompt: question.prompt, category: question.category, options: (question.options || []).map((option) => option.text) }); setShowQuestionForm(true) }}>Edit</button><button className="is-danger" disabled={busyAction === question.id} onClick={() => runAdminAction(question.id, (token) => deletePlatformQuestion(question.id, token))}>Remove</button></div></article>)}
+                {(overview.questionLibrary || []).map((question) => <article key={question.id}><div><span className="platform-kicker">{question.category}</span><h2>{question.prompt}</h2><ul>{(question.options || []).map((option) => <li key={option.id}>{option.text}</li>)}</ul></div><div><button onClick={() => { setQuestionForm({ id: question.id, prompt: question.prompt, category: question.category, options: (question.options || []).map((option) => option.text), optionIds: (question.options || []).map((option) => option.id) }); setShowQuestionForm(true) }}>Edit</button><button className="is-danger" disabled={busyAction === question.id} onClick={() => runAdminAction(question.id, (token) => deletePlatformQuestion(question.id, token))}>Remove</button></div></article>)}
                 {(!overview.questionLibrary || overview.questionLibrary.length === 0) && <EmptyTable>No shared questions are configured yet.</EmptyTable>}
               </div>
             </section>

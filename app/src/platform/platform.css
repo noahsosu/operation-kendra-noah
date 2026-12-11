@@ -151,3 +151,6 @@
 .builder-bottom>div{display:flex;gap:8px;flex-wrap:wrap}
 .platform-button--secondary{background:#fff!important;color:var(--p-rose-dark)!important;border:1px solid var(--p-line)!important}
 @media(max-width:650px){.settings-suggestion-card{grid-template-columns:1fr}.settings-suggestion-options{grid-template-columns:1fr}.published-link-panel{grid-template-columns:1fr}.published-link-panel span{grid-column:auto}}
+
+.platform-site-notice{max-width:1100px;margin:14px auto 0;padding:12px 18px;border:1px solid var(--p-line);background:#fff8f6;color:var(--p-ink);font-size:11px;line-height:1.6}
+@media(max-width:600px){.platform-site-notice{margin:10px 16px 0}}

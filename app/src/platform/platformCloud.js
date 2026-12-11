@@ -183,9 +183,9 @@ export async function publishCustomerExperience(experienceId, session) {
   return parseResponse(response)
 }
 
-export async function deleteCustomerExperience(experienceId, userId, session) {
+export async function deleteCustomerExperience(experienceId, userId, session, images = {}) {
   requireCloudConfig()
-  await Promise.all(['cover', 'creator', 'recipient'].map((slot) => removeExperienceImage(userId, experienceId, slot, session)))
+  await Promise.all(['cover', 'creator', 'recipient'].filter((slot) => images[slot]).map((slot) => removeExperienceImage(userId, experienceId, slot, session)))
   const response = await fetch(`${SUPABASE_URL}/rest/v1/experiences?id=eq.${encodeURIComponent(experienceId)}`, {
     method: 'DELETE',
     headers: authHeaders(session, { Prefer: 'return=minimal' }),

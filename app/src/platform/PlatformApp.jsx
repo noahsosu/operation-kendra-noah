@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionLibrary'
 import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, updateAccountName } from '../lib/platformAuth'
-import ExperienceImageFields from './ExperienceImageFields'\nimport './platform.css'
+import ExperienceImageFields from './ExperienceImageFields'
+import './platform.css'
 
 const STORAGE_KEY = 'connection-platform-prototype'
 const EMPTY_DRAFT = {

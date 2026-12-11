@@ -109,13 +109,20 @@ async function removeExperienceImage(userId, experienceId, slot, session) {
   await parseResponse(response)
 }
 
-async function uploadExperienceImage(dataUrl, userId, experienceId, slot, session, existingUrl) {
-  if (!dataUrl) {
+async function uploadExperienceImage(imageValue, userId, experienceId, slot, session, existingUrl) {
+  if (!imageValue) {
     if (existingUrl) await removeExperienceImage(userId, experienceId, slot, session)
     return null
   }
-  if (!dataUrl.startsWith('data:image/')) return dataUrl
-  const blob = await fetch(dataUrl).then((response) => response.blob())
+  const isNewImage = imageValue.startsWith('data:image/')
+  const isManagedImage = imageValue.startsWith(`${SUPABASE_URL}/storage/v1/object/public/experience-images/`)
+  // Copy managed images when an experience is duplicated so deleting the
+  // original cannot break the duplicate's image URLs.
+  if (!isNewImage && !isManagedImage) return imageValue
+  const blob = await fetch(imageValue).then((response) => {
+    if (!response.ok) throw new Error('An experience image could not be read for storage.')
+    return response.blob()
+  })
   const path = `${userId}/${experienceId}/${slot}.jpg`
   const response = await fetch(`${SUPABASE_URL}/storage/v1/object/experience-images/${path}`, {
     method: 'POST',

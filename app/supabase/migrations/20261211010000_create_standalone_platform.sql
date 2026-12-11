@@ -804,6 +804,26 @@ create policy "Owners delete experience images"
     and not public.is_platform_user_suspended()
   );
 
+-- Remove PostgreSQL's default EXECUTE privilege from PUBLIC (which includes anon
+-- and authenticated). Re-grant only the functions required by each app role.
+revoke all on function public.protect_experience_public_token() from public, anon, authenticated;
+revoke all on function public.platform_set_updated_at() from public, anon, authenticated;
+revoke all on function public.enforce_platform_registration_settings() from public, anon, authenticated;
+revoke all on function public.is_platform_user_suspended() from public, anon, authenticated;
+revoke all on function public.get_public_experience(text) from public, anon, authenticated;
+revoke all on function public.submit_recipient_response(text, jsonb, text) from public, anon, authenticated;
+revoke all on function public.get_customer_experience_results(uuid) from public, anon, authenticated;
+revoke all on function public.get_platform_public_settings() from public, anon, authenticated;
+revoke all on function public.get_platform_admin_overview() from public, anon, authenticated;
+revoke all on function public.seed_platform_question_library(jsonb) from public, anon, authenticated;
+revoke all on function public.review_platform_question_suggestion(uuid, text) from public, anon, authenticated;
+revoke all on function public.upsert_platform_question(jsonb) from public, anon, authenticated;
+revoke all on function public.delete_platform_question(text) from public, anon, authenticated;
+revoke all on function public.archive_platform_experience(uuid) from public, anon, authenticated;
+revoke all on function public.review_platform_report(uuid, text) from public, anon, authenticated;
+revoke all on function public.set_customer_account_status(uuid, boolean) from public, anon, authenticated;
+revoke all on function public.update_platform_settings(jsonb) from public, anon, authenticated;
+
 grant execute on function public.is_platform_admin() to authenticated;
 grant execute on function public.is_platform_user_suspended() to authenticated;
 grant execute on function public.get_public_experience(text) to anon, authenticated;

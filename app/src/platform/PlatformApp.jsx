@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionLibrary'
 import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, updateAccountName } from '../lib/platformAuth'
 import ExperienceImageFields from './ExperienceImageFields'
@@ -25,6 +25,7 @@ function PlatformApp({ route }) {
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [draftOwnerId, setDraftOwnerId] = useState(null)
   const [draftId, setDraftId] = useState(() => new URLSearchParams(window.location.search).get('id'))
+  const requestedDraftIdRef = useRef(draftId)
   const [savedDrafts, setSavedDrafts] = useState([])
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [expandedCategory, setExpandedCategory] = useState('communication')
@@ -66,7 +67,8 @@ function PlatformApp({ route }) {
       if (Array.isArray(parsed)) localRecords = parsed
     } catch { localRecords = [] }
     setSavedDrafts(localRecords)
-    const localRequested = localRecords.find((item) => item.id === draftId)
+    const requestedDraftId = requestedDraftIdRef.current
+    const localRequested = localRecords.find((item) => item.id === requestedDraftId)
     if (localRequested?.status === 'published') {
       window.location.replace('/dashboard')
       return
@@ -82,7 +84,7 @@ function PlatformApp({ route }) {
           if (!active) return
           const mergedRecords = [...records, ...localRecords.filter((local) => !records.some((cloud) => cloud.id === local.id))]
           setSavedDrafts(mergedRecords)
-          const requested = mergedRecords.find((item) => item.id === draftId)
+          const requested = mergedRecords.find((item) => item.id === requestedDraftId)
           if (requested?.status === 'published') {
             window.location.replace('/dashboard')
             return
@@ -90,7 +92,7 @@ function PlatformApp({ route }) {
           if (requested) {
             setDraft(requested.data)
             setDraftId(requested.id)
-          } else if (draftId && !localRequested) {
+          } else if (requestedDraftId && !localRequested) {
             setDraft(EMPTY_DRAFT)
             setDraftId(null)
           }

@@ -53,3 +53,15 @@ export function setCustomerAccountStatus(userId, suspended, accessToken) {
     p_suspended: suspended,
   }, accessToken)
 }
+
+export function savePlatformQuestion(question, accessToken) {
+  return adminRpc('upsert_platform_question', { p_question: question }, accessToken)
+}
+
+export function deletePlatformQuestion(questionId, accessToken) {
+  return adminRpc('delete_platform_question', { p_question_id: questionId }, accessToken)
+}
+
+export function savePlatformSettings(settings, accessToken) {
+  return adminRpc('update_platform_settings', { p_settings: settings }, accessToken)
+}

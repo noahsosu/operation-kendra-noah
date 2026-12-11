@@ -452,7 +452,7 @@ function PlatformApp({ route }) {
             {accountError && <p className="account-notice account-error" role="alert">{accountError}</p>}
             {accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}
           </form>
-          <div className="account-switch">{registering ? 'Already have an account?' : 'New to Connection?'} <a href={registering ? '/login' : '/register'}>{registering ? 'Log in' : 'Create an account'}</a></div>
+          <div className="account-switch">{registering ? 'Already have an account?' : 'New to Connection Theory?'} <a href={registering ? '/login' : '/register'}>{registering ? 'Log in' : 'Create an account'}</a></div>
           <div className="account-preview-note">Secure sign-in is handled by Supabase. Passwords are never stored by this application.</div>
         </section>
       </main>

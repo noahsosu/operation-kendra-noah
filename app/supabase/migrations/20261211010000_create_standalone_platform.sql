@@ -121,7 +121,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public, auth
-as $
+as $$
 declare
   v_allow_registrations boolean;
   v_maintenance_mode boolean;
@@ -141,7 +141,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists enforce_platform_registration_settings on auth.users;
 create trigger enforce_platform_registration_settings
@@ -647,7 +647,7 @@ returns void
 language plpgsql
 security definer
 set search_path = public, auth
-as $
+as $$
 begin
   if not public.is_platform_admin() then
     raise exception 'Platform administrator access is required.';
@@ -657,7 +657,7 @@ begin
   where id = p_experience_id;
   if not found then raise exception 'Experience not found.'; end if;
 end;
-$;
+$$;
 
 create or replace function public.review_platform_report(p_report_id uuid, p_status text)
 returns void
@@ -776,7 +776,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public, auth
-as $
+as $$
 declare
   v_experience public.experiences%rowtype;
   v_question jsonb;
@@ -825,7 +825,7 @@ begin
     'status', v_experience.status
   );
 end;
-$;
+$$;
 
 grant execute on function public.get_customer_experience_results(uuid) to authenticated;
 grant execute on function public.publish_customer_experience(uuid) to authenticated;

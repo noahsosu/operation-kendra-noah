@@ -302,12 +302,9 @@ function PlatformApp({ route }) {
   }
 
   function openNewExperience() {
-    setDraft(EMPTY_DRAFT)
-    setDraftId(null)
-    setDraftError('')
-    setPublishedLink('')
-    setAccountNotice('')
-    window.history.pushState({}, '', '/create')
+    // Let the app entry point resolve /create on a fresh navigation.
+    // pushState alone does not trigger a React render in this route-based app.
+    window.location.assign('/create')
   }
 
   async function duplicateExperience(record) {

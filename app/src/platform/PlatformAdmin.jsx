@@ -84,7 +84,7 @@ export default function PlatformAdmin() {
     setError('')
     try {
       let data = await loadPlatformAdminOverview(session.access_token)
-      if (!data.questionLibrary?.length) {
+      if (!data.questionLibraryInitialized) {
         await seedPlatformQuestionLibrary(QUESTION_LIBRARY, session.access_token)
         data = await loadPlatformAdminOverview(session.access_token)
       }

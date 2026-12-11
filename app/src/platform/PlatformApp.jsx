@@ -28,6 +28,9 @@ function readDraft(storageKey = STORAGE_KEY) {
 function PlatformApp({ route }) {
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [draftOwnerId, setDraftOwnerId] = useState(null)
+  const [draftId, setDraftId] = useState(() => new URLSearchParams(window.location.search).get('id'))
+  const [savedDrafts, setSavedDrafts] = useState([])
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const [expandedCategory, setExpandedCategory] = useState('communication')
   const [showCustomForm, setShowCustomForm] = useState(false)
   const [customPrompt, setCustomPrompt] = useState('')
@@ -44,14 +47,23 @@ function PlatformApp({ route }) {
 
   useEffect(() => {
     if (!user?.id) return
-    setDraft(readDraft(`${STORAGE_KEY}:${user.id}`))
+    const key = `${STORAGE_KEY}:experiences:${user.id}``
+    let records = []
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '[]')
+      if (Array.isArray(parsed)) records = parsed
+    } catch { records = [] }
+    setSavedDrafts(records)
+    const requested = records.find((item) => item.id === draftId)
+    setDraft(requested ? requested.data : EMPTY_DRAFT)
+    setDraftId(requested?.id || null)
     setDraftOwnerId(user.id)
   }, [user?.id])
 
   useEffect(() => {
     if (!user?.id || draftOwnerId !== user.id) return
-    localStorage.setItem(`${STORAGE_KEY}:${user.id}`, JSON.stringify(draft))
-  }, [draft, draftOwnerId, user?.id])
+    localStorage.setItem(`${STORAGE_KEY}:experiences:${user.id}`, JSON.stringify(savedDrafts))
+  }, [savedDrafts, draftOwnerId, user?.id])
 
   useEffect(() => {
     let active = true
@@ -154,14 +166,31 @@ function PlatformApp({ route }) {
   }
 
   function saveDraft() {
-    if (!draft.title.trim()) {
-      setDraftError('Give your experience a title before saving.')
-      return
-    }
-    setDraftError('')
-    localStorage.setItem(`${STORAGE_KEY}:${user.id}`, JSON.stringify(draft))
-    setSavedNotice(true)
+    if (!draft.title.trim()) { setDraftError('Give your experience a title before saving.'); return }
+    if (!draft.selectedIds.length) { setDraftError('Select at least one question before saving.'); return }
+    const id = draftId || `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+    const now = new Date().toISOString()
+    setSavedDrafts((items) => {
+      const existing = items.find((item) => item.id === id)
+      const record = { id, title: draft.title.trim(), data: draft, updatedAt: now, createdAt: existing?.createdAt || now }
+      return existing ? items.map((item) => item.id === id ? record : item) : [record, ...items]
+    })
+    setDraftId(id); setDraftError(''); setSavedNotice(true)
+    window.history.replaceState({}, '', `/create?id=${encodeURIComponent(id)}`)
     window.setTimeout(() => setSavedNotice(false), 2400)
+  }
+
+  function openNewExperience() { setDraft(EMPTY_DRAFT); setDraftId(null); setDraftError(''); window.history.pushState({}, '', '/create') }
+  function duplicateExperience(record) {
+    const now = new Date().toISOString()
+    const title = `${record.title} (copy)`
+    const copy = { ...record, id: `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, data: { ...record.data, title }, createdAt: now, updatedAt: now }
+    setSavedDrafts((items) => [copy, ...items])
+  }
+  function deleteExperience(id) {
+    setSavedDrafts((items) => items.filter((item) => item.id !== id))
+    if (draftId === id) { setDraft(EMPTY_DRAFT); setDraftId(null); window.history.replaceState({}, '', '/create') }
+    setDeleteTarget(null)
   }
 
 
@@ -219,7 +248,7 @@ function PlatformApp({ route }) {
   if (route === '/settings') {
     return (
       <main className="dashboard-shell">
-        <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link sidebar-link--active" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div><div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div><button className="sidebar-signout" onClick={handleLogout}>Log out</button></div></aside>
+        <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>＋ <span>New experience</span></a><a className="sidebar-link sidebar-link--active" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div><div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div><button className="sidebar-signout" onClick={handleLogout}>Log out</button></div></aside>
         <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Settings</span><a href="/platform">View website ↗</a></header><div className="dashboard-content settings-content"><span className="platform-kicker">WORKSPACE PREFERENCES</span><h1>Make this space<br /><em>feel like yours.</em></h1><p className="dashboard-intro">Account and workspace controls will live here.</p><form className="settings-card settings-profile-form" onSubmit={saveProfile}><div><strong>Profile name</strong><p>Update the name displayed in your workspace.</p><input value={settingsName} onChange={(event) => setSettingsName(event.target.value)} minLength="2" maxLength="80" required /></div><button className="platform-button platform-button--small" type="submit">Save profile</button></form><section className="settings-card"><div><strong>Email address</strong><p>{user?.email}</p></div><span>Managed by Supabase Auth</span></section><section className="settings-card"><div><strong>Privacy</strong><p>Experience visibility and recipient access controls will be available when publishing is implemented.</p></div><span>Next milestone</span></section>{settingsNotice && <p className="account-notice" role="status">{settingsNotice}</p>}<div className="prototype-note">Your account is authenticated. Experience storage and recipient privacy controls are still being built.</div></div></section>
       </main>
     )
@@ -279,7 +308,10 @@ function PlatformApp({ route }) {
   return (
     <main className="dashboard-shell">
       <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><span className="brand-mark">c</span> connection</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link sidebar-link--active" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">Y</div><div><strong>Your workspace</strong><small>Preview account</small></div></div></aside>
-      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share it with someone who matters.</p><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create">Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>30</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">Preview workspace</span></div>{draft.title && draft.title !== EMPTY_DRAFT.title ? <div className="experience-preview-card"><div><span className="platform-kicker">LOCAL DRAFT · NOT PUBLISHED</span><h3>{draft.title}</h3><p>{draft.selectedIds.length} questions · Saved on this device only</p></div><a className="platform-button platform-button--small" href="/create">Continue editing →</a></div> : <div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Once you create an experience, it will appear here with its share link, responses and status.</p><a className="platform-text-link" href="/create">Create your first experience →</a></div>}<div className="prototype-note">Your account is authenticated. Experience drafts are still stored only in this browser until cloud persistence is connected.</div></div></section>
+      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share it with someone who matters.</p><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>30</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">{savedDrafts.length} saved locally</span></div>
+{savedDrafts.length ? <div className="experience-list">{savedDrafts.map((record) => <article className="experience-preview-card" key={record.id}><div><span className="platform-kicker">LOCAL DRAFT · NOT PUBLISHED</span><h3>{record.title}</h3><p>{record.data.selectedIds.length} questions · Updated {new Date(record.updatedAt).toLocaleDateString()}</p></div><div className="experience-card-actions"><a className="platform-button platform-button--small" href={`/create?id=${encodeURIComponent(record.id)}`}>Edit</a><button className="text-action" onClick={() => duplicateExperience(record)}>Duplicate</button><button className="text-action text-action--danger" onClick={() => setDeleteTarget(record.id)}>Delete</button></div></article>)}</div> : <div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Save an experience and it will appear here. Sharing and responses will be added after cloud storage is implemented.</p><a className="platform-text-link" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Create your first experience →</a></div>}
+{deleteTarget && <div className="confirm-overlay" role="presentation"><section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title"><h3 id="delete-title">Delete this draft?</h3><p>This removes the saved copy from this browser. This cannot be undone.</p><div><button className="text-action" onClick={() => setDeleteTarget(null)}>Cancel</button><button className="platform-button platform-button--small" onClick={() => deleteExperience(deleteTarget)}>Delete draft</button></div></section></div>}
+<div className="prototype-note">Your account is authenticated. Experience drafts are still stored only in this browser until cloud persistence is connected.</div></div></section>
     </main>
   )
 }

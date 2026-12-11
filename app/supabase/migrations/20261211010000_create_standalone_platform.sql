@@ -819,6 +819,9 @@ begin
   if v_experience.id is null then
     raise exception 'Experience not found or not owned by this account.';
   end if;
+  if v_experience.status <> 'draft' then
+    raise exception 'Only draft experiences can be published.';
+  end if;
   if jsonb_array_length(v_experience.questions) = 0 then
     raise exception 'Choose at least one question before publishing.';
   end if;

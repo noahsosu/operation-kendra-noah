@@ -34,3 +34,12 @@
 .experience-preview-card{margin:0 0 12px}
 .experience-preview-card h3{font:500 24px var(--p-serif);margin:8px 0 0}
 @media(max-width:600px){.account-panel{padding:28px 22px;margin:38px auto 60px}.settings-card,.experience-preview-card{align-items:flex-start;flex-direction:column}.settings-card>span{white-space:normal}}
+
+
+.account-form button:disabled{opacity:.55;cursor:not-allowed}
+.account-error{background:#fff0ee;color:#a83232}
+.sidebar-signout{border:0;background:transparent;color:var(--p-muted);font:10px var(--p-sans);cursor:pointer;padding:6px 0}
+.sidebar-signout:hover{color:var(--p-rose-dark)}
+.settings-profile-form input{display:block;width:min(100%,340px);margin-top:12px;padding:11px;border:1px solid var(--p-line);border-radius:3px;font:12px var(--p-sans)}
+.settings-profile-form{align-items:flex-end}
+@media(max-width:600px){.settings-profile-form{align-items:stretch}.settings-profile-form .platform-button{align-self:flex-start}}

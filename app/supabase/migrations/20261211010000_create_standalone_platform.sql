@@ -287,7 +287,9 @@ begin
 end;
 $$;
 
-create or replace function public.submit_recipient_response(p_public_token text, p_answers jsonb)
+drop function if exists public.submit_recipient_response(text, jsonb);
+
+create or replace function public.submit_recipient_response(p_public_token text, p_answers jsonb, p_final_response text default null)
 returns jsonb
 language plpgsql
 security definer
@@ -304,6 +306,9 @@ declare
 begin
   if p_answers is null or jsonb_typeof(p_answers) <> 'object' or p_answers = '{}'::jsonb then
     raise exception 'Answer at least one question before submitting.';
+  end if;
+  if p_final_response is not null and p_final_response not in ('talk', 'not_ready', 'no') then
+    raise exception 'The optional final response is invalid.';
   end if;
 
   select experience.id, experience.questions
@@ -338,8 +343,8 @@ begin
     v_question := null;
   end loop;
 
-  insert into public.recipient_responses (experience_id, answers)
-  values (v_experience_id, p_answers)
+  insert into public.recipient_responses (experience_id, answers, final_response)
+  values (v_experience_id, p_answers, p_final_response)
   returning id into v_response_id;
 
   return jsonb_build_object('success', true, 'responseId', v_response_id);
@@ -747,7 +752,7 @@ create policy "Owners delete experience images"
 grant execute on function public.is_platform_admin() to authenticated;
 grant execute on function public.is_platform_user_suspended() to authenticated;
 grant execute on function public.get_public_experience(text) to anon, authenticated;
-grant execute on function public.submit_recipient_response(text, jsonb) to anon, authenticated;
+grant execute on function public.submit_recipient_response(text, jsonb, text) to anon, authenticated;
 
 create or replace function public.publish_customer_experience(p_experience_id uuid)
 returns jsonb

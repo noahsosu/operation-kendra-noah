@@ -47,6 +47,21 @@ begin
     raise exception 'Anonymous users must not have direct SELECT access to recipient responses.';
   end if;
 
+  if has_table_privilege('anon', 'public.experiences', 'SELECT')
+    or has_table_privilege('anon', 'public.experiences', 'INSERT')
+    or has_table_privilege('anon', 'public.experiences', 'UPDATE')
+    or has_table_privilege('anon', 'public.experiences', 'DELETE')
+    or has_table_privilege('anon', 'public.recipient_responses', 'SELECT')
+    or has_table_privilege('anon', 'public.recipient_responses', 'INSERT') then
+    raise exception 'Anonymous direct table privileges are too broad.';
+  end if;
+
+  if has_table_privilege('authenticated', 'public.recipient_responses', 'INSERT')
+    or has_table_privilege('authenticated', 'public.platform_settings', 'UPDATE')
+    or has_table_privilege('authenticated', 'public.platform_user_controls', 'UPDATE') then
+    raise exception 'Customer direct table privileges are too broad.';
+  end if;
+
   if not exists (select 1 from storage.buckets where id = 'experience-images' and public = true) then
     raise exception 'The public experience-images storage bucket is missing.';
   end if;

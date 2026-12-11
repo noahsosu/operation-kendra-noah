@@ -14,6 +14,7 @@ import AdminDashboard from './scenes/AdminDashboard'
 import PlatformApp from './platform/PlatformApp'
 import RecipientExperience from './platform/RecipientExperience'
 import ExperienceResults from './platform/ExperienceResults'
+import PlatformAdmin from './platform/PlatformAdmin'
 
 function createSubmissionId() {
   if (window.crypto?.randomUUID) return window.crypto.randomUUID()
@@ -26,6 +27,7 @@ function App() {
 
   // Preserve the original story and its existing admin route.
   if (path === '/admin') return <AdminDashboard />
+  if (path === '/platform-admin') return <PlatformAdmin />
   const recipientMatch = path.match(/^\/(?:experience|e)\/([^/]+)$/)
   if (recipientMatch) return <RecipientExperience token={decodeURIComponent(recipientMatch[1])} />
   const resultsMatch = path.match(/^\/results\/([^/]+)$/)

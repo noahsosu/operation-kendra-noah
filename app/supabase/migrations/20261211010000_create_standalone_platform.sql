@@ -57,7 +57,7 @@ create index if not exists recipient_responses_experience_date_idx
 
 create table if not exists public.platform_question_suggestions (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references auth.users(id) on delete cascade,
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   prompt text not null check (length(trim(prompt)) between 1 and 500),
   category text not null check (category in ('communication', 'values', 'personality', 'lifestyle', 'interests')),
   options jsonb not null check (jsonb_typeof(options) = 'array' and jsonb_array_length(options) between 2 and 4),
@@ -69,7 +69,7 @@ create table if not exists public.platform_question_suggestions (
 
 create table if not exists public.platform_reports (
   id uuid primary key default gen_random_uuid(),
-  reporter_id uuid not null references auth.users(id) on delete cascade,
+  reporter_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   experience_id uuid references public.experiences(id) on delete set null,
   reason text not null check (length(trim(reason)) between 1 and 120),
   details text not null default '' check (length(details) <= 2000),

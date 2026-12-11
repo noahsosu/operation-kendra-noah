@@ -26,6 +26,10 @@ describe('standalone platform database migration', () => {
     }
   })
 
+  it('tracks whether the shared question library was initialized', () => {
+    expect(migration).toContain("'questionLibraryInitialized', exists (select 1 from public.platform_questions)")
+  })
+
   it('generates immutable recipient tokens on the database side', () => {
     expect(migration).toContain('function public.protect_experience_public_token()')
     expect(migration).toMatch(/before insert or update of public_token on public\.experiences/)

@@ -37,7 +37,7 @@ export default function ExperienceImageFields({ images = {}, onChange }) {
       <div className="image-customisation-heading">
         <span className="platform-kicker">MAKE IT VISUAL</span>
         <h2>Add your images.</h2>
-        <p>Choose a cover image and optional photos. Images are resized before being saved with this browser draft.</p>
+        <p>Choose a cover image and optional photos. Images are resized before they are saved to your account.</p>
       </div>
       <div className="image-slot-grid">
         {IMAGE_SLOTS.map((slot) => (
@@ -68,7 +68,7 @@ export default function ExperienceImageFields({ images = {}, onChange }) {
           </article>
         ))}
       </div>
-      <p className="image-storage-note">JPG, PNG or WebP · Maximum source size 5 MB · Resized to fit a lightweight draft. Cloud image storage will be enabled in the database integration milestone.</p>
+      <p className="image-storage-note">JPG, PNG or WebP · Maximum source size 5 MB · Resized before upload to keep your experience lightweight.</p>
     </section>
   )
 }

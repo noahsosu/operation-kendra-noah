@@ -160,13 +160,13 @@ create policy "Customers can read their own experiences"
 drop policy if exists "Customers can create their own experiences" on public.experiences;
 create policy "Customers can create their own experiences"
   on public.experiences for insert to authenticated
-  with check (owner_id = auth.uid() and not public.is_platform_user_suspended());
+  with check (owner_id = auth.uid() and status = 'draft' and not public.is_platform_user_suspended());
 
 drop policy if exists "Customers can update their own experiences" on public.experiences;
 create policy "Customers can update their own experiences"
   on public.experiences for update to authenticated
   using (owner_id = auth.uid() and not public.is_platform_user_suspended())
-  with check (owner_id = auth.uid() and not public.is_platform_user_suspended());
+  with check (owner_id = auth.uid() and status = 'draft' and not public.is_platform_user_suspended());
 
 drop policy if exists "Customers can delete their own experiences" on public.experiences;
 create policy "Customers can delete their own experiences"
@@ -492,7 +492,7 @@ begin
   if not public.is_platform_admin() then
     raise exception 'Platform administrator access is required.';
   end if;
-  if jsonb_typeof(p_questions) <> 'array' then
+  if p_questions is null or jsonb_typeof(p_questions) <> 'array' then
     raise exception 'The question library payload must be an array.';
   end if;
 
@@ -716,7 +716,62 @@ grant execute on function public.is_platform_admin() to authenticated;
 grant execute on function public.is_platform_user_suspended() to authenticated;
 grant execute on function public.get_public_experience(text) to anon, authenticated;
 grant execute on function public.submit_recipient_response(text, jsonb) to anon, authenticated;
+
+create or replace function public.publish_customer_experience(p_experience_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $
+declare
+  v_experience public.experiences%rowtype;
+  v_question jsonb;
+  v_question_id text;
+  v_answer_id text;
+begin
+  if auth.uid() is null or public.is_platform_user_suspended() then
+    raise exception 'Please sign in with an active customer account.';
+  end if;
+
+  select * into v_experience
+  from public.experiences
+  where id = p_experience_id and owner_id = auth.uid()
+  for update;
+
+  if v_experience.id is null then
+    raise exception 'Experience not found or not owned by this account.';
+  end if;
+  if jsonb_array_length(v_experience.questions) = 0 then
+    raise exception 'Choose at least one question before publishing.';
+  end if;
+
+  for v_question in select value from jsonb_array_elements(v_experience.questions)
+  loop
+    v_question_id := v_question ->> 'id';
+    v_answer_id := v_experience.creator_answers ->> v_question_id;
+    if v_answer_id is null or not exists (
+      select 1 from jsonb_array_elements(v_question -> 'options') as option_item
+      where option_item ->> 'id' = v_answer_id
+    ) then
+      raise exception 'Complete a valid answer for every selected question before publishing.';
+    end if;
+  end loop;
+
+  update public.experiences
+  set status = 'published', published_at = now()
+  where id = p_experience_id
+  returning * into v_experience;
+
+  return jsonb_build_object(
+    'id', v_experience.id,
+    'publicToken', v_experience.public_token,
+    'status', v_experience.status
+  );
+end;
+$;
+
 grant execute on function public.get_customer_experience_results(uuid) to authenticated;
+grant execute on function public.publish_customer_experience(uuid) to authenticated;
 grant execute on function public.get_platform_public_settings() to anon, authenticated;
 grant execute on function public.get_platform_admin_overview() to authenticated;
 grant execute on function public.seed_platform_question_library(jsonb) to authenticated;

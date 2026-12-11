@@ -79,11 +79,11 @@ export default function RecipientExperience({ token }) {
   const theme = ['rose', 'sage', 'midnight'].includes(experience?.theme) ? experience.theme : 'rose'
 
   if (loading) {
-    return <main className="recipient-shell"><section className="recipient-state-card"><span className="recipient-brand">connection</span><p>Opening your experience…</p></section></main>
+    return <main className="recipient-shell"><section className="recipient-state-card"><span className="recipient-brand">Connection Theory</span><p>Opening your experience…</p></section></main>
   }
 
   if (loadError || !experience) {
-    return <main className="recipient-shell"><section className="recipient-state-card"><span className="recipient-brand">connection</span><h1>This link is not available.</h1><p>{loadError || 'The experience could not be found.'}</p></section></main>
+    return <main className="recipient-shell"><section className="recipient-state-card"><span className="recipient-brand">Connection Theory</span><h1>This link is not available.</h1><p>{loadError || 'The experience could not be found.'}</p></section></main>
   }
 
   if (submitted) {

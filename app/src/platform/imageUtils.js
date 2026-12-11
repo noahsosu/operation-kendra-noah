@@ -1,5 +1,5 @@
 export const MAX_SOURCE_IMAGE_BYTES = 5 * 1024 * 1024
-export const MAX_STORED_IMAGE_BYTES = 450 * 1024
+export const MAX_STORED_IMAGE_BYTES = 180 * 1024
 export const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 export function validateImageFile(file) {

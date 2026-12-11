@@ -41,3 +41,5 @@
 .result-category-track{height:4px;background:#eee8e5;margin-top:7px}
 .result-category-track span{display:block;height:100%;background:#b77c82}
 @media(max-width:600px){.result-category-list{grid-template-columns:1fr}}
+
+.result-score-disclaimer{max-width:720px;margin:10px 0 22px;color:var(--p-muted);font-size:10px;line-height:1.7}

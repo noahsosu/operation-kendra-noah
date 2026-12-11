@@ -7,10 +7,10 @@ function requirePublicConfig() {
   }
 }
 
-// M10 will provide these two SECURITY DEFINER RPC functions. The public
-// function must return only published, recipient-safe fields and questions.
-// The submit function must validate the token, validate answer IDs, enforce
-// submission limits and write the response without exposing owner data.
+// The platform migration defines these SECURITY DEFINER RPC functions.
+// The public function returns only published, recipient-safe fields and
+// questions. The submit function validates the token and answer IDs before
+// writing a response without exposing owner data.
 async function callPublicRpc(name, payload) {
   requirePublicConfig()
   const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {

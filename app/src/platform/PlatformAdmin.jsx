@@ -205,7 +205,7 @@ export default function PlatformAdmin() {
           <h1>{activeTab === 'overview' ? 'Platform overview' : ADMIN_TABS.find(([id]) => id === activeTab)?.[1]}</h1>
           {error && <p className="account-notice account-error" role="alert">{error}</p>}
           {notice && <p className="account-notice" role="status">{notice}</p>}
-          {!overview && !loading && !error && <p className="prototype-note">Platform administration data will appear when the secure database functions are installed in M10.</p>}
+          {!overview && !loading && !error && <p className="prototype-note">Platform administration data will appear when the Supabase database setup is complete.</p>}
 
           {activeTab === 'overview' && overview && (
             <div className="platform-admin-stat-grid">

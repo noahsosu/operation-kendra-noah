@@ -642,6 +642,23 @@ begin
 end;
 $$;
 
+create or replace function public.archive_platform_experience(p_experience_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $
+begin
+  if not public.is_platform_admin() then
+    raise exception 'Platform administrator access is required.';
+  end if;
+  update public.experiences
+  set status = 'archived'
+  where id = p_experience_id;
+  if not found then raise exception 'Experience not found.'; end if;
+end;
+$;
+
 create or replace function public.review_platform_report(p_report_id uuid, p_status text)
 returns void
 language plpgsql
@@ -819,5 +836,6 @@ grant execute on function public.review_platform_question_suggestion(uuid, text)
 grant execute on function public.upsert_platform_question(jsonb) to authenticated;
 grant execute on function public.delete_platform_question(text) to authenticated;
 grant execute on function public.review_platform_report(uuid, text) to authenticated;
+grant execute on function public.archive_platform_experience(uuid) to authenticated;
 grant execute on function public.set_customer_account_status(uuid, boolean) to authenticated;
 grant execute on function public.update_platform_settings(jsonb) to authenticated;

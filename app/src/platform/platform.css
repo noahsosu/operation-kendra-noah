@@ -66,3 +66,16 @@
 .builder-header-actions{display:flex;align-items:center;gap:18px}
 .builder-card textarea{width:100%;resize:vertical;padding:12px;border:1px solid var(--p-line);border-radius:3px;font:12px var(--p-sans);outline-color:var(--p-rose)}
 @media(max-width:520px){.builder-header-actions{gap:8px}.experience-mini-preview{min-height:160px}}
+
+/* Local multi-experience workspace */
+.experience-list{display:grid;gap:10px}
+.experience-card-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.text-action{border:0;background:transparent;color:var(--p-muted);font:600 10px var(--p-sans);cursor:pointer;padding:7px 2px}
+.text-action:hover{color:var(--p-rose-dark)}
+.text-action--danger{color:#a34c4c}
+.confirm-overlay{position:fixed;inset:0;z-index:20;background:#211a1d80;display:grid;place-items:center;padding:20px}
+.confirm-dialog{width:min(100%,390px);padding:26px;background:white;border:1px solid var(--p-line);box-shadow:0 20px 70px #0002}
+.confirm-dialog h3{font:500 25px var(--p-serif);margin:0 0 9px}
+.confirm-dialog p{font-size:12px;line-height:1.7;color:var(--p-muted)}
+.confirm-dialog>div{display:flex;justify-content:flex-end;align-items:center;gap:18px;margin-top:22px}
+@media(max-width:600px){.experience-card-actions{gap:10px}.experience-card-actions .platform-button{align-self:flex-start}}

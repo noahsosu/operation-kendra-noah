@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionLibrary'
+import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, updateAccountName } from '../lib/platformAuth'
 import './platform.css'
 
 const STORAGE_KEY = 'connection-platform-prototype'
@@ -29,10 +30,75 @@ function PlatformApp({ route }) {
   const [customOptions, setCustomOptions] = useState(['', '', '', ''])
   const [savedNotice, setSavedNotice] = useState(false)
   const [accountNotice, setAccountNotice] = useState('')
+  const [accountError, setAccountError] = useState('')
+  const [accountBusy, setAccountBusy] = useState(false)
+  const [authLoading, setAuthLoading] = useState(true)
+  const [user, setUser] = useState(null)
+  const [settingsName, setSettingsName] = useState('')
+  const [settingsNotice, setSettingsNotice] = useState('')
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
   }, [draft])
+
+  useEffect(() => {
+    let active = true
+    const syncUser = async () => {
+      const current = await getCurrentUser(readSession())
+      if (active) {
+        setUser(current)
+        setSettingsName(current?.user_metadata?.full_name || '')
+        setAuthLoading(false)
+      }
+    }
+    syncUser()
+    window.addEventListener('connection-auth-change', syncUser)
+    return () => {
+      active = false
+      window.removeEventListener('connection-auth-change', syncUser)
+    }
+  }, [])
+
+  async function handleAccountSubmit(event) {
+    event.preventDefault()
+    setAccountError('')
+    setAccountNotice('')
+    setAccountBusy(true)
+    const values = new FormData(event.currentTarget)
+    try {
+      if (route === '/register') {
+        const result = await registerAccount({ name: values.get('name'), email: values.get('email'), password: values.get('password') })
+        if (result.access_token) window.location.assign('/dashboard')
+        else setAccountNotice('Your account request was received. Check your email for the confirmation link, then log in.')
+      } else {
+        await loginAccount({ email: values.get('email'), password: values.get('password') })
+        window.location.assign('/dashboard')
+      }
+    } catch (error) {
+      setAccountError(error.message || 'Unable to complete this request.')
+    } finally {
+      setAccountBusy(false)
+    }
+  }
+
+  async function handleLogout() {
+    await logoutAccount()
+    setUser(null)
+    window.location.assign('/login')
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault()
+    setSettingsNotice('')
+    try {
+      const updated = await updateAccountName(settingsName)
+      setUser((current) => current ? { ...current, user_metadata: updated.user_metadata } : current)
+      setSettingsNotice('Your profile name has been updated.')
+    } catch (error) {
+      setSettingsNotice(error.message || 'Could not update your profile.')
+    }
+  }
+
 
   const allQuestions = useMemo(
     () => [...QUESTION_LIBRARY, ...draft.customQuestions],
@@ -79,6 +145,15 @@ function PlatformApp({ route }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
     setSavedNotice(true)
     window.setTimeout(() => setSavedNotice(false), 2400)
+  }
+
+
+  if (['/dashboard', '/create', '/settings'].includes(route)) {
+    if (authLoading) return <main className="account-shell"><section className="account-panel"><p>Checking your account session…</p></section></main>
+    if (!user) {
+      window.location.replace('/login')
+      return null
+    }
   }
 
   if (route === '/platform') {

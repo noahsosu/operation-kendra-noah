@@ -19,6 +19,7 @@ export default function RecipientExperience({ token }) {
   const [submitError, setSubmitError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [finalResponse, setFinalResponse] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -66,7 +67,7 @@ export default function RecipientExperience({ token }) {
     setSubmitting(true)
     setSubmitError('')
     try {
-      await submitPublicExperienceResponse(token, cleaned.answers)
+      await submitPublicExperienceResponse(token, cleaned.answers, finalResponse)
       setSubmitted(true)
     } catch (error) {
       setSubmitError(error.message || 'Your answers could not be submitted. Please try again.')
@@ -138,6 +139,23 @@ export default function RecipientExperience({ token }) {
             ))}
           </div>
         </div>
+
+        {questionIndex === questions.length - 1 && (
+          <section className="recipient-final-choice">
+            <span>OPTIONAL · NO PRESSURE</span>
+            <h3>Would you like to leave a final response?</h3>
+            <p>You can skip this. Your answers will still be submitted.</p>
+            <div>
+              {[
+                ['talk', 'I would be open to talking more'],
+                ['not_ready', 'I would like more time'],
+                ['no', 'I would rather leave it here'],
+              ].map(([value, label]) => (
+                <button type="button" key={value} className={finalResponse === value ? 'is-selected' : ''} aria-pressed={finalResponse === value} onClick={() => setFinalResponse((current) => current === value ? null : value)}>{label}</button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {submitError && <p className="recipient-error" role="alert">{submitError}</p>}
         <div className="recipient-actions">

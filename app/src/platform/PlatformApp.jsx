@@ -171,7 +171,7 @@ function PlatformApp({ route }) {
         if (publicSettings && (!publicSettings.allowRegistrations || publicSettings.maintenanceMode)) throw new Error('New registrations are temporarily unavailable. Please try again later.')
         const result = await registerAccount({ name: values.get('name'), email: values.get('email'), password: values.get('password') })
         if (result.access_token) window.location.assign('/dashboard')
-        else setAccountNotice('Your account request was received. Check your email for the confirmation link, then log in.')
+        else setAccountNotice('If you already have an account with this email, choose Log in below. Otherwise, check your inbox for a confirmation link, then return here to log in.')
       } else {
         await loginAccount({ email: values.get('email'), password: values.get('password') })
         window.location.assign('/dashboard')

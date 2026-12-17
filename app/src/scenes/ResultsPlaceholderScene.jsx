@@ -75,14 +75,14 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
       </div>
       <div className="scene__body">
         <p className="results-eyebrow">THE INVESTIGATION REPORT</p>
-        <h1 className="scene__title">The compatibility file</h1>
+        <h1 className="scene__title">The friendship compatibility file</h1>
         <p className="scene__text">{verdict.line}</p>
         {saveStatus === 'saving' && <p className="save-status">Saving this case file…</p>}
         {saveStatus === 'saved' && <p className="save-status">Your answers have been saved.</p>}
         {saveStatus === 'error' && <p className="save-status save-status--error">Your answers could not be saved. Please let Noah know before closing this page.</p>}
 
         <section className="score-card" aria-label="Overall compatibility result">
-          <span className="score-card__label">OVERALL COMPARISON</span>
+          <span className="score-card__label">FRIENDSHIP COMPATIBILITY</span>
           <div className="score-card__number">
             {result.rawScore === null ? '—' : result.rawScore}
             {result.rawScore !== null && <span>%</span>}
@@ -164,7 +164,7 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
         <div className="kevin-confession">
           <Kevin expression="smirking" size="sm" />
           <p>
-            Noah made a very specific request. He asked me to make sure this result was at least 65%. Sixty-five! Apparently, friendship includes negotiating examination scores. I told him this department runs on evidence, not friendship discounts. And before you accuse me of being biased, remember: I absolutely am. But the score is real.
+            Noah made a very specific request. He asked me to make sure this friendship compatibility score was at least 65%. Sixty-five! Apparently, friendship includes negotiating examination scores. I told him this department runs on evidence, not friendship discounts. And before you accuse me of being biased, remember: I absolutely am. But the score is real.
           </p>
         </div>
       </div>

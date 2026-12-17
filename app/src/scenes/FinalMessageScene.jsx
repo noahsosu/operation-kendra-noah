@@ -4,8 +4,8 @@ import './scenes.css'
 
 const RESPONSES = {
   talk: {
-    title: 'The case may have a sequel.',
-    text: 'Well, would you look at that. I will let Noah take it from here. Try not to make him nervous. Actually, do. It builds character.',
+    title: 'The friendship case may have a sequel.',
+    text: 'Well, would you look at that. I will let Noah take it from here. Perhaps you two can compare notes and see where the friendship goes. Try not to make him nervous. Actually, do. It builds character.',
     expression: 'celebrating',
   },
   kevin: {
@@ -42,12 +42,12 @@ export default function FinalMessageScene({ response, saveStatus, onRespond, onE
             <p className="results-eyebrow">A MESSAGE FROM NOAH</p>
             <h1 className="scene__title">One last thing</h1>
             <p className="scene__text">
-              Noah asked me to pass this along: “I enjoy talking with you, and I appreciate the connection we have. I would be happy to get to know you better if that is something you would feel comfortable with. If not, that is completely okay. I just wanted you to know.”
+              Noah asked me to pass this along: “I thought it would be fun to see how compatible we are as friends. I enjoy talking with you, and I think we have a good connection. No pressure at all. I just wanted to compare notes and see what we have in common.”
             </p>
             <p className="scene__text">
-              And that is the message. No hidden terms and conditions. I checked.
+              And that is the message. Just a friendly compatibility test. No hidden terms and conditions. I checked.
             </p>
-            <h2 className="final-question">What would you like to do?</h2>
+            <h2 className="final-question">How would you like to wrap up?</h2>
           </>
         )}
       </div>
@@ -60,13 +60,13 @@ export default function FinalMessageScene({ response, saveStatus, onRespond, onE
       {!selectedResponse && (
         <div className="scene__actions final-choices">
           <button type="button" className="primary-button" onClick={() => onRespond('talk')}>
-            I’d like to talk to Noah
+            I’d like to compare notes with Noah
           </button>
           <button type="button" className="nav-button" onClick={() => onRespond('kevin')}>
             Kevin, you’re hilarious
           </button>
           <button type="button" className="nav-button" onClick={() => onRespond('later')}>
-            I’m not ready, but thank you
+            Maybe another time, but thank you
           </button>
         </div>
       )}

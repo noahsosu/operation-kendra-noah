@@ -88,9 +88,9 @@ export const QUESTIONS = [
     category: 'values',
     prompt: "When someone's trying to show you they care, what actually lands?",
     measures:
-      'How someone likes affection/appreciation expressed — the lightly romantic one, framed generally.',
+      'How someone prefers friends to show appreciation and support.',
     kevinIntro:
-      'Noah answered this one in about four seconds flat. Make of that what you will — case notes stay sealed for now.',
+      'Noah answered this one in about four seconds flat. Apparently, he has strong opinions about how friends show they care.',
     options: [
       { id: 'q6-a', text: 'Thoughtful words' },
       { id: 'q6-b', text: 'Showing up / doing something helpful' },

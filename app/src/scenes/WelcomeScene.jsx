@@ -8,17 +8,17 @@ export default function WelcomeScene({ onAdvance, onExit }) {
     <div className="scene">
       <ExitControl onExit={onExit} />
       <div className="scene__kevin">
-        <Kevin expression="standard" size="lg" />
+        <Kevin expression="smirking" size="lg" />
       </div>
       <div className="scene__body">
+        <p className="results-eyebrow">YOUR HOST · CHIEF INVESTIGATOR</p>
         <h1 className="scene__title">{DEMO_CONFIG.productName}</h1>
-        <p className="scene__text">
-          {DEMO_CONFIG.copy.welcome}
-        </p>
+        <p className="scene__text">{DEMO_CONFIG.copy.welcome}</p>
+        <p className="scene__text">House rule: answer honestly, skip anything you do not want to answer, and remember that Kevin is in charge of the microphone, not your life.</p>
       </div>
       <div className="scene__actions">
         <button type="button" className="primary-button" onClick={onAdvance}>
-          Let's begin
+          Kevin, take the stage
         </button>
       </div>
     </div>

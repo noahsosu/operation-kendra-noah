@@ -1,21 +1,21 @@
 // Connection Theory Demo 1
-// Change the participant names and presentation copy here.
+// Change participant names, roles, photos and presentation copy here.
 // Keep answer IDs in demoParticipantAnswers.js unchanged unless the questions change.
 export const DEMO_CONFIG = {
   productName: 'Connection Theory Demo 1',
   tagline: 'Some connections are worth investigating.',
   participants: {
-    personA: { name: 'Daniel', role: 'first participant', photo: '/assets/people/noah.jpg' },
-    personB: { name: 'Sarah', role: 'second participant', photo: '/assets/people/kendra.jpg' },
+    personA: { name: 'Daniel', role: 'the person whose answers are already on file', photo: '/assets/people/noah.jpg' },
+    personB: { name: 'Sarah', role: 'the person completing the other side of the comparison', photo: '/assets/people/kendra.jpg' },
   },
   detective: {
     name: 'Kevin',
-    role: 'independent case investigator',
+    role: 'host, chief investigator and self-appointed executive producer',
   },
   copy: {
-    welcome: 'A playful little investigation, conducted by our resident detective. Nothing official, nothing scientific — just a fun way to compare notes.',
-    intro: 'This demonstration shows how two people can compare their answers, discover shared interests and explore different perspectives. It is a playful exercise, not a scientific measure or a verdict on any connection.',
-    invitation: 'Every investigation begins with identifying the people involved. Both participants have submitted their answers. Now it is time to compare the evidence.',
-    finalMessage: 'This experience was created to make it easier for two people to explore what they have in common. No pressure, no hidden terms and conditions. Just an opportunity to compare notes.',
+    welcome: 'Welcome to the investigation. I’m Kevin: your host, chief investigator and the only bear in this room qualified to say “objection” with a straight face. I’ll guide you through the clues, keep the proceedings lively and try not to let my personal opinions contaminate the evidence. No promises.',
+    intro: 'Two people. One case file. A collection of questions that may reveal where your answers line up and where they take completely different routes. This is a playful comparison, not a scientific verdict. I host the show; the answers do the talking.',
+    invitation: 'Allow me to introduce the people at the centre of today’s investigation. One set of answers is already on file. The other side is about to be completed. I have reviewed the evidence so far, and naturally, I have several opinions.',
+    finalMessage: 'You have reached the end of the investigation. Compare your answers, talk about the surprises and decide what the connection means yourselves. I provide the commentary; I do not make the decisions.',
   },
 }

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { QUESTION_LIBRARY } from '../data/questionLibrary'
 import {
   buildQuestionSet,
+  getKevinHostWelcome,
   getKevinQuestionIntro,
   getKevinResultCommentary,
+  getKevinSubmissionMessage,
   getQuestionnaireProgress,
   isValidQuestion,
   sanitiseExperienceAnswers,
@@ -11,20 +13,13 @@ import {
 
 describe('platform questionnaire utilities', () => {
   it('builds the exact selected question set in selection order', () => {
-    const questions = buildQuestionSet({
-      questionLibrary: QUESTION_LIBRARY,
-      selectedIds: ['q15', 'q2', 'missing', 'q15'],
-    })
+    const questions = buildQuestionSet({ questionLibrary: QUESTION_LIBRARY, selectedIds: ['q15', 'q2', 'missing', 'q15'] })
     expect(questions.map((question) => question.id)).toEqual(['q15', 'q2'])
   })
 
   it('includes creator-private questions without promoting them to the shared library', () => {
     const custom = { id: 'custom-1', category: 'custom', prompt: 'Question?', options: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }] }
-    const questions = buildQuestionSet({
-      questionLibrary: QUESTION_LIBRARY,
-      customQuestions: [custom],
-      selectedIds: ['custom-1'],
-    })
+    const questions = buildQuestionSet({ questionLibrary: QUESTION_LIBRARY, customQuestions: [custom], selectedIds: ['custom-1'] })
     expect(questions).toEqual([custom])
     expect(QUESTION_LIBRARY.some((question) => question.id === custom.id)).toBe(false)
   })
@@ -53,15 +48,28 @@ describe('platform questionnaire utilities', () => {
     expect(progress).toEqual({ total: 4, answered: 2, remaining: 2, percentage: 50 })
   })
 
-  it('uses question-specific Kevin dialogue when available and category dialogue otherwise', () => {
-    expect(getKevinQuestionIntro(QUESTION_LIBRARY[0], 0)).toBe(QUESTION_LIBRARY[0].kevinIntro)
-    expect(getKevinQuestionIntro(QUESTION_LIBRARY[12], 12)).toContain('Clue 13')
+  it('uses question-specific lines and keeps clue numbering for custom prompts', () => {
+    const line = getKevinQuestionIntro(QUESTION_LIBRARY[0], 0)
+    expect(line).toContain(QUESTION_LIBRARY[0].kevinIntro)
+    expect(line).toContain('Kevin')
+    expect(getKevinQuestionIntro({ category: 'custom', prompt: 'A custom prompt?' }, 12)).toContain('Clue 13')
   })
 
-  it('keeps Kevin openly biased while respecting the respondent', () => {
+  it('personalises Kevin’s host introduction and submission announcement in either direction', () => {
+    const forSarah = { creatorName: 'Daniel', recipientName: 'Sarah' }
+    const forDaniel = { creatorName: 'Sarah', recipientName: 'Daniel' }
+    expect(getKevinHostWelcome(forSarah)).toContain('Sarah')
+    expect(getKevinHostWelcome(forSarah)).toContain('Daniel')
+    expect(getKevinSubmissionMessage(forSarah)).toContain('Sarah')
+    expect(getKevinSubmissionMessage(forSarah)).toContain('Daniel')
+    expect(getKevinSubmissionMessage(forDaniel)).toContain('Daniel')
+    expect(getKevinSubmissionMessage(forDaniel)).toContain('Sarah')
+  })
+
+  it('keeps Kevin entertaining without disrespecting an unfavourable result', () => {
     const positive = getKevinResultCommentary(90)
     const negative = getKevinResultCommentary(20)
-    expect(positive.line).toContain('biased')
+    expect(positive.line).toContain('host')
     expect(negative.line).toContain('respect')
   })
 })

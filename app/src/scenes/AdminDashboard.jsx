@@ -221,7 +221,7 @@ export default function AdminDashboard() {
     <main className="admin-shell">
       <header className="admin-topbar">
         <div>
-          <div className="admin-brand">OPERATION: KENDRA &amp; NOAH</div>
+          <div className="admin-brand">{DEMO_CONFIG.productName}</div>
           <p className="admin-muted">Private response dashboard · {session.email}</p>
         </div>
         <button className="admin-secondary" type="button" onClick={handleSignOut}>Sign out</button>

@@ -1,6 +1,7 @@
 import Kevin from '../components/kevin/Kevin'
 import ExitControl from '../components/ui/ExitControl'
 import './scenes.css'
+import { DEMO_CONFIG } from '../data/demoConfig'
 
 export default function PhotoReactionScene({ onAdvance, onExit }) {
   return (
@@ -13,23 +14,19 @@ export default function PhotoReactionScene({ onAdvance, onExit }) {
         <p className="results-eyebrow">A CLOSER LOOK AT THE EVIDENCE</p>
         <h1 className="scene__title">Kevin has reviewed the photographs</h1>
         <p className="scene__text">
-          “Oh. Oh, my. Well, Noah... I see we have a case worth investigating.”
+          “Oh. Oh, my. This is a case worth investigating.”
         </p>
         <p className="scene__text">
-          “Kendra, you look lovely. And then there's Noah.
-          Look, I'm his best friend. I'm supposed to support him, not lie under oath.”
+          “Both participants have provided excellent photographic evidence. I shall remain professionally impartial. Mostly.”
         </p>
         <p className="scene__text">
-          “I can see why Noah wanted a proper compatibility report. He takes
-          friendship research very seriously, apparently.”
+          “I can see why these two wanted a proper compatibility report. The evidence deserves a thorough review.”
         </p>
         <p className="scene__text">
-          “To be fair, he has other qualities. I just haven't documented all of
-          them yet. Please don't tell him I said that. He thinks I am here to help.”
+          “I have documented the relevant details. Any personal opinions remain classified.”
         </p>
         <p className="scene__text">
-          “Fine. Back to the investigation. Friendship is about more than first
-          impressions. Which is fortunate for my best friend.”
+          “Back to the investigation. A connection is about more than first impressions.”
         </p>
       </div>
       <div className="scene__actions">

@@ -1,7 +1,7 @@
 import { QUESTIONS as ORIGINAL_QUESTIONS } from './questions'
 
 // The shared library is intentionally separate from the original 12-question
-// Kendra & Noah experience. Customer-created questions are stored per owner
+// standalone demonstration experience. Customer-created questions are stored per owner
 // and must never be appended to this global catalogue automatically.
 export const ADDITIONAL_QUESTIONS = [
   {

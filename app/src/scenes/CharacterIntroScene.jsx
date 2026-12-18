@@ -1,6 +1,7 @@
 import Kevin from '../components/kevin/Kevin'
 import ExitControl from '../components/ui/ExitControl'
 import './scenes.css'
+import { DEMO_CONFIG } from '../data/demoConfig'
 
 export default function CharacterIntroScene({ onAdvance, onExit }) {
   return (
@@ -10,19 +11,18 @@ export default function CharacterIntroScene({ onAdvance, onExit }) {
         <Kevin expression="standard" size="lg" />
       </div>
       <div className="scene__body">
-        <h1 className="scene__title">Meet Kendra and Noah</h1>
+        <h1 className="scene__title">Meet {DEMO_CONFIG.participants.personA.name} and {DEMO_CONFIG.participants.personB.name}</h1>
         <p className="scene__text">
-          Every investigation begins with identifying the people involved.
-          Noah has submitted the evidence. And, apparently, so have you.
+          {DEMO_CONFIG.copy.invitation}
         </p>
         <div className="people-photos">
           <figure className="people-photo">
-            <img src="/assets/people/kendra.jpg" alt="Kendra" loading="lazy" decoding="async" />
-            <figcaption>Kendra</figcaption>
+            <img src={DEMO_CONFIG.participants.personB.photo} alt={DEMO_CONFIG.participants.personB.name} loading="lazy" decoding="async" />
+            <figcaption>{DEMO_CONFIG.participants.personB.name}</figcaption>
           </figure>
           <figure className="people-photo">
-            <img src="/assets/people/noah.jpg" alt="Noah" loading="lazy" decoding="async" />
-            <figcaption>Noah</figcaption>
+            <img src={DEMO_CONFIG.participants.personA.photo} alt={DEMO_CONFIG.participants.personA.name} loading="lazy" decoding="async" />
+            <figcaption>{DEMO_CONFIG.participants.personA.name}</figcaption>
           </figure>
         </div>
       </div>

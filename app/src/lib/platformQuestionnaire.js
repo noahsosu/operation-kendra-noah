@@ -27,11 +27,7 @@ export function isValidQuestion(question) {
 }
 
 export function buildQuestionSet({ questionLibrary = [], customQuestions = [], selectedIds = [] } = {}) {
-  const available = new Map(
-    [...questionLibrary, ...customQuestions]
-      .filter(isValidQuestion)
-      .map((question) => [question.id, question]),
-  )
+  const available = new Map([...questionLibrary, ...customQuestions].filter(isValidQuestion).map((question) => [question.id, question]))
   return [...new Set(selectedIds)].map((id) => available.get(id)).filter(Boolean)
 }
 
@@ -42,11 +38,8 @@ export function sanitiseExperienceAnswers(questions = [], answers = {}) {
   for (const question of questions) {
     const answerId = safeAnswers[question.id]
     if (answerId === undefined || answerId === null || answerId === '') continue
-    if (typeof answerId === 'string' && question.options.some((option) => option.id === answerId)) {
-      valid[question.id] = answerId
-    } else {
-      invalidQuestionIds.push(question.id)
-    }
+    if (typeof answerId === 'string' && question.options.some((option) => option.id === answerId)) valid[question.id] = answerId
+    else invalidQuestionIds.push(question.id)
   }
   return { answers: valid, invalidQuestionIds }
 }
@@ -71,38 +64,17 @@ export function getKevinSubmissionMessage(experience = {}) {
 }
 
 export function getKevinQuestionIntro(question, questionIndex = 0) {
-  const base = question?.kevinIntro || DEFAULT_KEVIN_INTROS[question?.category || 'custom'] || DEFAULT_KEVIN_INTROS.custom
+  const category = question?.category || 'custom'
+  const base = question?.kevinIntro
+    || `${DEFAULT_KEVIN_INTROS[category] || DEFAULT_KEVIN_INTROS.custom} Clue ${questionIndex + 1}: ${question?.prompt || 'A question without a prompt.'}`
   const aside = HOST_ASIDES[Math.abs(questionIndex) % HOST_ASIDES.length]
   return `${base} ${aside}`
 }
 
 export function getKevinResultCommentary(score) {
-  if (score === null || score === undefined) {
-    return {
-      tone: 'measured',
-      line: 'The case is missing evidence. I refuse to invent a score just to satisfy the audience. We have standards in this production, and one of them is basic honesty.',
-    }
-  }
-  if (score >= 85) {
-    return {
-      tone: 'celebrating',
-      line: 'Well, look at that! A strong collection of shared answers. I would like to thank the evidence, the contestants and, naturally, the excellent hosting. Please hold your applause until the credits.',
-    }
-  }
-  if (score >= 70) {
-    return {
-      tone: 'encouraging',
-      line: 'There is promising overlap here. I had a theory, obviously. I always have a theory. But the answers get the final word, not my suspiciously confident moustache.',
-    }
-  }
-  if (score >= 50) {
-    return {
-      tone: 'balanced',
-      line: 'Some answers line up; others have taken separate exits. That is useful conversation material, not a verdict. Different answers can make for an interesting conversation, and I am an excellent host of those.',
-    }
-  }
-  return {
-    tone: 'honest',
-    line: 'The answers show different approaches. No dramatic elimination music, please. This is information, not a disaster, and nobody owes anyone a particular outcome. A good host knows when to respect the result.',
-  }
+  if (score === null || score === undefined) return { tone: 'measured', line: 'The case is missing evidence. I refuse to invent a score just to satisfy the audience. We have standards in this production, and one of them is basic honesty.' }
+  if (score >= 85) return { tone: 'celebrating', line: 'Well, look at that! A strong collection of shared answers. I would like to thank the evidence, the contestants and, naturally, the excellent hosting. Please hold your applause until the credits.' }
+  if (score >= 70) return { tone: 'encouraging', line: 'There is promising overlap here. I had a theory, obviously. I always have a theory. But the answers get the final word, not my suspiciously confident moustache.' }
+  if (score >= 50) return { tone: 'balanced', line: 'Some answers line up; others have taken separate exits. That is useful conversation material, not a verdict. Different answers can make for an interesting conversation, and I am an excellent host of those.' }
+  return { tone: 'honest', line: 'The answers show different approaches. No dramatic elimination music, please. This is information, not a disaster, and nobody owes anyone a particular outcome. A good host knows when to respect the result.' }
 }

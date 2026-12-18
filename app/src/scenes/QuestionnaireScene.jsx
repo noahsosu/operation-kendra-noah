@@ -6,25 +6,16 @@ import ProgressBar from '../components/ui/ProgressBar'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { QUESTIONS } from '../data/questions'
 import { DEMO_CONFIG } from '../data/demoConfig'
-import { getKevinQuestionIntro } from '../lib/platformQuestionnaire'
+import { getKevinHostWelcome, getKevinQuestionIntro } from '../lib/platformQuestionnaire'
 import './scenes.css'
 
 const SELECTION_PAUSE_MS = 220
 
-export default function QuestionnaireScene({
-  answers,
-  currentQuestionIndex,
-  onAnswer,
-  onSkip,
-  onBack,
-  onComplete,
-  onExit,
-}) {
+export default function QuestionnaireScene({ answers, currentQuestionIndex, onAnswer, onSkip, onBack, onComplete, onExit }) {
   const prefersReducedMotion = useReducedMotion()
   const [pendingOptionId, setPendingOptionId] = useState(null)
   const selectionLockRef = useRef(false)
   const timerRef = useRef(null)
-
   const question = QUESTIONS[currentQuestionIndex]
 
   useEffect(() => () => {
@@ -48,6 +39,10 @@ export default function QuestionnaireScene({
   const isLastQuestion = currentQuestionIndex === QUESTIONS.length - 1
   const isPending = pendingOptionId !== null
   const selectedOptionId = pendingOptionId ?? answers[question.id] ?? null
+  const hostWelcome = getKevinHostWelcome({
+    creatorName: DEMO_CONFIG.participants.personA.name,
+    recipientName: DEMO_CONFIG.participants.personB.name,
+  })
 
   function advanceWith(optionId) {
     if (isLastQuestion) {
@@ -55,11 +50,8 @@ export default function QuestionnaireScene({
       if (optionId) finalAnswers[question.id] = optionId
       else delete finalAnswers[question.id]
       onComplete(finalAnswers)
-    } else if (optionId) {
-      onAnswer(question.id, optionId)
-    } else {
-      onSkip(question.id)
-    }
+    } else if (optionId) onAnswer(question.id, optionId)
+    else onSkip(question.id)
 
     selectionLockRef.current = false
     setPendingOptionId(null)
@@ -70,15 +62,8 @@ export default function QuestionnaireScene({
     if (selectionLockRef.current) return
     selectionLockRef.current = true
     setPendingOptionId(optionId)
-
-    if (prefersReducedMotion) {
-      advanceWith(optionId)
-    } else {
-      timerRef.current = window.setTimeout(
-        () => advanceWith(optionId),
-        SELECTION_PAUSE_MS,
-      )
-    }
+    if (prefersReducedMotion) advanceWith(optionId)
+    else timerRef.current = window.setTimeout(() => advanceWith(optionId), SELECTION_PAUSE_MS)
   }
 
   function handleSkip() {
@@ -88,17 +73,14 @@ export default function QuestionnaireScene({
   }
 
   function handleBack() {
-    if (selectionLockRef.current) return
-    onBack()
+    if (!selectionLockRef.current) onBack()
   }
 
   return (
     <div className="scene">
       <ExitControl onExit={onExit} />
       <ProgressBar current={currentQuestionIndex + 1} total={QUESTIONS.length} />
-      <div className="scene__kevin">
-        <Kevin expression="smirking" size="md" />
-      </div>
+      <div className="scene__kevin"><Kevin expression="smirking" size="md" /></div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={question.id}
@@ -109,18 +91,11 @@ export default function QuestionnaireScene({
           transition={{ duration: prefersReducedMotion ? 0 : 0.25 }}
         >
           <p className="results-eyebrow">KEVIN’S CASE ROOM · CLUE {currentQuestionIndex + 1}</p>
-          <p className="question-kevin-intro">{getKevinQuestionIntro(question, currentQuestionIndex)}</p>
+          <p className="question-kevin-intro">{currentQuestionIndex === 0 ? hostWelcome : getKevinQuestionIntro(question, currentQuestionIndex)}</p>
           <h2 className="question-prompt">{question.prompt}</h2>
           <div className="question-options" role="group" aria-label={question.prompt}>
             {question.options.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className={option.id === selectedOptionId ? 'question-option question-option--selected' : 'question-option'}
-                aria-pressed={option.id === selectedOptionId}
-                disabled={isPending}
-                onClick={() => handleSelect(option.id)}
-              >
+              <button key={option.id} type="button" className={option.id === selectedOptionId ? 'question-option question-option--selected' : 'question-option'} aria-pressed={option.id === selectedOptionId} disabled={isPending} onClick={() => handleSelect(option.id)}>
                 {option.text}
               </button>
             ))}

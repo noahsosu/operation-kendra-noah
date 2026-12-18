@@ -1,8 +1,8 @@
-// The 12 approved compatibility questions for Operation: Kendra & Noah.
+// The 12 demonstration compatibility questions for Connection Theory Demo 1.
 // Data only — no scoring logic here (that's M5, lib/scoring.js).
 //
 // Every question/option id is stable (q1..q12, q1-a..q1-d, etc.) so answer
-// sets (see noahAnswers.js) can reference them safely regardless of display
+// sets (see demoParticipantAnswers.js) can reference them safely regardless of display
 // order or wording tweaks later.
 
 export const CATEGORIES = {
@@ -90,7 +90,7 @@ export const QUESTIONS = [
     measures:
       'How someone prefers friends to show appreciation and support.',
     kevinIntro:
-      'Noah answered this one in about four seconds flat. Apparently, he has strong opinions about how friends show they care.',
+      'One participant answered this one in about four seconds flat. Apparently, they have strong opinions about how people show they care.',
     options: [
       { id: 'q6-a', text: 'Thoughtful words' },
       { id: 'q6-b', text: 'Showing up / doing something helpful' },
@@ -156,7 +156,7 @@ export const QUESTIONS = [
     prompt: 'What kind of humour actually makes you laugh, not just smile politely?',
     measures: 'Comedic sensibility — a genuinely telling compatibility signal.',
     kevinIntro:
-      "A bear in a trench coat with a magnifying glass has OPINIONS about comedy. Your turn, Kendra. Noah's answer is already on file and, frankly, embarrassing.",
+      "A bear in a trench coat with a magnifying glass has OPINIONS about comedy. Your turn. The other participant's answer is already on file and, frankly, surprising.",
     options: [
       { id: 'q11-a', text: 'Dry, sarcastic, deadpan' },
       { id: 'q11-b', text: 'Big, silly, over-the-top' },

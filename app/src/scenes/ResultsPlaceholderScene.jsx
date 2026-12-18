@@ -2,6 +2,7 @@ import Kevin from '../components/kevin/Kevin'
 import ExitControl from '../components/ui/ExitControl'
 import { CATEGORIES, QUESTIONS } from '../data/questions'
 import './scenes.css'
+import { DEMO_CONFIG } from '../data/demoConfig'
 
 function scoreLabel(score) {
   if (score === null || score === undefined) return 'Not enough answers'
@@ -21,7 +22,7 @@ function getKevinVerdict(score) {
   if (score >= 85) {
     return {
       expression: 'celebrating',
-      line: 'Well. That is a rather encouraging collection of clues. I would like the record to show that I expected this. I am Noah’s best friend, after all.',
+      line: 'Well. That is a rather encouraging collection of clues. I would like the record to show that I expected this. The evidence speaks for itself.',
     }
   }
   if (score >= 70) {
@@ -79,7 +80,7 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
         <p className="scene__text">{verdict.line}</p>
         {saveStatus === 'saving' && <p className="save-status">Saving this case file…</p>}
         {saveStatus === 'saved' && <p className="save-status">Your answers have been saved.</p>}
-        {saveStatus === 'error' && <p className="save-status save-status--error">Your answers could not be saved. Please let Noah know before closing this page.</p>}
+        {saveStatus === 'error' && <p className="save-status save-status--error">Your answers could not be saved. Please try again before closing this page.</p>}
 
         <section className="score-card" aria-label="Overall compatibility result">
           <span className="score-card__label">FRIENDSHIP COMPATIBILITY</span>
@@ -145,8 +146,8 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
               {strongestDifferences.map((item) => (
                 <li key={item.questionId}>
                   <strong>{questionById[item.questionId]?.prompt}</strong>
-                  <span><b>Noah:</b> {item.textB}</span>
-                  <span><b>Kendra:</b> {item.textA}</span>
+                  <span><b>{DEMO_CONFIG.participants.personA.name}:</b> {item.textB}</span>
+                  <span><b>{DEMO_CONFIG.participants.personB.name}:</b> {item.textA}</span>
                 </li>
               ))}
             </ul>
@@ -164,13 +165,13 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
         <div className="kevin-confession">
           <Kevin expression="smirking" size="sm" />
           <p>
-            Noah made a very specific request. He asked me to make sure this friendship compatibility score was at least 65%. Sixty-five! Apparently, friendship includes negotiating examination scores. I told him this department runs on evidence, not friendship discounts. And before you accuse me of being biased, remember: I absolutely am. But the score is real.
+            This demonstration uses a fixed set of sample answers for the first participant. In a real experience, the creator would provide their own answers. The comparison is calculated from the submitted responses, not from a negotiated score.
           </p>
         </div>
       </div>
       <div className="scene__actions">
         <button type="button" className="primary-button" onClick={onContinue} disabled={saveStatus === 'saving'}>
-          {saveStatus === 'saving' ? 'Saving case file…' : 'See Noah’s message'}
+          {saveStatus === 'saving' ? 'Saving case file…' : 'See the final message'}
         </button>
       </div>
     </div>

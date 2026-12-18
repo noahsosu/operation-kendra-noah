@@ -1,7 +1,6 @@
 import { useExperienceState, SCENES } from './state/experienceState'
 import { compareAnswers } from './lib/scoring'
 import { DEMO_PARTICIPANT_ANSWERS } from './data/demoParticipantAnswers'
-import { DEMO_CONFIG } from './data/demoConfig'
 import { saveFinalResponse, saveSubmission } from './lib/submissions'
 import WelcomeScene from './scenes/WelcomeScene'
 import IntroScene from './scenes/IntroScene'
@@ -30,7 +29,6 @@ function App() {
   const hostname = window.location.hostname.toLowerCase()
   const isPublicPlatformHost = ['connection3.vercel.app', 'connectiontheory.vercel.app'].includes(hostname)
   if (isPublicPlatformHost && path === '/') return <PlatformApp route="/platform" />
-  if (hostname === 'connectiontheorydemo1.vercel.app' && path === '/') return <WelcomeScene onAdvance={() => dispatch({ type: 'ADVANCE_SCENE' })} onExit={() => dispatch({ type: 'EXIT' })} />
 
   // Preserve the original story and its existing admin route.
   if (path === '/admin') return <AdminDashboard />

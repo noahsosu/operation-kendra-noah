@@ -48,11 +48,11 @@ describe('platform questionnaire utilities', () => {
     expect(progress).toEqual({ total: 4, answered: 2, remaining: 2, percentage: 50 })
   })
 
-  it('uses the question-specific line and gives Kevin a rotating host aside', () => {
+  it('uses question-specific lines and keeps clue numbering for custom prompts', () => {
     const line = getKevinQuestionIntro(QUESTION_LIBRARY[0], 0)
     expect(line).toContain(QUESTION_LIBRARY[0].kevinIntro)
     expect(line).toContain('Kevin')
-    expect(getKevinQuestionIntro(QUESTION_LIBRARY[12], 12)).toContain('Kevin')
+    expect(getKevinQuestionIntro({ category: 'custom', prompt: 'A custom prompt?' }, 12)).toContain('Clue 13')
   })
 
   it('personalises Kevin’s host introduction and submission announcement in either direction', () => {

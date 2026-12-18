@@ -4,7 +4,7 @@ The app is wired to Supabase for persistent submissions. Complete this one-time 
 
 ## 1. Use the existing database
 
-This repository is connected to the existing Supabase project. Its current dashboard name is `operation-kendra-noah`; rename that project to **Connection Theory** in Supabase Project Settings when convenient. Keep the same project and project ID; do not create a replacement project.
+This repository is connected to the existing Supabase project. Its current dashboard name is `connection-theory-demo-1`; rename that project to **Connection Theory** in Supabase Project Settings when convenient. Keep the same project and project ID; do not create a replacement project.
 
 The original `submissions` and `final_responses` tables and their Row Level Security policies already exist in the live project. The migration history may not list the original setup migration, so do not use migration history alone to decide whether the original schema is missing.
 
@@ -44,7 +44,7 @@ Visit `https://YOUR-VERCEL-DOMAIN/admin` and sign in with the admin email/passwo
 ## Data behaviour
 
 - Answers are saved when the questionnaire is completed and the results screen is reached.
-- Kendra's final choice is saved separately when she selects one of the final response buttons.
+- The recipient's final choice is saved separately when she selects one of the final response buttons.
 - The dashboard can only read data after admin sign-in.
 - If the database is not configured or a save fails, the experience continues, but a visible save-status note appears. Do not treat a failed save as a recorded submission.
 - A visitor who leaves before completing the questionnaire will not create a completed submission.

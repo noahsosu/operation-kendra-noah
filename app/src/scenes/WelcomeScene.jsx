@@ -1,6 +1,7 @@
 import Kevin from '../components/kevin/Kevin'
 import ExitControl from '../components/ui/ExitControl'
 import './scenes.css'
+import { DEMO_CONFIG } from '../data/demoConfig'
 
 export default function WelcomeScene({ onAdvance, onExit }) {
   return (
@@ -10,10 +11,9 @@ export default function WelcomeScene({ onAdvance, onExit }) {
         <Kevin expression="standard" size="lg" />
       </div>
       <div className="scene__body">
-        <h1 className="scene__title">Operation: Kendra &amp; Noah</h1>
+        <h1 className="scene__title">{DEMO_CONFIG.productName}</h1>
         <p className="scene__text">
-          A playful little investigation, conducted by yours truly. Nothing
-          official, nothing scientific — just a fun way to compare notes.
+          {DEMO_CONFIG.copy.welcome}
         </p>
       </div>
       <div className="scene__actions">

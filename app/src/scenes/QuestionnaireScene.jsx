@@ -5,6 +5,8 @@ import ExitControl from '../components/ui/ExitControl'
 import ProgressBar from '../components/ui/ProgressBar'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { QUESTIONS } from '../data/questions'
+import { DEMO_CONFIG } from '../data/demoConfig'
+import { getKevinQuestionIntro } from '../lib/platformQuestionnaire'
 import './scenes.css'
 
 const SELECTION_PAUSE_MS = 220
@@ -29,7 +31,6 @@ export default function QuestionnaireScene({
     if (timerRef.current) window.clearTimeout(timerRef.current)
   }, [])
 
-  // Defensive fallback: never render a broken question if state is stale.
   if (!question) {
     return (
       <div className="scene">
@@ -37,7 +38,7 @@ export default function QuestionnaireScene({
         <div className="scene__kevin"><Kevin expression="suspicious" size="md" /></div>
         <div className="scene__body">
           <h1 className="scene__title">The case needs a reset</h1>
-          <p className="scene__text">That question could not be found. Please leave the investigation and start again.</p>
+          <p className="scene__text">The production team has misplaced this question. I have dismissed the team. Please leave the investigation and start again.</p>
         </div>
       </div>
     )
@@ -96,7 +97,7 @@ export default function QuestionnaireScene({
       <ExitControl onExit={onExit} />
       <ProgressBar current={currentQuestionIndex + 1} total={QUESTIONS.length} />
       <div className="scene__kevin">
-        <Kevin expression="standard" size="md" />
+        <Kevin expression="smirking" size="md" />
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -107,18 +108,15 @@ export default function QuestionnaireScene({
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
           transition={{ duration: prefersReducedMotion ? 0 : 0.25 }}
         >
-          <p className="question-kevin-intro">{question.kevinIntro}</p>
+          <p className="results-eyebrow">KEVIN’S CASE ROOM · CLUE {currentQuestionIndex + 1}</p>
+          <p className="question-kevin-intro">{getKevinQuestionIntro(question, currentQuestionIndex)}</p>
           <h2 className="question-prompt">{question.prompt}</h2>
           <div className="question-options" role="group" aria-label={question.prompt}>
             {question.options.map((option) => (
               <button
                 key={option.id}
                 type="button"
-                className={
-                  option.id === selectedOptionId
-                    ? 'question-option question-option--selected'
-                    : 'question-option'
-                }
+                className={option.id === selectedOptionId ? 'question-option question-option--selected' : 'question-option'}
                 aria-pressed={option.id === selectedOptionId}
                 disabled={isPending}
                 onClick={() => handleSelect(option.id)}
@@ -127,25 +125,12 @@ export default function QuestionnaireScene({
               </button>
             ))}
           </div>
+          <p className="scene__text">Your host is watching the evidence develop. No pressure. I only have a clipboard, a magnifying glass and an unreasonable amount of confidence.</p>
         </motion.div>
       </AnimatePresence>
       <div className="scene__actions questionnaire__nav">
-        <button
-          type="button"
-          className="nav-button"
-          onClick={handleBack}
-          disabled={isFirstQuestion || isPending}
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          className="nav-button"
-          onClick={handleSkip}
-          disabled={isPending}
-        >
-          Skip
-        </button>
+        <button type="button" className="nav-button" onClick={handleBack} disabled={isFirstQuestion || isPending}>Back</button>
+        <button type="button" className="nav-button" onClick={handleSkip} disabled={isPending}>Skip</button>
       </div>
     </div>
   )

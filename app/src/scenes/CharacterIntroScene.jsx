@@ -11,10 +11,9 @@ export default function CharacterIntroScene({ onAdvance, onExit }) {
         <Kevin expression="standard" size="lg" />
       </div>
       <div className="scene__body">
-        <h1 className="scene__title">Meet {DEMO_CONFIG.participants.personA.name} and {DEMO_CONFIG.participants.personB.name}</h1>
-        <p className="scene__text">
-          {DEMO_CONFIG.copy.invitation}
-        </p>
+        <p className="results-eyebrow">MEET THE PEOPLE BEHIND THE CASE</p>
+        <h1 className="scene__title">{DEMO_CONFIG.participants.personA.name} and {DEMO_CONFIG.participants.personB.name}</h1>
+        <p className="scene__text">{DEMO_CONFIG.copy.invitation}</p>
         <div className="people-photos">
           <figure className="people-photo">
             <img src={DEMO_CONFIG.participants.personB.photo} alt={DEMO_CONFIG.participants.personB.name} loading="lazy" decoding="async" />
@@ -25,10 +24,11 @@ export default function CharacterIntroScene({ onAdvance, onExit }) {
             <figcaption>{DEMO_CONFIG.participants.personA.name}</figcaption>
           </figure>
         </div>
+        <p className="scene__text">And I’m Kevin. You may consider me the host, the investigator and the person keeping this production from descending into chaos. You’re welcome.</p>
       </div>
       <div className="scene__actions">
         <button type="button" className="primary-button" onClick={onAdvance}>
-          Kevin has something to say
+          Let Kevin explain the evidence
         </button>
       </div>
     </div>

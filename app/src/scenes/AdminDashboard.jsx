@@ -8,9 +8,10 @@ import {
   signOutAdmin,
 } from '../lib/submissions'
 import './admin.css'
+import { DEMO_CONFIG } from '../data/demoConfig'
 
 const FINAL_LABELS = {
-  talk: 'I’d like to talk to Noah',
+  talk: 'I’d like to compare notes',
   kevin: 'Kevin, you’re hilarious',
   later: 'I’m not ready, but thank you',
 }
@@ -44,7 +45,7 @@ function Login({ onLogin }) {
 
   return (
     <main className="admin-shell admin-login">
-      <div className="admin-brand">OPERATION: KENDRA &amp; NOAH</div>
+      <div className="admin-brand">{DEMO_CONFIG.productName}</div>
       <section className="admin-panel admin-login__panel">
         <p className="admin-eyebrow">PRIVATE ACCESS</p>
         <h1>Case files</h1>
@@ -88,7 +89,7 @@ function SubmissionDetail({ submission, onDelete }) {
       <header className="admin-detail__header">
         <div>
           <p className="admin-eyebrow">SUBMISSION</p>
-          <h2>Kendra’s response</h2>
+          <h2>{DEMO_CONFIG.participants.personB.name}’s response</h2>
           <p className="admin-muted">{formatDate(submission.created_at)}</p>
         </div>
         <button type="button" className="admin-delete" onClick={handleDelete} disabled={deleting}>
@@ -123,7 +124,7 @@ function SubmissionDetail({ submission, onDelete }) {
                 <div className="admin-answer__content">
                   <h4>{question.prompt}</h4>
                   <p className={selected ? '' : 'admin-skipped'}>{selected?.text || 'Skipped / unanswered'}</p>
-                  {comparison?.textB && <small>Noah answered: {comparison.textB}</small>}
+                  {comparison?.textB && <small>{DEMO_CONFIG.participants.personA.name} answered: {comparison.textB}</small>}
                   {comparison?.compatibility != null && <small>Question alignment: {comparison.compatibility}%</small>}
                 </div>
               </div>
@@ -220,7 +221,7 @@ export default function AdminDashboard() {
     <main className="admin-shell">
       <header className="admin-topbar">
         <div>
-          <div className="admin-brand">OPERATION: KENDRA &amp; NOAH</div>
+          <div className="admin-brand">{DEMO_CONFIG.productName}</div>
           <p className="admin-muted">Private response dashboard · {session.email}</p>
         </div>
         <button className="admin-secondary" type="button" onClick={handleSignOut}>Sign out</button>

@@ -1,8 +1,8 @@
 const DEFAULT_KEVIN_INTROS = {
   communication: 'A conversation is a two-person operation. I am told listening is important. I remain unconvinced, but proceed.',
-  values: 'Time to inspect the principles behind the person. I have already submitted Noah’s character references. They are glowing, naturally.',
-  personality: 'Personality evidence incoming. I should disclose that I am a biased witness. I am Noah’s best friend. It is practically in the job description.',
-  lifestyle: 'Daily habits: the small clues that reveal how a person actually lives. Noah says he is low-maintenance. The evidence is mixed.',
+  values: 'Time to inspect the principles behind the person. I have reviewed the available evidence. It is remarkably well organised.',
+  personality: 'Personality evidence incoming. I should disclose that I am a detective with a flair for dramatic conclusions.',
+  lifestyle: 'Daily habits: the small clues that reveal how a person actually lives. The evidence is rarely as simple as it first appears.',
   interests: 'Interests and humour. A critical category. I am an expert in both, according to me.',
   custom: 'A creator-written question. I was not consulted during drafting, which is frankly a governance failure.',
 }
@@ -66,29 +66,29 @@ export function getKevinResultCommentary(score) {
   if (score === null || score === undefined) {
     return {
       tone: 'measured',
-      line: 'There is not enough evidence for a fair comparison. I refuse to invent a score, even for Noah. Especially for Noah, actually.',
+      line: 'There is not enough evidence for a fair comparison. I refuse to invent a score. Especially when the evidence is incomplete.',
     }
   }
   if (score >= 85) {
     return {
       tone: 'celebrating',
-      line: 'That is a strong collection of shared answers. I would like the record to show that I expected this. I am Noah’s best friend, so yes, I am biased. The comparison itself still follows the answers.',
+      line: 'That is a strong collection of shared answers. I would like the record to show that I expected this. I may be dramatic, but the comparison itself follows the answers.',
     }
   }
   if (score >= 70) {
     return {
       tone: 'encouraging',
-      line: 'There is promising overlap here. I support Noah, obviously, but I cannot manufacture agreement where the answers do not show it.',
+      line: 'There is promising overlap here. I may have a preferred theory, but I cannot manufacture agreement where the answers do not show it.',
     }
   }
   if (score >= 50) {
     return {
       tone: 'balanced',
-      line: 'Some answers line up and others do not. That is useful conversation material, not a verdict. Noah is still my best friend. The evidence gets to speak for itself.',
+      line: 'Some answers line up and others do not. That is useful conversation material, not a verdict. The evidence gets to speak for itself.',
     }
   }
   return {
     tone: 'honest',
-    line: 'The answers show different approaches. That is not a disaster, and it is not a reason to pressure anyone. I am biased toward Noah, but a real friend should respect an honest result.',
+    line: 'The answers show different approaches. That is not a disaster, and it is not a reason to pressure anyone. A good investigator should respect an honest result.',
   }
 }

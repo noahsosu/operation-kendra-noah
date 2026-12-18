@@ -143,7 +143,7 @@ function compareAnswer(question, answerIdA, answerIdB) {
 
 /**
  * Compares two full answer sets (plain objects of questionId -> optionId,
- * same shape as noahAnswers.js) and returns the full breakdown.
+ * same shape as demoParticipantAnswers.js) and returns the full breakdown.
  *
  * Missing/invalid answers (undefined, null, wrong type, or an id that
  * doesn't belong to that question) are excluded from every average rather

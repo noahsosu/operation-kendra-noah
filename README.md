@@ -2,7 +2,7 @@
 
 **Some connections are worth investigating.**
 
-Connection Theory is a playful, customizable compatibility experience. Creators build question-based experiences, share private recipient links, and review responses. The original Noah and Kendra story remains available alongside the standalone multi-user platform.
+Connection Theory is a playful, customizable compatibility experience. Creators build question-based experiences, share private recipient links, and review responses. The original private experience has been converted into Connection Theory Demo 1, a reusable showcase experience with configurable participant identities.
 
 ## Main routes
 
@@ -13,7 +13,7 @@ Connection Theory is a playful, customizable compatibility experience. Creators 
 - `/experience/:token` — public recipient experience
 - `/results/:experienceId` — private customer results
 - `/platform-admin` — platform-owner administration
-- `/` and `/admin` — original story and its private response dashboard
+- `/` and `/admin` — Connection Theory Demo 1 and its private response dashboard
 
 ## Stack
 

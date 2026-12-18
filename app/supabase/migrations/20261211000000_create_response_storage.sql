@@ -1,4 +1,4 @@
--- Operation: Kendra & Noah
+-- Connection Theory Demo 1 response storage
 -- Public visitors can submit answers, but only authenticated admin users can read them.
 -- Never put the Supabase service-role key in the frontend.
 

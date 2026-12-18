@@ -28,7 +28,7 @@ function getKevinVerdict(score) {
   if (score >= 70) {
     return {
       expression: 'smirking',
-      line: 'There is some promising overlap here. I am not saying I planned this investigation to support Noah. I am saying the evidence is being unusually cooperative.',
+      line: 'There is some promising overlap here. I am not saying I planned this investigation to produce a particular result. I am saying the evidence is being unusually cooperative.',
     }
   }
   if (score >= 50) {

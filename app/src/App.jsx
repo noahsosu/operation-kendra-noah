@@ -1,6 +1,7 @@
 import { useExperienceState, SCENES } from './state/experienceState'
 import { compareAnswers } from './lib/scoring'
-import { NOAH_ANSWERS } from './data/noahAnswers'
+import { DEMO_PARTICIPANT_ANSWERS } from './data/demoParticipantAnswers'
+import { DEMO_CONFIG } from './data/demoConfig'
 import { saveFinalResponse, saveSubmission } from './lib/submissions'
 import WelcomeScene from './scenes/WelcomeScene'
 import IntroScene from './scenes/IntroScene'
@@ -25,9 +26,11 @@ function App() {
   const { state, dispatch } = useExperienceState()
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
 
-  // Public domains open the self-service platform; the Kendra domain keeps its original story.
-  const isPublicPlatformHost = ['connection3.vercel.app', 'connectiontheory.vercel.app'].includes(window.location.hostname.toLowerCase())
+  // The public platform and the standalone demonstration use separate hostnames.
+  const hostname = window.location.hostname.toLowerCase()
+  const isPublicPlatformHost = ['connection3.vercel.app', 'connectiontheory.vercel.app'].includes(hostname)
   if (isPublicPlatformHost && path === '/') return <PlatformApp route="/platform" />
+  if (hostname === 'connectiontheorydemo1.vercel.app' && path === '/') return <WelcomeScene onAdvance={() => dispatch({ type: 'ADVANCE_SCENE' })} onExit={() => dispatch({ type: 'EXIT' })} />
 
   // Preserve the original story and its existing admin route.
   if (path === '/admin') return <AdminDashboard />
@@ -49,7 +52,7 @@ function App() {
   const handleBack = () => dispatch({ type: 'BACK' })
 
   const handleComplete = async (finalAnswers) => {
-    const result = compareAnswers(finalAnswers, NOAH_ANSWERS)
+    const result = compareAnswers(finalAnswers, DEMO_PARTICIPANT_ANSWERS)
     const submissionId = createSubmissionId()
     dispatch({
       type: 'COMPLETE',

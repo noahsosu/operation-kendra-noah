@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { loadPublishedExperience, submitPublicExperienceResponse } from './recipientExperienceApi'
 import {
+  getKevinHostWelcome,
   getKevinQuestionIntro,
+  getKevinSubmissionMessage,
   getQuestionnaireProgress,
   isValidQuestion,
   sanitiseExperienceAnswers,
@@ -91,10 +93,10 @@ export default function RecipientExperience({ token }) {
       <main className="recipient-shell">
         <section className={`recipient-card recipient-theme--${theme} recipient-thank-you`}>
           {experience.coverImageUrl && <img className="recipient-cover" src={experience.coverImageUrl} alt="" />}
-          <span className="recipient-eyebrow">ALL DONE</span>
+          <span className="recipient-eyebrow">CASE FILE UPDATED · SUBMISSION RECEIVED</span>
           <h1>Thank you{experience.recipientName ? `, ${experience.recipientName}` : ''}.</h1>
           <p>{experience.closingMessage || 'Your answers have been submitted. Thank you for taking part.'}</p>
-          <span className="recipient-kevin-note">Kevin: The answers are in. I will now pretend to be impartial while reviewing the evidence.</span>
+          <span className="recipient-kevin-note">{getKevinSubmissionMessage(experience)}</span>
         </section>
       </main>
     )
@@ -108,9 +110,10 @@ export default function RecipientExperience({ token }) {
           {experience.creatorImageUrl && <img src={experience.creatorImageUrl} alt="" />}
           {experience.recipientImageUrl && <img src={experience.recipientImageUrl} alt="" />}
         </div>
-        <span className="recipient-eyebrow">A PERSONAL EXPERIENCE</span>
+        <span className="recipient-eyebrow">KEVIN’S CASE ROOM · HOSTED INVESTIGATION</span>
         <h1>{experience.title}</h1>
         {experience.welcomeMessage && <p className="recipient-welcome">{experience.welcomeMessage}</p>}
+        <p className="recipient-kevin">{getKevinHostWelcome(experience)}</p>
         {experience.creatorName && <p className="recipient-byline">Created by {experience.creatorName}</p>}
 
         <div className="recipient-progress-heading">

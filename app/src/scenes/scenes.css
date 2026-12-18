@@ -65,7 +65,7 @@
 @media (max-width: 380px) { .scene { padding-inline: calc(var(--space-md) + env(safe-area-inset-left)) calc(var(--space-md) + env(safe-area-inset-right)); } .kevin-confession { align-items: flex-start; } }
 
 
-/* Kendra and Noah photo introduction */
+/* Participant photo introduction */
 .people-photos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

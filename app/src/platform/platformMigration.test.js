@@ -150,3 +150,26 @@ describe('Connection Theory experience expansion migration', () => {
   })
 
 })
+
+
+const paymentMigrationUrl = new URL('../../supabase/migrations/20261219010000_add_paystack_slot_purchases.sql', import.meta.url)
+const paymentMigration = readFileSync(paymentMigrationUrl, 'utf8')
+
+describe('Paystack slot purchase infrastructure', () => {
+  it('keeps checkout disabled and unpriced by default', () => {
+    expect(paymentMigration).toContain('slot_price_kobo bigint not null default 0')
+    expect(paymentMigration).toContain('payments_enabled')
+  })
+
+  it('stores payment transactions outside the browser Data API', () => {
+    expect(paymentMigration).toContain('create table if not exists public.platform_payment_transactions')
+    expect(paymentMigration).toContain('alter table public.platform_payment_transactions enable row level security')
+    expect(paymentMigration).toContain('revoke all on public.platform_payment_transactions from public, anon, authenticated')
+  })
+
+  it('only allows the service role to fulfil slot purchases', () => {
+    expect(paymentMigration).toContain("auth.jwt() ->> 'role', '') <> 'service_role'")
+    expect(paymentMigration).toContain('grant execute on function public.fulfill_platform_slot_purchase(text) to service_role')
+    expect(paymentMigration).toContain("'paystack', v_payment.payment_reference")
+  })
+})

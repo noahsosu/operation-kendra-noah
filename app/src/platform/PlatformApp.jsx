@@ -377,7 +377,7 @@ function PlatformApp({ route }) {
         id: draftId,
         userId: user.id,
         draft: { ...draft, images: draft.images || {}, creatorAnswers: draft.creatorAnswers || {} },
-        questions: selectedQuestions,
+        questions: selectedQuestions.map(snapshotQuestionScoring),
         session: readSession(),
       })
       setSavedDrafts((items) => [record, ...items.filter((item) => item.id !== record.id)])

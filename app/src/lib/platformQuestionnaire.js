@@ -1,19 +1,19 @@
 const DEFAULT_KEVIN_INTROS = {
-  communication: 'The microphones are on. Communication: the part where people say what they mean, or send a three-business-day-delayed “k”. I am listening.',
-  values: 'Every contestant has a code. Some call it values; I call it the fine print. Let’s find out what actually matters to you.',
-  personality: 'Time for the personality round. There are no wrong answers, although I reserve the right to raise one eyebrow.',
-  lifestyle: 'The lifestyle round. This is where we discover whether your ideal Saturday is an adventure or refusing to leave the blanket. Both are respectable evidence.',
-  interests: 'The interests round. Finally, a category where my expertise is beyond question. I have excellent taste. Ask me.',
-  custom: 'A question from the creator. I was not consulted during production, but I am a professional and will recover.',
+  communication: 'Welcome to the communication round. The art of saying what you mean before the other person hires a detective to interpret a two-word text. Fortunately, I am that detective. Speak freely.',
+  values: 'Every person has a code. Some call it values; I call it the fine print. I read the fine print. I once read a cereal box warranty. Nothing escapes me. Let us see what matters to you.',
+  personality: 'Personality round. No wrong answers, officially. Unofficially, I reserve the right to raise one eyebrow, make a note, and look directly into the camera.',
+  lifestyle: 'Lifestyle. The small habits, the grand plans, the sacred weekend routine. This is where compatibility quietly reveals itself while everyone is busy discussing brunch.',
+  interests: 'Interests. Excellent. A chance to discover what makes you light up. I have prepared follow-up questions, a notebook, and an entirely justified confidence in my taste.',
+  custom: 'A question submitted by the creator. I was not consulted during production. A serious oversight. Still, I am a professional investigator and I shall recover with dignity.',
 }
 
 const HOST_ASIDES = [
-  'I’m Kevin, your host. I have the floor and, technically, the clipboard.',
-  'The audience is leaning forward. Or perhaps that is just me. Continue.',
-  'I have entered your answer into the official record. The official record is a very nice notebook.',
-  'Excellent. The case is developing. My dramatic pause was intentional.',
-  'I am not judging. I am observing with an extremely expressive face.',
-  'That is one clue secured. Please try not to make my job look easy.',
+  'I’m Kevin. Host, chief investigator, keeper of the official record. The clipboard is not decorative. Please respect the process.',
+  'Interesting. I am going to underline that in my notebook. Twice. Continue; the case is not going to solve itself.',
+  'Your answer has been entered into the official record. It is a very nice notebook, by the way. Leather-bound. Serious business.',
+  'Excellent. A new clue. I shall now perform a thoughtful pause. It is part of the service.',
+  'I am not judging. I am professionally observing. The expressive face is a separate feature and cannot be switched off.',
+  'Clue secured. At this rate, I may have to ask the production team for a more challenging case.',
 ]
 
 export function isValidQuestion(question) {
@@ -54,13 +54,13 @@ export function getQuestionnaireProgress(questions = [], answers = {}) {
 export function getKevinHostWelcome(experience = {}) {
   const creator = experience.creatorName?.trim() || 'the creator'
   const respondent = experience.recipientName?.trim() || 'our guest'
-  return `Welcome, ${respondent}. I’m Kevin, your host and chief investigator. You’re here to complete your side of the connection investigation for ${creator}. Their side is already on file, and I’ll be guiding you through the questions. Settle in; the case room is officially open.`
+  return `Well, well. ${respondent}, welcome to the case room. I’m Kevin: host, chief investigator, and the only bear here with a working theory. ${creator} has already submitted their answers. Your assignment is to submit yours. I will supervise, make observations, and try not to say “I told you so” before the evidence is in. Ready? Let’s investigate.`
 }
 
 export function getKevinSubmissionMessage(experience = {}) {
   const creator = experience.creatorName?.trim() || 'the other participant'
   const respondent = experience.recipientName?.trim() || 'you'
-  return `That’s it, ${respondent}. Your answers are officially on file, and you’ve completed your side of the connection check for ${creator}. I’ll pass the evidence to the case owner for comparison. You did your part; the next move is theirs. Kevin, your very invested host, is signing off for now.`
+  return `And that, ${respondent}, is a completed investigation. Your answers are on the record and ready to be compared with ${creator}. You have done your part. I shall now review the evidence with the seriousness this extremely important matter deserves. Kevin signing off. Try not to miss me.`
 }
 
 export function getKevinQuestionIntro(question, questionIndex = 0) {
@@ -73,8 +73,8 @@ export function getKevinQuestionIntro(question, questionIndex = 0) {
 
 export function getKevinResultCommentary(score) {
   if (score === null || score === undefined) return { tone: 'measured', line: 'The case is missing evidence. I refuse to invent a score just to satisfy the audience. We have standards in this production, and one of them is basic honesty.' }
-  if (score >= 85) return { tone: 'celebrating', line: 'Well, look at that! A strong collection of shared answers. I would like to thank the evidence, the contestants and, naturally, the excellent hosting. Please hold your applause until the credits.' }
-  if (score >= 70) return { tone: 'encouraging', line: 'There is promising overlap here. I had a theory, obviously. I always have a theory. But the answers get the final word, not my suspiciously confident moustache.' }
-  if (score >= 50) return { tone: 'balanced', line: 'Some answers line up; others have taken separate exits. That is useful conversation material, not a verdict. Different answers can make for an interesting conversation, and I am an excellent host of those.' }
-  return { tone: 'honest', line: 'The answers show different approaches. No dramatic elimination music, please. This is information, not a disaster, and nobody owes anyone a particular outcome. A good host knows when to respect the result.' }
+  if (score >= 85) return { tone: 'celebrating', line: 'Well, well, WELL. Look at that evidence! A remarkable amount of common ground. I would like to thank the contestants, the answers, and the outstanding investigative work of your host. Mostly the host. I am available for interviews.' }
+  if (score >= 70) return { tone: 'encouraging', line: 'Promising overlap. I had a theory, naturally. I always have a theory. But I am a professional, so the answers get the final word. My suspicious expression may remain.' }
+  if (score >= 50) return { tone: 'balanced', line: 'Some answers are practically holding hands. Others appear to have taken separate trains. That is not a verdict; it is a conversation waiting to happen. I recommend snacks and honest communication. I recommend snacks for most things.' }
+  return { tone: 'honest', line: 'The evidence shows different approaches. Nobody panic. I am putting away the dramatic music. Different answers are not a failure; they are useful information. A good investigator reports what the evidence says, even when the plot refuses to be predictable.' }
 }

@@ -121,7 +121,7 @@ language plpgsql
 stable
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_settings public.platform_billing_settings%rowtype;
 begin
@@ -139,7 +139,7 @@ begin
     'paymentProvider', v_settings.payment_provider
   );
 end;
-$;
+$$;
 
 create or replace function public.update_platform_billing_settings(
   p_payments_enabled boolean,
@@ -149,7 +149,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if not public.is_platform_admin() then
     raise exception 'Platform administrator access is required.';
@@ -173,7 +173,7 @@ begin
     'slotPriceKobo', p_slot_price_kobo
   );
 end;
-$;
+$$;
 
 revoke all on function public.get_platform_billing_settings() from public, anon, authenticated;
 revoke all on function public.update_platform_billing_settings(boolean, bigint) from public, anon, authenticated;

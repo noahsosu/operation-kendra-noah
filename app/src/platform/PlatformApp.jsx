@@ -3,12 +3,13 @@ import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionL
 import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, updateAccountName } from '../lib/platformAuth'
 import ExperienceImageFields from './ExperienceImageFields'
 import CreatorAnswerFields from './CreatorAnswerFields'
-import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, createPlatformReport, getPublicPlatformSettings } from './platformCloud'
+import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, createPlatformReport, getPublicPlatformSettings, loadCreatorSlotStatus } from './platformCloud'
 import './platform.css'
 
 const STORAGE_KEY = 'connection-platform-prototype'
 const EMPTY_DRAFT = {
-  title: 'Our little story',
+  title: 'Our connection story',
+  experienceMode: 'individual',
   creatorName: '',
   otherName: '',
   direction: 'I am asking someone',
@@ -44,6 +45,8 @@ function PlatformApp({ route }) {
   const [showCustomForm, setShowCustomForm] = useState(false)
   const [customPrompt, setCustomPrompt] = useState('')
   const [customOptions, setCustomOptions] = useState(['', '', '', ''])
+  const [customComparisonStyle, setCustomComparisonStyle] = useState('similar')
+  const [slotStatus, setSlotStatus] = useState(null)
   const [savedNotice, setSavedNotice] = useState(false)
   const [accountNotice, setAccountNotice] = useState('')
   const [accountError, setAccountError] = useState('')
@@ -114,6 +117,9 @@ function PlatformApp({ route }) {
           if (active) setAccountNotice('Cloud database setup is not complete yet. Your drafts are being kept in this browser for now.')
         })
     }
+    loadCreatorSlotStatus(readSession())
+      .then((status) => { if (active) setSlotStatus(status) })
+      .catch(() => {})
     loadSharedQuestionLibrary()
       .then((questions) => {
         if (active && questions.length) setSharedQuestions(questions)
@@ -194,8 +200,8 @@ function PlatformApp({ route }) {
     setSuggestionNotice('')
     const prompt = suggestionPrompt.trim()
     const options = suggestionOptions.map((text) => text.trim()).filter(Boolean)
-    if (!prompt || options.length < 2) {
-      setSuggestionNotice('Add a question and at least two answer options.')
+    if (!prompt || options.length !== 4 || options.some((option) => !option)) {
+      setSuggestionNotice('Add a question and all four answer options.')
       return
     }
     setSuggestionBusy(true)
@@ -264,8 +270,8 @@ function PlatformApp({ route }) {
   function saveCustomQuestion(event) {
     event.preventDefault()
     const prompt = customPrompt.trim()
-    const options = customOptions.map((text) => text.trim()).filter(Boolean)
-    if (!prompt || options.length < 2) return
+    const options = customOptions.map((text) => text.trim())
+    if (!prompt || options.length !== 4 || options.some((text) => !text)) return
     const id = `custom-${Date.now()}`
     const question = {
       id,
@@ -273,6 +279,7 @@ function PlatformApp({ route }) {
       isCustom: true,
       prompt,
       measures: 'Creator-written question.',
+      comparisonStyle: customComparisonStyle,
       options: options.map((text, index) => ({ id: `${id}-${index + 1}`, text })),
     }
     setDraft((current) => ({
@@ -282,6 +289,7 @@ function PlatformApp({ route }) {
     }))
     setCustomPrompt('')
     setCustomOptions(['', '', '', ''])
+    setCustomComparisonStyle('similar')
     setShowCustomForm(false)
   }
 
@@ -292,7 +300,7 @@ function PlatformApp({ route }) {
       return null
     }
     if (!draft.title.trim()) { setDraftError('Give your experience a title before saving.'); return null }
-    if (!draft.selectedIds.length) { setDraftError('Select at least one question before saving.'); return null }
+    if (draft.selectedIds.length < 5) { setDraftError('Choose at least five questions before saving.'); return null }
     let record = null
     let preservePrevious = false
     let id = draftId || `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
@@ -396,6 +404,7 @@ function PlatformApp({ route }) {
       const link = `${window.location.origin}/experience/${published.publicToken}`
       setPublishedLink(link)
       setSavedDrafts((items) => items.map((item) => item.id === id ? { ...item, status: 'published', publicToken: published.publicToken } : item))
+      loadCreatorSlotStatus(readSession()).then(setSlotStatus).catch(() => {})
       setAccountNotice('Your experience is published. Share the recipient link.')
     } catch (error) {
       setDraftError(error.message || 'Could not publish this experience.')
@@ -422,11 +431,11 @@ function PlatformApp({ route }) {
         <section className="platform-hero">
           <span className="platform-kicker">A little more personal</span>
           <h1>Make a moment<br /><em>worth remembering.</em></h1>
-          <p>Create a thoughtful, playful experience for someone you want to know better. Personalise the questions, make it yours, then share one simple link.</p>
+          <p>Create a playful compatibility experience for a friend, partner or group. Choose your questions, make it yours, then share one simple link.</p>
           <div className="platform-hero-actions"><a className="platform-button" href="/register">Create your experience <span>→</span></a><a className="platform-text-link" href="/dashboard">Explore the dashboard</a></div>
           <div className="platform-preview"><div className="preview-top"><span>YOUR LITTLE EXPERIENCE</span><span>01 / 12</span></div><div className="preview-card"><span className="preview-heart">♡</span><h2>Let's get to know<br />each other.</h2><p>A few questions, a little curiosity, and no pressure.</p><div className="preview-options"><span>Talk it through</span><span>Take a little time</span><span>Keep it light</span></div></div></div>
         </section>
-        <section className="platform-benefits"><div><span>01</span><h3>Make it yours</h3><p>Names, images, colours and a message that sounds like you.</p></div><div><span>02</span><h3>Choose the questions</h3><p>Start with 12, add from the library, or write your own.</p></div><div><span>03</span><h3>Share a private link</h3><p>The other person can take part without creating an account.</p></div></section>
+        <section className="platform-benefits"><div><span>01</span><h3>Make it yours</h3><p>Names, images, colours and a message that sounds like you.</p></div><div><span>02</span><h3>Choose the questions</h3><p>Start with 12, choose from 30, or write your own.</p></div><div><span>03</span><h3>Share a private link</h3><p>The other person can take part without creating an account.</p></div></section>
         <footer className="platform-footer">Some connections are worth investigating.</footer>
       </main>
     )
@@ -477,11 +486,11 @@ function PlatformApp({ route }) {
             <a href="/dashboard" className="back-link">← Dashboard</a>
             <span className="platform-kicker">THE EXPERIENCE BUILDER</span>
             <h1>Start with the<br /><em>little details.</em></h1>
-            <p className="builder-intro">You can change everything later. Let's get the basics in place first.</p>
+            <p className="builder-intro">Choose who the experience is for, add your details, then build your question set.</p>
             <div className="builder-card">
               <label>What should we call this experience?<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} maxLength={120} placeholder="e.g. A little getting-to-know-you" /></label>
-              <div className="builder-fields"><label>Your name<input value={draft.creatorName} onChange={(event) => setDraft({ ...draft, creatorName: event.target.value })} maxLength={80} placeholder="Your name" /></label><label>Their name<input value={draft.otherName} onChange={(event) => setDraft({ ...draft, otherName: event.target.value })} maxLength={80} placeholder="Their name" /></label></div>
-              <label>Which best describes this experience?<select value={draft.direction} onChange={(event) => setDraft({ ...draft, direction: event.target.value })}><option>I am asking someone</option><option>Someone is asking me</option><option>We are creating this together</option></select></label>
+              <fieldset className="experience-mode-picker"><legend>Who will take part?</legend><label><input type="radio" name="experienceMode" checked={(draft.experienceMode || 'individual') === 'individual'} onChange={() => setDraft({ ...draft, experienceMode: 'individual' })} /> Individual <small>One person completes this experience.</small></label><label><input type="radio" name="experienceMode" checked={draft.experienceMode === 'group'} onChange={() => setDraft({ ...draft, experienceMode: 'group' })} /> Group <small>Share one link with as many people as you like.</small></label></fieldset>
+              <div className="builder-fields"><label>Your name<input value={draft.creatorName} onChange={(event) => setDraft({ ...draft, creatorName: event.target.value })} maxLength={80} placeholder="Your name" /></label><label>{draft.experienceMode === 'group' ? 'Group name' : 'Other person’s name'}<input value={draft.otherName} onChange={(event) => setDraft({ ...draft, otherName: event.target.value })} maxLength={80} placeholder={draft.experienceMode === 'group' ? 'e.g. The Inner Circle' : 'Their name'} /></label></div>
               <label>Opening message<textarea value={draft.welcomeMessage} onChange={(event) => setDraft({ ...draft, welcomeMessage: event.target.value })} maxLength={280} rows={3} placeholder="A short note before the questions begin." /></label>
               <label>Closing message<textarea value={draft.closingMessage} onChange={(event) => setDraft({ ...draft, closingMessage: event.target.value })} maxLength={280} rows={2} placeholder="A thank-you message after the questions." /></label>
               <div className="theme-picker"><span className="theme-label">Choose a starting theme</span><div className="theme-options">
@@ -493,6 +502,7 @@ function PlatformApp({ route }) {
             <ExperienceImageFields
               images={draft.images || {}}
               onChange={(images) => setDraft((current) => ({ ...current, images }))}
+              experienceMode={draft.experienceMode || 'individual'}
             />
             {draftError && <p className="account-notice account-error" role="alert">{draftError}</p>}
             <div className="question-builder-heading"><div><span className="platform-kicker">THE QUESTION SET</span><h2>Choose what feels right.</h2><p>We've selected the original 12 to get you started. Add or remove any question.</p></div><div className="selected-counter"><strong>{draft.selectedIds.length}</strong><span>selected</span></div></div>
@@ -514,7 +524,7 @@ function PlatformApp({ route }) {
             </div>
             {draft.customQuestions.length > 0 && <section className="custom-saved"><span className="platform-kicker">YOUR PRIVATE QUESTIONS</span>{draft.customQuestions.map((question) => <div className="private-question" key={question.id}><label><input type="checkbox" checked={draft.selectedIds.includes(question.id)} onChange={() => toggleQuestion(question.id)} /><strong>{question.prompt}</strong></label><button onClick={() => setDraft({ ...draft, customQuestions: draft.customQuestions.filter((item) => item.id !== question.id), selectedIds: draft.selectedIds.filter((id) => id !== question.id) })}>Remove</button></div>)}</section>}
             <button className="custom-question-cta" onClick={() => setShowCustomForm(!showCustomForm)}><span>＋</span><span><strong>Write your own question</strong><small>Only you can see and reuse your custom questions.</small></span><span>{showCustomForm ? '−' : '→'}</span></button>
-            {showCustomForm && <form className="custom-question-form" onSubmit={saveCustomQuestion}><label>Your question<textarea value={customPrompt} onChange={(event) => setCustomPrompt(event.target.value)} maxLength={240} placeholder="What would you like to ask?" required /></label><div className="custom-options-grid">{customOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setCustomOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Answer option ${index + 1}`} /></label>)}</div><p className="form-hint">Add at least two answer options. You can leave the other fields empty.</p><button className="platform-button" type="submit">Add to my questions</button></form>}
+            {showCustomForm && <form className="custom-question-form" onSubmit={saveCustomQuestion}><label>Your question<textarea value={customPrompt} onChange={(event) => setCustomPrompt(event.target.value)} maxLength={240} placeholder="What would you like to ask?" required /></label><div className="custom-options-grid">{customOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setCustomOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Answer option ${index + 1}`} required /></label>)}</div><label>How should answers be compared?<select value={customComparisonStyle} onChange={(event) => setCustomComparisonStyle(event.target.value)}><option value="similar">Similar answers score higher</option><option value="complementary">Different but complementary answers can align</option><option value="exact">Exact agreement matters most</option></select></label><p className="form-hint">Every custom question needs four answer options. Choose the comparison style that best fits your question.</p><button className="platform-button" type="submit">Add to my questions</button></form>}
             <CreatorAnswerFields
               questions={selectedQuestions}
               answers={draft.creatorAnswers || {}}
@@ -531,9 +541,9 @@ function PlatformApp({ route }) {
   return (
     <main className="dashboard-shell">
       <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><ConnectionMark /> Connection Theory</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link sidebar-link--active" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div><div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div><button className="sidebar-signout" onClick={handleLogout}>Log out</button></div></aside>
-      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share it with someone who matters.</p><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>{sharedQuestions.length}</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">{savedDrafts.length} {cloudReady ? 'saved experiences' : 'local drafts'}</span></div>
-{savedDrafts.length ? <div className="experience-list">{savedDrafts.map((record) => <article className="experience-preview-card" key={record.id}><div><span className="platform-kicker">{record.status === 'published' ? 'PUBLISHED EXPERIENCE' : cloudReady ? 'CLOUD DRAFT' : 'LOCAL DRAFT · NOT PUBLISHED'}</span><h3>{record.title}</h3><p>{record.data.selectedIds.length} questions · Updated {new Date(record.updatedAt).toLocaleDateString()}</p></div><div className="experience-card-actions">{record.status !== 'published' && <a className="platform-button platform-button--small" href={`/create?id=${encodeURIComponent(record.id)}`}>Edit</a>}{record.status === 'published' && <><a className="text-action" href={`/experience/${record.publicToken}`}>Recipient link</a><a className="text-action" href={`/results/${record.id}`}>Results</a></>}<button className="text-action" onClick={() => duplicateExperience(record)}>Duplicate</button><button className="text-action text-action--danger" onClick={() => setDeleteTarget(record.id)}>Delete</button></div></article>)}</div> : <div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Save an experience and it will appear here. Once published, you can share its private recipient link and review responses.</p><a className="platform-text-link" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Create your first experience →</a></div>}
-{deleteTarget && <div className="confirm-overlay" role="presentation"><section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title"><h3 id="delete-title">{savedDrafts.find((item) => item.id === deleteTarget)?.status === 'published' ? 'Delete this published experience?' : 'Delete this draft?'}</h3><p>This removes the experience and its uploaded images. If it is published, its recipient link will stop working. This cannot be undone.</p><div><button className="text-action" onClick={() => setDeleteTarget(null)}>Cancel</button><button className="platform-button platform-button--small" onClick={() => deleteExperience(deleteTarget)}>Delete experience</button></div></section></div>}
+      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share one link with a person or group.</p><section className="slot-summary"><div><span className="platform-kicker">LAUNCH SLOTS</span><strong>{slotStatus ? `${slotStatus.launchedCount} / ${3 + slotStatus.extraSlots} used` : 'Checking…'}</strong><p>{slotStatus ? `${slotStatus.availableSlots} launch slots remaining. Drafts do not use a slot.` : 'Your available slots will appear here.'}</p></div><span className="slot-summary-note">3 free launches</span></section><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>{sharedQuestions.length}</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">{savedDrafts.length} {cloudReady ? 'saved experiences' : 'local drafts'}</span></div>
+{savedDrafts.length ? <div className="experience-list">{savedDrafts.map((record) => <article className="experience-preview-card" key={record.id}><div><span className="platform-kicker">{record.status === 'published' ? 'PUBLISHED EXPERIENCE' : cloudReady ? 'CLOUD DRAFT' : 'LOCAL DRAFT · NOT PUBLISHED'}</span><h3>{record.title}</h3><p>{record.data.selectedIds.length} questions · Updated {new Date(record.updatedAt).toLocaleDateString()}</p></div><div className="experience-card-actions">{record.status !== 'published' && <a className="platform-button platform-button--small" href={`/create?id=${encodeURIComponent(record.id)}`}>Edit</a>}{record.status === 'published' && <><a className="text-action" href={`/experience/${record.publicToken}`}>Recipient link</a><a className="text-action" href={`/results/${record.id}`}>Results</a></>}<button className="text-action" onClick={() => duplicateExperience(record)}>Duplicate</button>{record.status !== 'published' && <button className="text-action text-action--danger" onClick={() => setDeleteTarget(record.id)}>Delete draft</button>}</div></article>)}</div> : <div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Save an experience and it will appear here. Once published, you can share its private recipient link and review responses.</p><a className="platform-text-link" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Create your first experience →</a></div>}
+{deleteTarget && <div className="confirm-overlay" role="presentation"><section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title"><h3 id="delete-title">'Delete this draft?'</h3><p>This permanently removes this draft and its uploaded images. Launched experiences cannot be deleted because they use a permanent launch slot.</p><div><button className="text-action" onClick={() => setDeleteTarget(null)}>Cancel</button><button className="platform-button platform-button--small" onClick={() => deleteExperience(deleteTarget)}>Delete experience</button></div></section></div>}
 <div className="prototype-note">{cloudReady ? 'Cloud storage is connected. Your experiences sync to your account.' : 'Cloud storage is not ready yet. Your drafts are backed up in this browser.'}</div></div></section>
     </main>
   )

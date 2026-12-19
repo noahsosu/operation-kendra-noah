@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionLibrary'
-import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, requestPasswordReset, updateAccountPassword, updateAccountName } from '../lib/platformAuth'
+import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, requestPasswordReset, completePasswordRecovery, updateAccountPassword, updateAccountName } from '../lib/platformAuth'
 import ExperienceImageFields from './ExperienceImageFields'
 import CreatorAnswerFields from './CreatorAnswerFields'
 import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, createPlatformReport, getPublicPlatformSettings, loadCreatorSlotStatus, createPaystackSlotCheckout } from './platformCloud'
@@ -223,11 +223,17 @@ function PlatformApp({ route }) {
     setResetError('')
     setResetNotice('')
     setAccountBusy(true)
-    const accessToken = new URLSearchParams(window.location.hash.slice(1)).get('access_token')
-    const recoveryType = new URLSearchParams(window.location.hash.slice(1)).get('type')
+    const hashParams = new URLSearchParams(window.location.hash.slice(1))
+    let accessToken = hashParams.get('access_token')
+    const recoveryType = hashParams.get('type')
     const values = new FormData(event.currentTarget)
     try {
-      if (!accessToken || recoveryType !== 'recovery') throw new Error('This password reset link is invalid or has expired. Request a new one.')
+      if (new URLSearchParams(window.location.search).has('code')) {
+        const recoveredSession = await completePasswordRecovery()
+        accessToken = recoveredSession?.access_token
+      } else if (recoveryType !== 'recovery') {
+        throw new Error('This password reset link is invalid or has expired. Request a new one.')
+      }
       await updateAccountPassword(values.get('password'), accessToken)
       setResetNotice('Your password has been updated. You can now sign in.')
       window.history.replaceState({}, document.title, '/reset-password')

@@ -90,4 +90,21 @@ describe('platform experience scoring', () => {
     })
     expect(calculateGroupCompatibility([]).rawScore).toBeNull()
   })
+  it('keeps the shared library at 30 uniquely identified four-option questions', () => {
+    expect(QUESTION_LIBRARY).toHaveLength(30)
+    expect(new Set(QUESTION_LIBRARY.map((question) => question.id)).size).toBe(30)
+    for (const question of QUESTION_LIBRARY) {
+      expect(question.prompt.trim().length).toBeGreaterThan(0)
+      expect(question.options).toHaveLength(4)
+      expect(new Set(question.options.map((option) => option.id)).size).toBe(4)
+      expect(question.options.every((option) => option.text.trim().length > 0)).toBe(true)
+    }
+  })
+
+  it('keeps the original 12 questions as the default creator selection', () => {
+    expect(QUESTION_LIBRARY.slice(0, 12).map((question) => question.id)).toEqual(
+      Array.from({ length: 12 }, (_, index) => 'q' + (index + 1)),
+    )
+  })
+
 })

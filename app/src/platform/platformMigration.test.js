@@ -189,6 +189,8 @@ const webhookFunction = readFileSync(webhookFunctionUrl, 'utf8')
 describe('Paystack Edge Functions', () => {
   it('requires an authenticated, email-confirmed creator and server-side payment settings', () => {
     expect(checkoutFunction).toContain('user.email_confirmed_at')
+    expect(checkoutFunction).toContain('controls?.suspended')
+    expect(checkoutFunction).toContain('Use your available free launch slots')
     expect(checkoutFunction).toContain('settings?.payments_enabled')
     expect(checkoutFunction).toContain('settings.slot_price_kobo')
     expect(checkoutFunction).toContain('SUPABASE_SERVICE_ROLE_KEY')

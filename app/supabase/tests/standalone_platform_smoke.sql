@@ -144,4 +144,31 @@ begin
 end;
 $$;
 
+do $
+begin
+  if to_regclass('public.platform_payment_transactions') is null
+    or to_regprocedure('public.fulfill_platform_slot_purchase(text)') is null then
+    raise exception 'Paystack slot purchase infrastructure is missing.';
+  end if;
+
+  if has_table_privilege('anon', 'public.platform_payment_transactions', 'SELECT')
+    or has_table_privilege('authenticated', 'public.platform_payment_transactions', 'SELECT')
+    or has_table_privilege('anon', 'public.platform_payment_transactions', 'INSERT')
+    or has_table_privilege('authenticated', 'public.platform_payment_transactions', 'INSERT') then
+    raise exception 'Browser roles must not access the payment transaction ledger.';
+  end if;
+
+  if has_function_privilege('anon', 'public.fulfill_platform_slot_purchase(text)', 'EXECUTE')
+    or has_function_privilege('authenticated', 'public.fulfill_platform_slot_purchase(text)', 'EXECUTE')
+    or not has_function_privilege('service_role', 'public.fulfill_platform_slot_purchase(text)', 'EXECUTE') then
+    raise exception 'Payment fulfilment must be restricted to the service role.';
+  end if;
+
+  if (select payments_enabled from public.platform_billing_settings where id = 1) is distinct from false
+    or (select slot_price_kobo from public.platform_billing_settings where id = 1) is distinct from 0 then
+    raise exception 'Paystack must remain disabled and unpriced until explicitly activated.';
+  end if;
+end;
+$;
+
 select 'Standalone platform schema smoke check passed.' as result;

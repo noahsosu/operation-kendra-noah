@@ -156,6 +156,13 @@ const paymentMigrationUrl = new URL('../../supabase/migrations/20261219010000_ad
 const paymentMigration = readFileSync(paymentMigrationUrl, 'utf8')
 
 describe('Paystack slot purchase infrastructure', () => {
+  it('uses valid balanced PostgreSQL function delimiters', () => {
+    expect(paymentMigration).not.toMatch(/^as \\$\\r?\\n/m)
+    expect(paymentMigration).not.toMatch(/^\\$;$/m)
+    const delimiterCount = paymentMigration.match(/\\$\\$/g)?.length || 0
+    expect(delimiterCount).toBeGreaterThan(0)
+    expect(delimiterCount % 2).toBe(0)
+  })
   it('keeps checkout disabled and unpriced by default', () => {
     expect(paymentMigration).toContain('slot_price_kobo bigint not null default 0')
     expect(paymentMigration).toContain('payments_enabled')
@@ -171,5 +178,28 @@ describe('Paystack slot purchase infrastructure', () => {
     expect(paymentMigration).toContain("auth.jwt() ->> 'role', '') <> 'service_role'")
     expect(paymentMigration).toContain('grant execute on function public.fulfill_platform_slot_purchase(text) to service_role')
     expect(paymentMigration).toContain("'paystack', v_payment.payment_reference")
+  })
+})
+
+const checkoutFunctionUrl = new URL('../../supabase/functions/paystack-slot-checkout/index.ts', import.meta.url)
+const webhookFunctionUrl = new URL('../../supabase/functions/paystack-webhook/index.ts', import.meta.url)
+const checkoutFunction = readFileSync(checkoutFunctionUrl, 'utf8')
+const webhookFunction = readFileSync(webhookFunctionUrl, 'utf8')
+
+describe('Paystack Edge Functions', () => {
+  it('requires an authenticated, email-confirmed creator and server-side payment settings', () => {
+    expect(checkoutFunction).toContain('user.email_confirmed_at')
+    expect(checkoutFunction).toContain('settings?.payments_enabled')
+    expect(checkoutFunction).toContain('settings.slot_price_kobo')
+    expect(checkoutFunction).toContain('SUPABASE_SERVICE_ROLE_KEY')
+    expect(checkoutFunction).toContain('PAYSTACK_SECRET_KEY')
+  })
+
+  it('verifies webhook signatures and transaction details before fulfilment', () => {
+    expect(webhookFunction).toContain('x-paystack-signature')
+    expect(webhookFunction).toContain('SHA-512')
+    expect(webhookFunction).toContain('/transaction/verify/')
+    expect(webhookFunction).toContain('fulfill_platform_slot_purchase')
+    expect(webhookFunction).toContain('Number(verification.data.amount)')
   })
 })

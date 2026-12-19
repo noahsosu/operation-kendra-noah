@@ -6,15 +6,6 @@ import { readSession } from '../lib/platformAuth'
 import { getKevinResultCommentary } from '../lib/platformQuestionnaire'
 import './experienceResults.css'
 
-function finalResponseLabel(value) {
-  const labels = {
-    talk: 'Open to talking more',
-    not_ready: 'Not ready yet',
-    no: 'Not interested',
-  }
-  return labels[value] || 'No final response recorded'
-}
-
 function ResponseComparison({ experience, response }) {
   const [showDetails, setShowDetails] = useState(false)
   const comparison = compareExperienceAnswers({
@@ -28,14 +19,14 @@ function ResponseComparison({ experience, response }) {
     <article className="result-response-card">
       <div className="result-response-heading">
         <div>
-          <span className="platform-kicker">RECIPIENT RESPONSE</span>
+          <span className="platform-kicker">COMPLETED BY</span>
           <h2>{response.recipientName || 'Anonymous recipient'}</h2>
           <p>{response.submittedAt ? new Date(response.submittedAt).toLocaleString() : 'Submission date unavailable'}</p>
         </div>
         <div className="result-score"><strong>{comparison.rawScore === null ? '—' : `${comparison.rawScore}%`}</strong><span>comparison</span></div>
       </div>
       <p className="result-kevin-commentary">{commentary.line}</p>
-      <div className="result-response-meta"><span>{comparison.answeredCount} of {comparison.totalQuestionCount} questions compared</span><span>{comparison.sharedAnswers.length} same answers · {comparison.differences.length} different</span><span>{finalResponseLabel(response.finalResponse)}</span></div>
+      <div className="result-response-meta"><span>{comparison.answeredCount} of {comparison.totalQuestionCount} questions compared</span><span>{comparison.sharedAnswers.length} same answers · {comparison.differences.length} different</span><span>Completed</span></div>
       <div className="result-category-list">
         {Object.entries(comparison.categoryScores).map(([key, category]) => (
           <div className="result-category-row" key={key}>

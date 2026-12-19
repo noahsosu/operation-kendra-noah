@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionLibrary'
-import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, updateAccountName } from '../lib/platformAuth'
+import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, requestPasswordReset, updateAccountPassword, updateAccountName } from '../lib/platformAuth'
 import ExperienceImageFields from './ExperienceImageFields'
 import CreatorAnswerFields from './CreatorAnswerFields'
 import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, createPlatformReport, getPublicPlatformSettings, loadCreatorSlotStatus } from './platformCloud'
@@ -50,6 +50,8 @@ function PlatformApp({ route }) {
   const [accountNotice, setAccountNotice] = useState('')
   const [accountError, setAccountError] = useState('')
   const [accountBusy, setAccountBusy] = useState(false)
+  const [resetNotice, setResetNotice] = useState('')
+  const [resetError, setResetError] = useState('')
   const [authLoading, setAuthLoading] = useState(true)
   const [user, setUser] = useState(null)
   const [settingsName, setSettingsName] = useState('')
@@ -176,6 +178,42 @@ function PlatformApp({ route }) {
       }
     } catch (error) {
       setAccountError(error.message || 'Unable to complete this request.')
+    } finally {
+      setAccountBusy(false)
+    }
+  }
+
+  async function handleForgotPassword(event) {
+    event.preventDefault()
+    setResetError('')
+    setResetNotice('')
+    setAccountBusy(true)
+    const values = new FormData(event.currentTarget)
+    try {
+      await requestPasswordReset(values.get('email'))
+      setResetNotice('If an account exists for that address, a password reset link has been sent. Check your inbox.')
+    } catch (error) {
+      setResetError(error.message || 'The password reset email could not be sent.')
+    } finally {
+      setAccountBusy(false)
+    }
+  }
+
+  async function handleResetPassword(event) {
+    event.preventDefault()
+    setResetError('')
+    setResetNotice('')
+    setAccountBusy(true)
+    const accessToken = new URLSearchParams(window.location.hash.slice(1)).get('access_token')
+    const recoveryType = new URLSearchParams(window.location.hash.slice(1)).get('type')
+    const values = new FormData(event.currentTarget)
+    try {
+      if (!accessToken || recoveryType !== 'recovery') throw new Error('This password reset link is invalid or has expired. Request a new one.')
+      await updateAccountPassword(values.get('password'), accessToken)
+      setResetNotice('Your password has been updated. You can now sign in.')
+      window.history.replaceState({}, document.title, '/reset-password')
+    } catch (error) {
+      setResetError(error.message || 'Your password could not be updated.')
     } finally {
       setAccountBusy(false)
     }
@@ -417,6 +455,46 @@ function PlatformApp({ route }) {
   }
 
 
+  if (route === '/forgot-password') {
+    return (
+      <main className="account-shell">
+        <nav className="platform-nav"><a className="platform-brand" href="/platform"><ConnectionMark /> Connection Theory</a><a href="/login" className="platform-text-link">Back to log in</a></nav>
+        <section className="account-panel">
+          <span className="platform-kicker">ACCOUNT RECOVERY</span>
+          <h1>Let's get you<br /><em>back in.</em></h1>
+          <p>Enter the email address on your account. We'll send a secure password reset link.</p>
+          <form className="account-form" onSubmit={handleForgotPassword}>
+            <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required /></label>
+            <button className="platform-button" type="submit" disabled={!isAuthConfigured || accountBusy}>{accountBusy ? 'Sending…' : 'Send reset link'} <span>→</span></button>
+            {resetError && <p className="account-notice account-error" role="alert">{resetError}</p>}
+            {resetNotice && <p className="account-notice" role="status">{resetNotice}</p>}
+          </form>
+          <div className="account-switch"><a href="/login">Return to log in</a></div>
+        </section>
+      </main>
+    )
+  }
+
+  if (route === '/reset-password') {
+    return (
+      <main className="account-shell">
+        <nav className="platform-nav"><a className="platform-brand" href="/platform"><ConnectionMark /> Connection Theory</a><a href="/login" className="platform-text-link">Back to log in</a></nav>
+        <section className="account-panel">
+          <span className="platform-kicker">SECURE ACCOUNT RECOVERY</span>
+          <h1>Choose a<br /><em>new password.</em></h1>
+          <p>Use at least eight characters. Your password is handled securely by Supabase.</p>
+          <form className="account-form" onSubmit={handleResetPassword}>
+            <label>New password<input name="password" type="password" autoComplete="new-password" minLength="8" placeholder="At least 8 characters" required /></label>
+            <button className="platform-button" type="submit" disabled={!isAuthConfigured || accountBusy}>{accountBusy ? 'Updating…' : 'Update password'} <span>→</span></button>
+            {resetError && <p className="account-notice account-error" role="alert">{resetError}</p>}
+            {resetNotice && <p className="account-notice" role="status">{resetNotice}</p>}
+          </form>
+          <div className="account-switch"><a href="/login">Return to log in</a></div>
+        </section>
+      </main>
+    )
+  }
+
   if (route === '/login' || route === '/register') {
     const registering = route === '/register'
     return (
@@ -436,6 +514,7 @@ function PlatformApp({ route }) {
             {accountError && <p className="account-notice account-error" role="alert">{accountError}</p>}
             {accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}
           </form>
+          {!registering && <div className="account-switch"><a href="/forgot-password">Forgot your password?</a></div>}
           <div className="account-switch">{registering ? 'Already have an account?' : 'New to Connection Theory?'} <a href={registering ? '/login' : '/register'}>{registering ? 'Log in' : 'Create an account'}</a></div>
           <div className="account-preview-note">Secure sign-in is handled by Supabase. Passwords are never stored by this application.</div>
         </section>
@@ -485,6 +564,10 @@ function PlatformApp({ route }) {
             />
             {draftError && <p className="account-notice account-error" role="alert">{draftError}</p>}
             <div className="question-builder-heading"><div><span className="platform-kicker">THE QUESTION SET</span><h2>Choose what feels right.</h2><p>We've selected the original 12 to get you started. Add or remove any question.</p></div><div className="selected-counter"><strong>{draft.selectedIds.length}</strong><span>selected</span></div></div>
+            <div className="question-presets" aria-label="Choose a question set size">
+              <span>QUICK START</span>
+              {[5, 10, 30].map((count) => <button type="button" key={count} className={draft.selectedIds.length === count && draft.selectedIds.every((id) => allQuestions.slice(0, count).some((question) => question.id === id)) ? 'is-active' : ''} onClick={() => setDraft((current) => ({ ...current, selectedIds: allQuestions.slice(0, count).map((question) => question.id) }))}>{count} questions</button>)}
+            </div>
             <div className="question-progress"><span style={{ width: `${Math.min(100, draft.selectedIds.length / Math.max(1, allQuestions.length) * 100)}%` }} /></div>
             <div className="selected-summary"><strong>Your selection</strong><span>{draft.selectedIds.length === 0 ? 'No questions selected yet' : `${draft.selectedIds.length} questions in your experience`}</span><button onClick={() => setDraft({ ...draft, selectedIds: [] })}>Clear all</button></div>
             <div className="question-accordion">

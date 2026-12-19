@@ -7,7 +7,7 @@ const IMAGE_SLOTS = [
   { id: 'recipient', title: 'Their photo', description: 'A small profile image for the recipient.' },
 ]
 
-export default function ExperienceImageFields({ images = {}, onChange }) {
+export default function ExperienceImageFields({ images = {}, onChange, experienceMode = 'individual' }) {
   const [busySlot, setBusySlot] = useState('')
   const [errors, setErrors] = useState({})
 
@@ -40,16 +40,20 @@ export default function ExperienceImageFields({ images = {}, onChange }) {
         <p>Choose a cover image and optional photos. Images are resized before upload. The image URL is publicly accessible, so only use photos you are comfortable sharing.</p>
       </div>
       <div className="image-slot-grid">
-        {IMAGE_SLOTS.map((slot) => (
+        {IMAGE_SLOTS.map((slot) => {
+          const currentSlot = slot.id === 'recipient' && experienceMode === 'group'
+            ? { ...slot, title: 'Group photo', description: 'A shared image representing your friend group.' }
+            : slot
+          return (
           <article className={`image-slot image-slot--${slot.id}`} key={slot.id}>
             <div className="image-slot-preview">
               {images[slot.id]
-                ? <img src={images[slot.id]} alt={`${slot.title} preview`} />
+                ? <img src={images[slot.id]} alt={`${currentSlot.title} preview`} />
                 : <span aria-hidden="true">{slot.id === 'cover' ? '＋' : '♡'}</span>}
             </div>
             <div className="image-slot-copy">
-              <strong>{slot.title}</strong>
-              <p>{slot.description}</p>
+              <strong>{currentSlot.title}</strong>
+              <p>{currentSlot.description}</p>
               <label className="image-upload-button">
                 {busySlot === slot.id ? 'Processing…' : images[slot.id] ? 'Replace image' : 'Choose image'}
                 <input
@@ -66,7 +70,8 @@ export default function ExperienceImageFields({ images = {}, onChange }) {
               {errors[slot.id] && <p className="image-slot-error" role="alert">{errors[slot.id]}</p>}
             </div>
           </article>
-        ))}
+          )
+        })}
       </div>
       <p className="image-storage-note">JPG, PNG or WebP · Maximum source size 5 MB · Resized before upload to keep your experience lightweight.</p>
     </section>

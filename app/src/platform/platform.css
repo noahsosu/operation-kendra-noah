@@ -387,3 +387,10 @@
 .slot-purchase-panel strong{font:500 18px var(--p-serif);color:var(--p-ink)}
 .slot-purchase-panel p{margin:5px 0 0;color:var(--p-muted);font-size:10px;line-height:1.6}
 @media(max-width:600px){.slot-purchase-panel{align-items:flex-start;flex-direction:column}.slot-purchase-panel .platform-button{width:100%;justify-content:center}}
+
+
+.preview-kevin{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px;border:1px solid rgba(145,112,76,.2);border-radius:14px;background:#fffaf2;color:#4a3a32;text-align:left}
+.preview-kevin img{width:58px;height:62px;flex:0 0 58px;object-fit:contain;object-position:center bottom}
+.preview-kevin span{display:block;margin-bottom:5px;color:#8a2e43;font-size:7px;font-weight:800;letter-spacing:.15em}
+.preview-kevin p{margin:0;font:italic 11px/1.55 var(--p-serif,Georgia,serif)}
+@media(max-width:520px){.preview-kevin{gap:8px;padding:10px}.preview-kevin img{width:48px;height:54px;flex-basis:48px}.preview-kevin p{font-size:10px}}

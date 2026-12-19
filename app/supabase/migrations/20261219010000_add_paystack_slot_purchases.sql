@@ -195,14 +195,18 @@ declare
   v_number numeric;
   v_mirror_number numeric;
 begin
-  if jsonb_typeof(p_matrix) is distinct from 'array'
-    or jsonb_array_length(p_matrix) <> 4 then
+  if jsonb_typeof(p_matrix) is distinct from 'array' then
+    return false;
+  end if;
+  if jsonb_array_length(p_matrix) <> 4 then
     return false;
   end if;
 
   for v_row in 0..3 loop
-    if jsonb_typeof(p_matrix -> v_row) is distinct from 'array'
-      or jsonb_array_length(p_matrix -> v_row) <> 4 then
+    if jsonb_typeof(p_matrix -> v_row) is distinct from 'array' then
+      return false;
+    end if;
+    if jsonb_array_length(p_matrix -> v_row) <> 4 then
       return false;
     end if;
 
@@ -236,6 +240,9 @@ declare
   v_question jsonb;
 begin
   if new.status = 'published' then
+    if jsonb_typeof(new.questions) is distinct from 'array' then
+      raise exception 'Launched experiences must contain a question array.';
+    end if;
     for v_question in
       select value from jsonb_array_elements(coalesce(new.questions, '[]'::jsonb))
     loop

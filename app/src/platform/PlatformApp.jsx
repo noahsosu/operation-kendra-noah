@@ -324,27 +324,28 @@ function PlatformApp({ route }) {
   }
 
   async function duplicateExperience(record) {
-    const now = new Date().toISOString()
-    const title = `${record.title} (copy)`
-    const copy = { ...record, id: `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, status: 'draft', publicToken: null, data: { ...record.data, title }, createdAt: now, updatedAt: now }
-    if (cloudReady && user?.id) {
-      try {
-        const questionPool = [...new Map([...sharedQuestions, ...(record.data.questionSnapshots || []), ...(record.data.customQuestions || [])].map((question) => [question.id, question])).values()]
-        const cloudCopy = await saveCustomerExperience({
-          id: null,
-          userId: user.id,
-          draft: copy.data,
-          questions: questionPool.filter((question) => copy.data.selectedIds.includes(question.id)),
-          session: readSession(),
-        })
-        setSavedDrafts((items) => [cloudCopy, ...items])
-        return
-      } catch (error) {
-        setAccountNotice(`The copy was saved locally because cloud duplication failed. ${error.message || ''}`)
-      }
+    if (!isCloudDataConfigured || !user?.id) {
+      setAccountNotice('The platform database is not connected yet. You can duplicate experiences after setup is complete.')
+      return
     }
-    setSavedDrafts((items) => [copy, ...items])
+    try {
+      const title = record.title + ' (copy)'
+      const copyData = { ...record.data, title }
+      const questionPool = [...new Map([...sharedQuestions, ...(record.data.questionSnapshots || []), ...(record.data.customQuestions || [])].map((question) => [question.id, question])).values()]
+      const cloudCopy = await saveCustomerExperience({
+        id: null,
+        userId: user.id,
+        draft: copyData,
+        questions: questionPool.filter((question) => copyData.selectedIds.includes(question.id)),
+        session: readSession(),
+      })
+      setSavedDrafts((items) => [cloudCopy, ...items])
+      setAccountNotice('A new editable draft has been created.')
+    } catch (error) {
+      setAccountNotice(error.message || 'Could not duplicate this experience.')
+    }
   }
+
   async function deleteExperience(id) {
     try {
       if (isCloudDataConfigured && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {

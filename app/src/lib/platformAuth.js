@@ -1,6 +1,7 @@
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '')
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 const SESSION_KEY = 'connection-platform-auth-session'
+const RECOVERY_VERIFIER_KEY = 'connection-password-recovery-verifier'
 
 export const isAuthConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
 
@@ -55,10 +56,44 @@ export async function registerAccount({ name, email, password }) {
   return data
 }
 
+function encodeBase64Url(bytes) {
+  let binary = ''
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/=/g, '').replace(/\\+/g, '-').replace(/\\//g, '_')
+}
+
 export async function requestPasswordReset(email) {
-  return authRequest(`recover?redirect_to=${encodeURIComponent(`${window.location.origin}/reset-password`)}`, {
-    body: { email: email.trim().toLowerCase() },
+  const verifierBytes = crypto.getRandomValues(new Uint8Array(64))
+  const verifier = encodeBase64Url(verifierBytes)
+  const challengeBytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
+  const challenge = encodeBase64Url(new Uint8Array(challengeBytes))
+  sessionStorage.setItem(RECOVERY_VERIFIER_KEY, verifier)
+  try {
+    return await authRequest(`recover?redirect_to=${encodeURIComponent(`${window.location.origin}/reset-password`)}`, {
+      body: {
+        email: email.trim().toLowerCase(),
+        code_challenge: challenge,
+        code_challenge_method: 's256',
+      },
+    })
+  } catch (error) {
+    sessionStorage.removeItem(RECOVERY_VERIFIER_KEY)
+    throw error
+  }
+}
+
+export async function completePasswordRecovery() {
+  const code = new URLSearchParams(window.location.search).get('code')
+  if (!code) return null
+  const verifier = sessionStorage.getItem(RECOVERY_VERIFIER_KEY)
+  if (!verifier) throw new Error('This password reset link was opened in a different browser or device. Request a new link here.')
+  const data = await authRequest('token?grant_type=pkce', {
+    body: { auth_code: code, code_verifier: verifier },
   })
+  if (!data.access_token || !data.user) throw new Error('The password reset link could not be verified. Request a new one.')
+  saveSession(data)
+  sessionStorage.removeItem(RECOVERY_VERIFIER_KEY)
+  return data
 }
 
 export async function updateAccountPassword(password, accessToken) {

@@ -52,3 +52,48 @@ describe('standalone platform database migration', () => {
     expect(migration).not.toMatch(/grant .* on public\.experiences to anon/)
   })
 })
+
+
+const expansionUrl = new URL('../../supabase/migrations/20261219000000_expand_experience_modes_slots_and_results.sql', import.meta.url)
+const expansion = readFileSync(expansionUrl, 'utf8')
+
+describe('Connection Theory experience expansion migration', () => {
+  it('adds individual and group modes and respondent names', () => {
+    expect(expansion).toContain("experience_mode text not null default 'individual'")
+    expect(expansion).toContain("respondent_name text not null default 'Participant'")
+    expect(expansion).toContain("'experienceMode', experience.experience_mode")
+  })
+
+  it('requires verified email for creator data access', () => {
+    expect(expansion).toContain('function public.is_platform_email_verified()')
+    expect(expansion).toContain('email_confirmed_at is not null')
+    expect(expansion).toContain('public.is_platform_email_verified()')
+  })
+
+  it('limits individual experiences to one completed respondent while allowing group submissions', () => {
+    expect(expansion).toContain("v_experience.experience_mode = 'individual' and exists")
+    expect(expansion).toContain('public.submit_experience_response(')
+    expect(expansion).toContain('respondent_name, answers, final_response')
+  })
+
+  it('returns creator answers only after a successful respondent submission', () => {
+    expect(expansion).toContain("'creatorAnswers', v_experience.creator_answers")
+    expect(expansion).toContain("'respondentName', trim(p_respondent_name)")
+  })
+
+  it('enforces permanent three-launch free allowance in the database', () => {
+    expect(expansion).toContain('v_launched >= 3 + v_extra_slots')
+    expect(expansion).toContain('where owner_id = auth.uid() and published_at is not null')
+    expect(expansion).toContain('Customers can delete their own draft experiences')
+  })
+
+  it('keeps payment processing disabled by default', () => {
+    expect(expansion).toContain('payments_enabled boolean not null default false')
+    expect(expansion).toContain("values (1, false, 'paystack')")
+  })
+
+  it('allows creators to pause and reopen participation without deleting results', () => {
+    expect(expansion).toContain('function public.set_experience_participation(')
+    expect(expansion).toContain('participation_open = p_is_open')
+  })
+})

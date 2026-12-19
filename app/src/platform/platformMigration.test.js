@@ -119,4 +119,22 @@ describe('Connection Theory experience expansion migration', () => {
     expect(expansion.match(/experience\.status = 'draft'/g)?.length).toBeGreaterThanOrEqual(4)
   })
 
+  it('validates every respondent answer against the published question snapshot', () => {
+    expect(expansion).toContain("jsonb_object_length(p_answers) <> jsonb_array_length(v_experience.questions)")
+    expect(expansion).toContain("question_item.value ->> 'id' = v_question_id")
+    expect(expansion).toContain("option_item.value ->> 'id' = v_option_id")
+    expect(expansion).toContain("jsonb_array_length(v_question -> 'options') <> 4")
+  })
+
+  it('validates creator baseline answers before consuming a launch slot', () => {
+    expect(expansion).toContain('Complete a valid answer for every selected question before publishing.')
+    expect(expansion).toContain('for update;')
+    expect(expansion).toContain('perform 1 from auth.users where id = auth.uid() for update')
+  })
+
+  it('returns private experience results only to the verified owner', () => {
+    expect(expansion).toContain('experience.owner_id = auth.uid()')
+    expect(expansion).toContain('This experience does not exist or does not belong to your account.')
+  })
+
 })

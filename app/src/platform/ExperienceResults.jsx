@@ -63,11 +63,12 @@ export default function ExperienceResults({ experienceId }) {
 
   useEffect(() => {
     let active = true
+    let hasLoaded = false
     const refreshResults = () => {
       if (document.visibilityState === 'hidden') return
       loadCustomerExperienceResults(experienceId)
-        .then((result) => { if (active) { setData(result); setError('') } })
-        .catch((reason) => { if (active && !data) setError(reason.message || 'Could not load results.') })
+        .then((result) => { if (active) { setData(result); setError(''); hasLoaded = true } })
+        .catch((reason) => { if (active && !hasLoaded) setError(reason.message || 'Could not load results.') })
         .finally(() => { if (active) setLoading(false) })
     }
     refreshResults()

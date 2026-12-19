@@ -229,3 +229,15 @@ describe('creator password recovery', () => {
     expect(platformAuthSource).toContain('localStorage.removeItem(RECOVERY_VERIFIER_KEY)')
   })
 })
+
+const platformAdminUiUrl = new URL('./PlatformAdmin.jsx', import.meta.url)
+const platformAdminUi = readFileSync(platformAdminUiUrl, 'utf8')
+
+describe('platform owner billing controls', () => {
+  it('keeps payment activation behind an explicit owner confirmation', () => {
+    expect(platformAdminUi).toContain("['billing', 'Billing']")
+    expect(platformAdminUi).toContain('Enable Paystack purchases')
+    expect(platformAdminUi).toContain('window.confirm(')
+    expect(platformAdminUi).toContain('savePlatformBillingSettings')
+  })
+})

@@ -72,3 +72,5 @@
   .result-detail-list{display:block!important}
   .result-score-disclaimer{display:block}
 }
+
+.result-detail-list.is-collapsed{display:none}

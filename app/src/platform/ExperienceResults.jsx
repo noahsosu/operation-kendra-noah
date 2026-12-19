@@ -63,11 +63,21 @@ export default function ExperienceResults({ experienceId }) {
 
   useEffect(() => {
     let active = true
-    loadCustomerExperienceResults(experienceId)
-      .then((result) => { if (active) setData(result) })
-      .catch((reason) => { if (active) setError(reason.message || 'Could not load results.') })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
+    const refreshResults = () => {
+      if (document.visibilityState === 'hidden') return
+      loadCustomerExperienceResults(experienceId)
+        .then((result) => { if (active) { setData(result); setError('') } })
+        .catch((reason) => { if (active && !data) setError(reason.message || 'Could not load results.') })
+        .finally(() => { if (active) setLoading(false) })
+    }
+    refreshResults()
+    const interval = window.setInterval(refreshResults, 30000)
+    window.addEventListener('focus', refreshResults)
+    return () => {
+      active = false
+      window.clearInterval(interval)
+      window.removeEventListener('focus', refreshResults)
+    }
   }, [experienceId])
 
   if (loading) return <main className="results-page-shell"><section className="results-page-panel"><p>Loading your results…</p></section></main>

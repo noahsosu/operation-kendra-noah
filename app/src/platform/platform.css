@@ -185,3 +185,40 @@
 .slot-summary p{margin:5px 0 0;font-size:10px;color:var(--p-muted)}
 .slot-summary-note{padding:7px 10px;background:#f5eeeb;color:var(--p-rose-dark);font-size:9px;font-weight:700;white-space:nowrap}
 @media(max-width:600px){.slot-summary{align-items:flex-start;flex-direction:column}.experience-mode-picker{display:grid}.experience-mode-picker label{flex:auto}}
+
+
+/* Simplified creator workspace: one clear primary action and readable experience cards. */
+.dashboard-content--simple{max-width:940px}
+.dashboard-heading-row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px}
+.dashboard-heading-row h1{font:500 clamp(36px,4.4vw,52px)/1.08 var(--p-serif);letter-spacing:-.04em;margin:12px 0}
+.dashboard-heading-row .dashboard-intro{max-width:520px;margin:0}
+.slot-summary--simple{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,190px) auto;align-items:center;gap:20px}
+.slot-summary--simple .slot-summary-note{justify-self:end}
+.slot-progress-track{height:7px;background:#eee6e2;border-radius:99px;overflow:hidden}
+.slot-progress-track span{display:block;height:100%;background:var(--p-rose);border-radius:99px;transition:width .2s ease}
+.dashboard-section-heading--simple{margin:38px 0 16px}
+.dashboard-section-heading--simple h2{margin:6px 0 0;font:500 27px var(--p-serif)}
+.experience-preview-card--simple{align-items:center;border-radius:4px}
+.experience-card-main{min-width:0;flex:1}
+.experience-card-labels{display:flex;align-items:center;gap:10px}
+.experience-card-labels .platform-kicker{margin:0}
+.experience-mode-tag{padding:4px 8px;border:1px solid var(--p-line);border-radius:99px;color:var(--p-muted);font-size:9px}
+.experience-preview-card--simple h3{margin:9px 0 0;font-size:22px}
+.experience-preview-card--simple p{margin-top:5px}
+.experience-status{display:inline-block;margin-top:9px;font-size:9px;color:#8b6b53}
+.experience-status.is-open{color:#547b59}
+.experience-card-actions{justify-content:flex-end}
+.empty-experiences--simple{padding:48px 24px}
+.empty-experiences--simple .platform-button{margin-top:14px}
+@media(max-width:760px){
+  .slot-summary--simple{grid-template-columns:1fr auto}
+  .slot-progress-track{grid-column:1/-1;grid-row:2;width:100%}
+  .slot-summary--simple .slot-summary-note{grid-column:2;grid-row:1}
+}
+@media(max-width:600px){
+  .dashboard-heading-row{align-items:flex-start;flex-direction:column}
+  .dashboard-heading-row>.platform-button{width:100%;justify-content:center}
+  .experience-preview-card--simple{align-items:flex-start;flex-direction:column}
+  .experience-card-actions{justify-content:flex-start;width:100%;gap:12px}
+  .slot-summary--simple{gap:12px}
+}

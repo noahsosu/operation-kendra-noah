@@ -87,6 +87,11 @@ describe('Connection Theory experience expansion migration', () => {
     expect(expansion).toContain('Customers can delete their own draft experiences')
   })
 
+  it('requires verified email before creators can publish or inspect slot availability', () => {
+    expect(expansion).toMatch(/function public\\.get_creator_slot_status\\([\\s\\S]*?not public\\.is_platform_email_verified\\(\\)/)
+    expect(expansion).toMatch(/function public\\.publish_customer_experience\\([\\s\\S]*?not public\\.is_platform_email_verified\\(\\)/)
+  })
+
   it('keeps payment processing disabled by default', () => {
     expect(expansion).toContain('payments_enabled boolean not null default false')
     expect(expansion).toContain("values (1, false, 'paystack')")

@@ -77,7 +77,7 @@ language plpgsql
 stable
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_launched integer;
   v_extra integer;
@@ -109,7 +109,7 @@ begin
     'slotPriceKobo', coalesce(v_slot_price_kobo, 0)
   );
 end;
-$;
+$$;
 
 revoke all on function public.get_creator_slot_status() from public, anon, authenticated;
 grant execute on function public.get_creator_slot_status() to authenticated;

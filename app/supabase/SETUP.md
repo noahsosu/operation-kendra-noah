@@ -195,14 +195,15 @@ Complete these steps with guidance before opening the platform to users:
 
 1. Rename the existing Supabase project to **Connection Theory** in Project Settings → General. Keep project ID `zanaobwoqanixvxpjskp`; do not create a new project.
 2. Before any database change, create a Supabase database backup/export or confirm the available restore point.
-3. Review and approve the additive migration, then run only `migrations/20261211010000_create_standalone_platform.sql` in the existing project's SQL Editor.
-4. Run `tests/standalone_platform_smoke.sql` and resolve every failure.
+3. Review and apply these migrations in order in the existing project's SQL Editor: `20261211010000_create_standalone_platform.sql`, `20261219000000_expand_experience_modes_slots_and_results.sql`, then `20261219010000_add_paystack_slot_purchases.sql`.
+4. Run `tests/standalone_platform_smoke.sql` after all three migrations and resolve every failure.
 5. Confirm the existing platform-owner Auth account still has `app_metadata.role = 'admin'`.
 6. In Supabase Authentication → URL Configuration, set the Site URL and allowed Redirect URLs to the Vercel production domain and the preview domain used for testing.
 7. In Vercel → Settings → Environment Variables, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for Preview and Production. Never add the service-role key to frontend variables.
 8. Keep Vercel's project root directory set to `app`. The Vercel project has already been renamed to `connection-theory`; its existing production domain is preserved.
-9. After the build-rate limit clears, create a Preview deployment and complete the expanded private-test checklist above using two customer accounts and one recipient session.
-10. Review the pull request diff and approve the merge to `main` only after all tests pass. Then approve the production deployment.
+9. Deploy the `paystack-slot-checkout` and `paystack-webhook` Edge Functions only when the payment configuration stage is approved. Keep payments disabled and the slot price at zero for initial launch testing.
+10. After the build-rate limit clears, create a Preview deployment and complete the expanded private-test checklist above using two customer accounts and one recipient session.
+11. Review the pull request diff and approve the merge to `main` only after all tests pass. Then approve the production deployment.
 
 ### GitHub rename
 

@@ -154,8 +154,8 @@ export default function RecipientExperience({ token }) {
       <section className={'recipient-card recipient-theme--' + theme}>
         {experience.coverImageUrl && <img className="recipient-cover" src={experience.coverImageUrl} alt="" />}
         <div className="recipient-people">
-          {experience.creatorImageUrl && <img src={experience.creatorImageUrl} alt="" />}
-          {experience.recipientImageUrl && <img src={experience.recipientImageUrl} alt="" />}
+          <div className="recipient-person">{experience.creatorImageUrl ? <img src={experience.creatorImageUrl} alt={experience.creatorName || 'Creator'} /> : <span>{(experience.creatorName || 'C').slice(0, 1).toUpperCase()}</span>}</div>
+          <div className="recipient-person">{experience.recipientImageUrl ? <img src={experience.recipientImageUrl} alt={experience.recipientName || 'Group'} /> : <span>{(experience.recipientName || 'G').slice(0, 1).toUpperCase()}</span>}</div>
         </div>
         <span className="recipient-eyebrow">KEVIN’S CASE ROOM · HOSTED INVESTIGATION</span>
         <h1>{experience.title}</h1>

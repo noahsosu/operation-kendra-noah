@@ -71,6 +71,49 @@ $$;
 revoke all on function public.fulfill_platform_slot_purchase(text) from public, anon, authenticated;
 grant execute on function public.fulfill_platform_slot_purchase(text) to service_role;
 
+create or replace function public.get_creator_slot_status()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $
+declare
+  v_launched integer;
+  v_extra integer;
+  v_payments_enabled boolean;
+  v_slot_price_kobo bigint;
+begin
+  if auth.uid() is null or not public.is_platform_email_verified() or public.is_platform_user_suspended() then
+    raise exception 'Please sign in with an active creator account.';
+  end if;
+
+  select count(*) into v_launched
+  from public.experiences
+  where owner_id = auth.uid() and published_at is not null;
+
+  select coalesce(sum(credits_granted), 0) into v_extra
+  from public.platform_slot_credit_grants
+  where user_id = auth.uid();
+
+  select payments_enabled, slot_price_kobo
+  into v_payments_enabled, v_slot_price_kobo
+  from public.platform_billing_settings where id = 1;
+
+  return jsonb_build_object(
+    'freeSlots', 3,
+    'launchedCount', v_launched,
+    'extraSlots', v_extra,
+    'availableSlots', greatest(0, 3 + v_extra - v_launched),
+    'paymentsEnabled', coalesce(v_payments_enabled, false) and coalesce(v_slot_price_kobo, 0) > 0,
+    'slotPriceKobo', coalesce(v_slot_price_kobo, 0)
+  );
+end;
+$;
+
+revoke all on function public.get_creator_slot_status() from public, anon, authenticated;
+grant execute on function public.get_creator_slot_status() to authenticated;
+
 comment on table public.platform_payment_transactions is
   'Server-only Paystack transaction ledger. Never expose this table to browser clients.';
 comment on column public.platform_billing_settings.slot_price_kobo is

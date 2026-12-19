@@ -174,6 +174,13 @@ describe('Paystack slot purchase infrastructure', () => {
     expect(paymentMigration).toContain('revoke all on public.platform_payment_transactions from public, anon, authenticated')
   })
 
+  it('provides owner-only billing settings and rejects zero-priced activation', () => {
+    expect(paymentMigration).toContain('function public.get_platform_billing_settings()')
+    expect(paymentMigration).toContain('function public.update_platform_billing_settings(')
+    expect(paymentMigration).toContain('if p_payments_enabled and p_slot_price_kobo <= 0')
+    expect(paymentMigration).toContain('grant execute on function public.update_platform_billing_settings(boolean, bigint) to authenticated')
+  })
+
   it('only allows the service role to fulfil slot purchases', () => {
     expect(paymentMigration).toContain("auth.jwt() ->> 'role', '') <> 'service_role'")
     expect(paymentMigration).toContain('grant execute on function public.fulfill_platform_slot_purchase(text) to service_role')

@@ -76,6 +76,12 @@ describe('Connection Theory experience expansion migration', () => {
     expect(expansion).toContain('respondent_name, answers, final_response')
   })
 
+  it('includes saved profile and group images in private result payloads', () => {
+    expect(expansion).toContain("'creatorImageUrl', experience.creator_image_url")
+    expect(expansion).toContain("'recipientImageUrl', experience.recipient_image_url")
+    expect(expansion).toContain("'coverImageUrl', experience.cover_image_url")
+  })
+
   it('returns creator answers only after a successful respondent submission', () => {
     expect(expansion).toContain("'creatorAnswers', v_experience.creator_answers")
     expect(expansion).toContain("'respondentName', trim(p_respondent_name)")

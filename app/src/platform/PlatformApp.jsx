@@ -543,6 +543,12 @@ function PlatformApp({ route }) {
             <a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>＋ New experience</a>
           </div>
 
+          <section className="dashboard-quick-stats" aria-label="Workspace activity">
+            <article><span>Launched</span><strong>{savedDrafts.filter((item) => item.status === 'published').length}</strong></article>
+            <article><span>Completed responses</span><strong>{savedDrafts.reduce((total, item) => total + (item.status === 'published' ? Number(item.responseCount || 0) : 0), 0)}</strong></article>
+            <article><span>Drafts</span><strong>{savedDrafts.filter((item) => item.status !== 'published').length}</strong></article>
+          </section>
+
           <section className="slot-summary slot-summary--simple">
             <div>
               <span className="platform-kicker">LAUNCH SLOTS</span>

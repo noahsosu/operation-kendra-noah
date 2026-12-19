@@ -99,7 +99,7 @@ Set these Edge Function secrets only when you are ready to configure payments:
 
 Configure the Paystack webhook URL as `https://<project-ref>.supabase.co/functions/v1/paystack-webhook`.
 
-Keep `platform_billing_settings.payments_enabled = false` and `slot_price_kobo = 0` during initial testing. No checkout is offered until both are explicitly configured. The platform owner must decide the slot price and authorize activation separately.
+Keep `platform_billing_settings.payments_enabled = false` and `slot_price_kobo = 0` during initial testing. No checkout is offered until both are explicitly configured. After the Edge Functions and webhook are deployed and tested, the platform owner can set the price and explicitly enable purchases from `/platform-admin` → **Billing**. The screen requires a confirmation before activation.
 
 ## Platform owner account
 

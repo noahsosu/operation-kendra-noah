@@ -203,3 +203,20 @@ describe('Paystack Edge Functions', () => {
     expect(webhookFunction).toContain('Number(verification.data.amount)')
   })
 })
+
+const platformAuthUrl = new URL('../lib/platformAuth.js', import.meta.url)
+const platformAuthSource = readFileSync(platformAuthUrl, 'utf8')
+
+describe('creator password recovery', () => {
+  it('uses a per-request PKCE verifier and challenge', () => {
+    expect(platformAuthSource).toContain('RECOVERY_VERIFIER_KEY')
+    expect(platformAuthSource).toContain("code_challenge_method: 's256'")
+    expect(platformAuthSource).toContain("token?grant_type=pkce")
+    expect(platformAuthSource).toContain('auth_code: code, code_verifier: verifier')
+  })
+
+  it('does not accept password recovery codes without the browser verifier', () => {
+    expect(platformAuthSource).toContain('This password reset link was opened in a different browser or device.')
+    expect(platformAuthSource).toContain('sessionStorage.removeItem(RECOVERY_VERIFIER_KEY)')
+  })
+})

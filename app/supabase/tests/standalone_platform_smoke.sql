@@ -147,7 +147,9 @@ $$;
 do $
 begin
   if to_regclass('public.platform_payment_transactions') is null
-    or to_regprocedure('public.fulfill_platform_slot_purchase(text)') is null then
+    or to_regprocedure('public.fulfill_platform_slot_purchase(text)') is null
+    or to_regprocedure('public.get_platform_billing_settings()') is null
+    or to_regprocedure('public.update_platform_billing_settings(boolean,bigint)') is null then
     raise exception 'Paystack slot purchase infrastructure is missing.';
   end if;
 
@@ -160,7 +162,9 @@ begin
 
   if has_function_privilege('anon', 'public.fulfill_platform_slot_purchase(text)', 'EXECUTE')
     or has_function_privilege('authenticated', 'public.fulfill_platform_slot_purchase(text)', 'EXECUTE')
-    or not has_function_privilege('service_role', 'public.fulfill_platform_slot_purchase(text)', 'EXECUTE') then
+    or not has_function_privilege('service_role', 'public.fulfill_platform_slot_purchase(text)', 'EXECUTE')
+    or not has_function_privilege('authenticated', 'public.get_platform_billing_settings()', 'EXECUTE')
+    or not has_function_privilege('authenticated', 'public.update_platform_billing_settings(boolean,bigint)', 'EXECUTE') then
     raise exception 'Payment fulfilment must be restricted to the service role.';
   end if;
 

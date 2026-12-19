@@ -157,9 +157,9 @@ const paymentMigration = readFileSync(paymentMigrationUrl, 'utf8')
 
 describe('Paystack slot purchase infrastructure', () => {
   it('uses valid balanced PostgreSQL function delimiters', () => {
-    expect(paymentMigration).not.toMatch(/^as \\$\\r?\\n/m)
-    expect(paymentMigration).not.toMatch(/^\\$;$/m)
-    const delimiterCount = paymentMigration.match(/\\$\\$/g)?.length || 0
+    expect(paymentMigration).not.toMatch(/^as \$(?:\r?\n)/m)
+    expect(paymentMigration).not.toMatch(/^\$;$/m)
+    const delimiterCount = paymentMigration.match(/\$\$/g)?.length || 0
     expect(delimiterCount).toBeGreaterThan(0)
     expect(delimiterCount % 2).toBe(0)
   })

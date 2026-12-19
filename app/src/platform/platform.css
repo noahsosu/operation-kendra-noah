@@ -222,3 +222,8 @@
   .experience-card-actions{justify-content:flex-start;width:100%;gap:12px}
   .slot-summary--simple{gap:12px}
 }
+
+.private-question>div{display:flex;align-items:center;gap:12px}
+.private-question>div button{border:0;background:transparent;color:var(--p-rose-dark);font:600 10px var(--p-sans);cursor:pointer;padding:6px 2px}
+.private-question>div button:last-child{color:#a34c4c}
+@media(max-width:600px){.private-question{align-items:flex-start;gap:10px}.private-question>div{flex-shrink:0}}

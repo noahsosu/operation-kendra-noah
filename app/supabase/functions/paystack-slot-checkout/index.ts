@@ -53,6 +53,28 @@ Deno.serve(async (request) => {
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const { data: controls } = await admin
+    .from("platform_user_controls")
+    .select("suspended")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (controls?.suspended) return json({ error: "This creator account is suspended." }, 403);
+
+  const { count: launchedCount, error: launchedError } = await admin
+    .from("experiences")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", user.id)
+    .not("published_at", "is", null);
+  const { data: existingCredits, error: creditsError } = await admin
+    .from("platform_slot_credit_grants")
+    .select("credits_granted")
+    .eq("user_id", user.id);
+  if (launchedError || creditsError) return json({ error: "Your launch allowance could not be checked." }, 500);
+  const extraSlots = (existingCredits ?? []).reduce((total, grant) => total + Number(grant.credits_granted || 0), 0);
+  if (Number(launchedCount || 0) < 3 + extraSlots) {
+    return json({ error: "Use your available free launch slots before purchasing additional slots." }, 409);
+  }
+
   const { data: settings, error: settingsError } = await admin
     .from("platform_billing_settings")
     .select("payments_enabled, slot_price_kobo")

@@ -3,7 +3,7 @@ import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionL
 import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, requestPasswordReset, updateAccountPassword, updateAccountName } from '../lib/platformAuth'
 import ExperienceImageFields from './ExperienceImageFields'
 import CreatorAnswerFields from './CreatorAnswerFields'
-import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, createPlatformReport, getPublicPlatformSettings, loadCreatorSlotStatus } from './platformCloud'
+import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, createPlatformReport, getPublicPlatformSettings, loadCreatorSlotStatus, createPaystackSlotCheckout } from './platformCloud'
 import './platform.css'
 
 const EMPTY_DRAFT = {
@@ -61,6 +61,8 @@ function PlatformApp({ route }) {
   const [cloudReady, setCloudReady] = useState(false)
   const [publishedLink, setPublishedLink] = useState('')
   const [publishBusy, setPublishBusy] = useState(false)
+  const [purchaseBusy, setPurchaseBusy] = useState(false)
+  const [purchaseError, setPurchaseError] = useState('')
   const [publicSettings, setPublicSettings] = useState(null)
   const [publicSettingsLoading, setPublicSettingsLoading] = useState(route === '/register' || route === '/platform')
   const [suggestionPrompt, setSuggestionPrompt] = useState('')
@@ -119,6 +121,10 @@ function PlatformApp({ route }) {
       try {
         const records = await loadCustomerExperiences(user.id, readSession())
         if (active) setSavedDrafts(records)
+      } catch {}
+      try {
+        const status = await loadCreatorSlotStatus(readSession())
+        if (active) setSlotStatus(status)
       } catch {}
     }
 
@@ -180,6 +186,19 @@ function PlatformApp({ route }) {
       setAccountError(error.message || 'Unable to complete this request.')
     } finally {
       setAccountBusy(false)
+    }
+  }
+
+  async function handlePurchaseSlots() {
+    setPurchaseError('')
+    setPurchaseBusy(true)
+    try {
+      const checkout = await createPaystackSlotCheckout(1, readSession())
+      if (!checkout?.authorizationUrl) throw new Error('Paystack did not return a checkout link.')
+      window.location.assign(checkout.authorizationUrl)
+    } catch (error) {
+      setPurchaseError(error.message || 'The additional slot purchase could not be started.')
+      setPurchaseBusy(false)
     }
   }
 
@@ -649,7 +668,14 @@ function PlatformApp({ route }) {
             </div>
             <span className="slot-summary-note">3 free launches</span>
           </section>
-
+          {slotStatus?.availableSlots === 0 && slotStatus?.paymentsEnabled && (
+            <div className="slot-purchase-panel">
+              <div><strong>Need another launch slot?</strong><p>One additional permanent slot costs {new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(slotStatus.slotPriceKobo || 0) / 100)}.</p></div>
+              <button className="platform-button platform-button--small" type="button" onClick={handlePurchaseSlots} disabled={purchaseBusy}>{purchaseBusy ? 'Opening secure checkout…' : 'Purchase one slot'}</button>
+            </div>
+          )}
+          {purchaseError && <p className="account-notice account-error" role="alert">{purchaseError}</p>}
+          {new URLSearchParams(window.location.search).get('payment') === 'complete' && <p className="account-notice" role="status">Payment received by the payment provider. Your new slot will appear once verification is complete.</p>}
           {accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}
           <div className="dashboard-section-heading dashboard-section-heading--simple">
             <div><span className="platform-kicker">YOUR SAVED WORK</span><h2>Saved experiences</h2></div>

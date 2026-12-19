@@ -6,6 +6,7 @@ import ExperienceImageFields from './ExperienceImageFields'
 import CreatorAnswerFields from './CreatorAnswerFields'
 import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, createPlatformReport, getPublicPlatformSettings, loadCreatorSlotStatus, createPaystackSlotCheckout } from './platformCloud'
 import './platform.css'
+import './platform-refinement.css'
 
 const EMPTY_DRAFT = {
   title: 'Our connection story',

@@ -138,13 +138,15 @@ begin
     or has_function_privilege('anon', 'public.is_platform_user_suspended()', 'EXECUTE')
     or has_function_privilege('anon', 'public.get_platform_admin_experience_detail(uuid)', 'EXECUTE')
     or has_function_privilege('anon', 'public.get_creator_slot_status()', 'EXECUTE')
-    or has_function_privilege('anon', 'public.set_experience_participation(uuid,boolean)', 'EXECUTE') then
+    or has_function_privilege('anon', 'public.set_experience_participation(uuid,boolean)', 'EXECUTE')
+    or has_function_privilege('anon', 'public.get_platform_billing_settings()', 'EXECUTE')
+    or has_function_privilege('anon', 'public.update_platform_billing_settings(boolean,bigint)', 'EXECUTE') then
     raise exception 'A customer/admin-only RPC is executable by anon.';
   end if;
 end;
 $$;
 
-do $
+do $$
 begin
   if to_regclass('public.platform_payment_transactions') is null
     or to_regprocedure('public.fulfill_platform_slot_purchase(text)') is null

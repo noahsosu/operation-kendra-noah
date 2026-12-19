@@ -381,3 +381,9 @@
 .question-presets>span{width:100%;font-size:8px;font-weight:800;letter-spacing:.14em;color:var(--p-muted)}
 .question-presets button{border:1px solid var(--p-line);border-radius:999px;background:#fffaf6;color:var(--p-ink);padding:9px 15px;font:600 10px var(--p-sans);cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease}
 .question-presets button:hover,.question-presets button.is-active{background:var(--p-blush);border-color:rgba(138,46,67,.3);color:var(--p-rose-dark)}
+
+
+.slot-purchase-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:12px 0 24px;padding:18px 20px;background:#fff;border:1px solid var(--p-line);border-radius:14px}
+.slot-purchase-panel strong{font:500 18px var(--p-serif);color:var(--p-ink)}
+.slot-purchase-panel p{margin:5px 0 0;color:var(--p-muted);font-size:10px;line-height:1.6}
+@media(max-width:600px){.slot-purchase-panel{align-items:flex-start;flex-direction:column}.slot-purchase-panel .platform-button{width:100%;justify-content:center}}

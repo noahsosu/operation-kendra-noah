@@ -516,13 +516,105 @@ function PlatformApp({ route }) {
 
   return (
     <main className="dashboard-shell">
-      <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><ConnectionMark /> Connection Theory</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link sidebar-link--active" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div><div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div><button className="sidebar-signout" onClick={handleLogout}>Log out</button></div></aside>
-      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share one link with a person or group.</p><section className="slot-summary"><div><span className="platform-kicker">LAUNCH SLOTS</span><strong>{slotStatus ? `${slotStatus.launchedCount} / ${3 + slotStatus.extraSlots} used` : 'Checking…'}</strong><p>{slotStatus ? `${slotStatus.availableSlots} launch slots remaining. Drafts do not use a slot.` : 'Your available slots will appear here.'}</p></div><span className="slot-summary-note">3 free launches</span></section><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>{sharedQuestions.length}</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">{savedDrafts.length} {cloudReady ? 'saved experiences' : 'saved drafts'}</span></div>
-{savedDrafts.length ? <div className="experience-list">{savedDrafts.map((record) => <article className="experience-preview-card" key={record.id}><div><span className="platform-kicker">{record.status === 'published' ? 'PUBLISHED EXPERIENCE' : cloudReady ? 'CLOUD DRAFT' : 'LOCAL DRAFT · NOT PUBLISHED'}</span><h3>{record.title}</h3><p>{record.data.selectedIds.length} questions · {record.status === 'published' ? `${record.responseCount || 0} completed` : 'Draft'} · Updated {new Date(record.updatedAt).toLocaleDateString()}</p></div><div className="experience-card-actions">{record.status !== 'published' && <a className="platform-button platform-button--small" href={`/create?id=${encodeURIComponent(record.id)}`}>Edit</a>}{record.status === 'published' && <><a className="text-action" href={`/experience/${record.publicToken}`}>Recipient link</a><a className="text-action" href={`/results/${record.id}`}>Results</a></>}<button className="text-action" onClick={() => duplicateExperience(record)}>Duplicate</button>{record.status !== 'published' && <button className="text-action text-action--danger" onClick={() => setDeleteTarget(record.id)}>Delete draft</button>}</div></article>)}</div> : <div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Save an experience and it will appear here. Once published, you can share its private recipient link and review responses.</p><a className="platform-text-link" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Create your first experience →</a></div>}
-{deleteTarget && <div className="confirm-overlay" role="presentation"><section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title"><h3 id="delete-title">'Delete this draft?'</h3><p>This permanently removes this draft and its uploaded images. Launched experiences cannot be deleted because they use a permanent launch slot.</p><div><button className="text-action" onClick={() => setDeleteTarget(null)}>Cancel</button><button className="platform-button platform-button--small" onClick={() => deleteExperience(deleteTarget)}>Delete experience</button></div></section></div>}
-<div className="prototype-note">{cloudReady ? 'Your experiences are saved to your account.' : 'Connect the platform database to save experiences.'}</div></div></section>
+      <aside className="dashboard-sidebar">
+        <a href="/platform" className="platform-brand"><ConnectionMark /> Connection Theory</a>
+        <div className="sidebar-section">WORKSPACE</div>
+        <a className="sidebar-link sidebar-link--active" href="/dashboard">◫ <span>Overview</span></a>
+        <a className="sidebar-link" href="/create">＋ <span>New experience</span></a>
+        <a className="sidebar-link" href="/settings">⚙ <span>Settings</span></a>
+        <div className="sidebar-bottom">
+          <div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div>
+          <div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div>
+          <button className="sidebar-signout" onClick={handleLogout}>Log out</button>
+        </div>
+      </aside>
+      <section className="dashboard-main">
+        <header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header>
+        <div className="dashboard-content dashboard-content--simple">
+          <div className="dashboard-heading-row">
+            <div>
+              <span className="platform-kicker">YOUR WORKSPACE</span>
+              <h1>Your experiences</h1>
+              <p className="dashboard-intro">Create an experience, share its link and see each completed result here.</p>
+            </div>
+            <a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>＋ New experience</a>
+          </div>
+
+          <section className="slot-summary slot-summary--simple">
+            <div>
+              <span className="platform-kicker">LAUNCH SLOTS</span>
+              <strong>{slotStatus ? `${slotStatus.availableSlots} available` : 'Checking…'}</strong>
+              <p>{slotStatus
+                ? slotStatus.availableSlots > 0
+                  ? `${slotStatus.launchedCount} of ${3 + slotStatus.extraSlots} used. Saved drafts do not use a slot.`
+                  : slotStatus.paymentsEnabled
+                    ? 'You have used all available launch slots.'
+                    : 'You have used your three free launches. Additional slots will be available later.'
+                : 'Your launch allowance will appear here.'}</p>
+            </div>
+            <div className="slot-progress-track" aria-label={slotStatus ? `${slotStatus.launchedCount} of ${3 + slotStatus.extraSlots} launch slots used` : 'Checking launch slots'}>
+              <span style={{ width: slotStatus ? `${Math.min(100, slotStatus.launchedCount / Math.max(1, 3 + slotStatus.extraSlots) * 100)}%` : '0%' }} />
+            </div>
+            <span className="slot-summary-note">3 free launches</span>
+          </section>
+
+          {accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}
+          <div className="dashboard-section-heading dashboard-section-heading--simple">
+            <div><span className="platform-kicker">YOUR SAVED WORK</span><h2>Saved experiences</h2></div>
+            <span className="draft-pill">{savedDrafts.length} total</span>
+          </div>
+
+          {savedDrafts.length ? (
+            <div className="experience-list">
+              {savedDrafts.map((record) => (
+                <article className="experience-preview-card experience-preview-card--simple" key={record.id}>
+                  <div className="experience-card-main">
+                    <div className="experience-card-labels">
+                      <span className="platform-kicker">{record.status === 'published' ? 'LAUNCHED' : 'DRAFT'}</span>
+                      <span className="experience-mode-tag">{record.experienceMode === 'group' ? 'Group' : 'Individual'}</span>
+                    </div>
+                    <h3>{record.title}</h3>
+                    <p>{record.data.selectedIds.length} questions · {record.status === 'published' ? `${record.responseCount || 0} completed responses` : 'Not launched yet'}</p>
+                    {record.status === 'published' && <span className={record.participationOpen ? 'experience-status is-open' : 'experience-status'}>{record.participationOpen ? 'Accepting responses' : 'Responses paused'}</span>}
+                  </div>
+                  <div className="experience-card-actions">
+                    {record.status !== 'published' ? (
+                      <>
+                        <a className="platform-button platform-button--small" href={`/create?id=${encodeURIComponent(record.id)}`}>Continue draft</a>
+                        <button className="text-action text-action--danger" onClick={() => setDeleteTarget(record.id)}>Delete draft</button>
+                      </>
+                    ) : (
+                      <>
+                        <a className="text-action" href={`/results/${record.id}`}>View results</a>
+                        <a className="text-action" href={`/experience/${record.publicToken}`}>Open link</a>
+                        <button className="text-action" onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/experience/${record.publicToken}`)}>Copy link</button>
+                      </>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-experiences empty-experiences--simple">
+              <span className="empty-icon">♡</span>
+              <h3>Your first experience starts here.</h3>
+              <p>Choose individual or group, pick your questions and save a draft. You can launch it when it is ready.</p>
+              <a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Create an experience <span>→</span></a>
+            </div>
+          )}
+
+          {deleteTarget && (
+            <div className="confirm-overlay" role="presentation">
+              <section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+                <h3 id="delete-title">Delete this draft?</h3>
+                <p>This permanently removes the draft and its uploaded images. Launched experiences cannot be deleted because each one uses a permanent launch slot.</p>
+                <div><button className="text-action" onClick={() => setDeleteTarget(null)}>Cancel</button><button className="platform-button platform-button--small" onClick={() => deleteExperience(deleteTarget)}>Delete draft</button></div>
+              </section>
+            </div>
+          )}
+          <div className="prototype-note">{cloudReady ? 'Your experiences are saved to your account.' : 'Connect the platform database to save experiences.'}</div>
+        </div>
+      </section>
     </main>
   )
 }
-
-export default PlatformApp

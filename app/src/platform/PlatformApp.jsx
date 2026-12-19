@@ -44,6 +44,7 @@ function PlatformApp({ route }) {
   const [customPrompt, setCustomPrompt] = useState('')
   const [customOptions, setCustomOptions] = useState(['', '', '', ''])
   const [customComparisonStyle, setCustomComparisonStyle] = useState('similar')
+  const [editingCustomQuestionId, setEditingCustomQuestionId] = useState(null)
   const [slotStatus, setSlotStatus] = useState(null)
   const [savedNotice, setSavedNotice] = useState(false)
   const [accountNotice, setAccountNotice] = useState('')
@@ -249,7 +250,7 @@ function PlatformApp({ route }) {
     const prompt = customPrompt.trim()
     const options = customOptions.map((text) => text.trim())
     if (!prompt || options.length !== 4 || options.some((text) => !text)) return
-    const id = `custom-${Date.now()}`
+    const id = editingCustomQuestionId || `custom-${Date.now()}`
     const question = {
       id,
       category: 'custom',
@@ -257,17 +258,28 @@ function PlatformApp({ route }) {
       prompt,
       measures: 'Creator-written question.',
       comparisonStyle: customComparisonStyle,
-      options: options.map((text, index) => ({ id: `${id}-${index + 1}`, text })),
+      options: options.map((text, index) => ({ id: editingCustomQuestionId ? (draft.customQuestions.find((item) => item.id === id)?.options?.[index]?.id || `${id}-${index + 1}`) : `${id}-${index + 1}`, text })),
     }
     setDraft((current) => ({
       ...current,
-      customQuestions: [...current.customQuestions, question],
-      selectedIds: [...current.selectedIds, id],
+      customQuestions: editingCustomQuestionId
+        ? current.customQuestions.map((item) => item.id === id ? question : item)
+        : [...current.customQuestions, question],
+      selectedIds: current.selectedIds.includes(id) ? current.selectedIds : [...current.selectedIds, id],
     }))
     setCustomPrompt('')
     setCustomOptions(['', '', '', ''])
     setCustomComparisonStyle('similar')
+    setEditingCustomQuestionId(null)
     setShowCustomForm(false)
+  }
+
+  function editCustomQuestion(question) {
+    setEditingCustomQuestionId(question.id)
+    setCustomPrompt(question.prompt)
+    setCustomOptions(question.options.map((option) => option.text))
+    setCustomComparisonStyle(question.comparisonStyle || 'similar')
+    setShowCustomForm(true)
   }
 
   async function saveDraft() {
@@ -465,9 +477,9 @@ function PlatformApp({ route }) {
                 </section>
               })}
             </div>
-            {draft.customQuestions.length > 0 && <section className="custom-saved"><span className="platform-kicker">YOUR PRIVATE QUESTIONS</span>{draft.customQuestions.map((question) => <div className="private-question" key={question.id}><label><input type="checkbox" checked={draft.selectedIds.includes(question.id)} onChange={() => toggleQuestion(question.id)} /><strong>{question.prompt}</strong></label><button onClick={() => setDraft({ ...draft, customQuestions: draft.customQuestions.filter((item) => item.id !== question.id), selectedIds: draft.selectedIds.filter((id) => id !== question.id) })}>Remove</button></div>)}</section>}
-            <button className="custom-question-cta" onClick={() => setShowCustomForm(!showCustomForm)}><span>＋</span><span><strong>Write your own question</strong><small>Only you can see and reuse your custom questions.</small></span><span>{showCustomForm ? '−' : '→'}</span></button>
-            {showCustomForm && <form className="custom-question-form" onSubmit={saveCustomQuestion}><label>Your question<textarea value={customPrompt} onChange={(event) => setCustomPrompt(event.target.value)} maxLength={240} placeholder="What would you like to ask?" required /></label><div className="custom-options-grid">{customOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setCustomOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Answer option ${index + 1}`} required /></label>)}</div><label>How should answers be compared?<select value={customComparisonStyle} onChange={(event) => setCustomComparisonStyle(event.target.value)}><option value="similar">Similar answers score higher</option><option value="complementary">Different but complementary answers can align</option><option value="exact">Exact agreement matters most</option></select></label><p className="form-hint">Every custom question needs four answer options. Choose the comparison style that best fits your question.</p><button className="platform-button" type="submit">Add to my questions</button></form>}
+            {draft.customQuestions.length > 0 && <section className="custom-saved"><span className="platform-kicker">YOUR PRIVATE QUESTIONS</span>{draft.customQuestions.map((question) => <div className="private-question" key={question.id}><label><input type="checkbox" checked={draft.selectedIds.includes(question.id)} onChange={() => toggleQuestion(question.id)} /><strong>{question.prompt}</strong></label><div><button type="button" onClick={() => editCustomQuestion(question)}>Edit</button><button type="button" onClick={() => setDraft({ ...draft, customQuestions: draft.customQuestions.filter((item) => item.id !== question.id), selectedIds: draft.selectedIds.filter((id) => id !== question.id) })}>Remove</button></div></div>)}</section>}
+            <button className="custom-question-cta" onClick={() => { setShowCustomForm(!showCustomForm); setEditingCustomQuestionId(null); setCustomPrompt(''); setCustomOptions(['', '', '', '']) }}><span>＋</span><span><strong>Write your own question</strong><small>Only you can see and reuse your custom questions.</small></span><span>{showCustomForm ? '−' : '→'}</span></button>
+            {showCustomForm && <form className="custom-question-form" onSubmit={saveCustomQuestion}><label>Your question<textarea value={customPrompt} onChange={(event) => setCustomPrompt(event.target.value)} maxLength={240} placeholder="What would you like to ask?" required /></label><div className="custom-options-grid">{customOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setCustomOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Answer option ${index + 1}`} required /></label>)}</div><label>How should answers be compared?<select value={customComparisonStyle} onChange={(event) => setCustomComparisonStyle(event.target.value)}><option value="similar">Similar answers score higher</option><option value="complementary">Different but complementary answers can align</option><option value="exact">Exact agreement matters most</option></select></label><p className="form-hint">Every custom question needs four answer options. Choose the comparison style that best fits your question.</p><button className="platform-button" type="submit">{editingCustomQuestionId ? 'Save question changes' : 'Add to my questions'}</button></form>}
             <CreatorAnswerFields
               questions={selectedQuestions}
               answers={draft.creatorAnswers || {}}

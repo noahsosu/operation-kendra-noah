@@ -116,16 +116,6 @@ function PlatformApp({ route }) {
   }, [user?.id])
 
   useEffect(() => {
-    if (!user?.id || draftOwnerId !== user.id) return
-    try {
-      localStorage.setItem(`${STORAGE_KEY}:experiences:${user.id}`, JSON.stringify(savedDrafts))
-      setStorageError('')
-    } catch {
-      setStorageError('This browser is running low on draft storage. Remove unused images or drafts, then try saving again.')
-    }
-  }, [savedDrafts, draftOwnerId, user?.id])
-
-  useEffect(() => {
     if (!['/register', '/platform'].includes(route)) return undefined
     let active = true
     getPublicPlatformSettings()
@@ -321,29 +311,6 @@ function PlatformApp({ route }) {
     // Let the app entry point resolve /create on a fresh navigation.
     // pushState alone does not trigger a React render in this route-based app.
     window.location.assign('/create')
-  }
-
-  async function duplicateExperience(record) {
-    if (!isCloudDataConfigured || !user?.id) {
-      setAccountNotice('The platform database is not connected yet. You can duplicate experiences after setup is complete.')
-      return
-    }
-    try {
-      const title = record.title + ' (copy)'
-      const copyData = { ...record.data, title }
-      const questionPool = [...new Map([...sharedQuestions, ...(record.data.questionSnapshots || []), ...(record.data.customQuestions || [])].map((question) => [question.id, question])).values()]
-      const cloudCopy = await saveCustomerExperience({
-        id: null,
-        userId: user.id,
-        draft: copyData,
-        questions: questionPool.filter((question) => copyData.selectedIds.includes(question.id)),
-        session: readSession(),
-      })
-      setSavedDrafts((items) => [cloudCopy, ...items])
-      setAccountNotice('A new editable draft has been created.')
-    } catch (error) {
-      setAccountNotice(error.message || 'Could not duplicate this experience.')
-    }
   }
 
   async function deleteExperience(id) {

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { loadCustomerExperienceResults } from './experienceResultsApi'
-import { compareExperienceAnswers } from '../lib/platformScoring'
+import { calculateGroupCompatibility, compareExperienceAnswers } from '../lib/platformScoring'
+import { setExperienceParticipation } from './platformCloud'
+import { readSession } from '../lib/platformAuth'
 import { getKevinResultCommentary } from '../lib/platformQuestionnaire'
 import './experienceResults.css'
 
@@ -63,6 +65,8 @@ function ResponseComparison({ experience, response }) {
 
 export default function ExperienceResults({ experienceId }) {
   const [data, setData] = useState(null)
+  const [participationBusy, setParticipationBusy] = useState(false)
+  const [participationError, setParticipationError] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -80,6 +84,20 @@ export default function ExperienceResults({ experienceId }) {
 
   const experience = data.experience
   const responses = Array.isArray(data.responses) ? data.responses : []
+  const groupScores = responses.map((response) => compareExperienceAnswers({ questions: experience.questions || [], answersA: response.answers || {}, answersB: experience.creatorAnswers || {} }).rawScore)
+  const groupSummary = calculateGroupCompatibility(groupScores)
+  async function toggleParticipation() {
+    setParticipationBusy(true)
+    setParticipationError('')
+    try {
+      const result = await setExperienceParticipation(experienceId, !experience.participationOpen, readSession())
+      setData((current) => ({ ...current, experience: { ...current.experience, participationOpen: result.participationOpen } }))
+    } catch (reason) {
+      setParticipationError(reason.message || 'Could not update this experience.')
+    } finally {
+      setParticipationBusy(false)
+    }
+  }
 
   return (
     <main className="results-page-shell">
@@ -87,8 +105,11 @@ export default function ExperienceResults({ experienceId }) {
       <section className="results-page-content">
         <span className="platform-kicker">YOUR EXPERIENCE</span>
         <h1>{experience.title}</h1>
-        <p className="dashboard-intro">Review responses, compare answers and read the final response.</p><p className="result-score-disclaimer">The comparison is a playful reflection of selected answers, not a scientific compatibility test or a prediction about a relationship.</p>
-        <div className="results-overview-stats"><div><strong>{responses.length}</strong><span>responses received</span></div><div><strong>{(experience.questions || []).length}</strong><span>questions in this experience</span></div></div>
+        <p className="dashboard-intro">Review completed responses and compare each person with your answers.</p><p className="result-score-disclaimer">The comparison is a playful reflection of selected answers, not a scientific compatibility test or a prediction about a relationship.</p>
+        <div className="results-overview-stats"><div><strong>{responses.length}</strong><span>completed responses</span></div><div><strong>{(experience.questions || []).length}</strong><span>questions in this experience</span></div></div>
+        {experience.experienceMode === 'group' && <section className="group-results-summary"><span className="platform-kicker">OVERALL GROUP COMPATIBILITY</span><strong>{groupSummary.rawScore === null ? '—' : groupSummary.rawScore + '%'}</strong><p>Average of {groupSummary.participantCount} completed comparisons with you. The score updates when a new person completes the experience.</p></section>}
+        <section className="experience-participation-control"><div><strong>{experience.participationOpen ? 'Accepting responses' : 'Responses paused'}</strong><p>{experience.participationOpen ? 'People with your link can still complete this experience.' : 'The link stays available, but new responses are paused.'}</p></div><button className="platform-button platform-button--small" type="button" onClick={toggleParticipation} disabled={participationBusy}>{participationBusy ? 'Saving…' : experience.participationOpen ? 'Close experience' : 'Reopen experience'}</button></section>
+        {participationError && <p className="account-notice account-error" role="alert">{participationError}</p>
         {!Object.keys(experience.creatorAnswers || {}).length && <p className="account-notice">You have not completed your own answers yet. Your side of the comparison will remain blank until you do.</p>}
         {responses.length
           ? <div className="results-response-list">{responses.map((response) => <ResponseComparison key={response.id} experience={experience} response={response} />)}</div>

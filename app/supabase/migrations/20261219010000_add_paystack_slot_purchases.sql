@@ -180,6 +180,81 @@ revoke all on function public.update_platform_billing_settings(boolean, bigint) 
 grant execute on function public.get_platform_billing_settings() to authenticated;
 grant execute on function public.update_platform_billing_settings(boolean, bigint) to authenticated;
 
+create or replace function public.is_valid_compatibility_matrix(p_matrix jsonb)
+returns boolean
+language plpgsql
+immutable
+security definer
+set search_path = ''
+as $
+declare
+  v_row integer;
+  v_column integer;
+  v_value jsonb;
+  v_mirror jsonb;
+  v_number numeric;
+  v_mirror_number numeric;
+begin
+  if jsonb_typeof(p_matrix) is distinct from 'array'
+    or jsonb_array_length(p_matrix) <> 4 then
+    return false;
+  end if;
+
+  for v_row in 0..3 loop
+    if jsonb_typeof(p_matrix -> v_row) is distinct from 'array'
+      or jsonb_array_length(p_matrix -> v_row) <> 4 then
+      return false;
+    end if;
+
+    for v_column in 0..3 loop
+      v_value := p_matrix -> v_row -> v_column;
+      v_mirror := p_matrix -> v_column -> v_row;
+      if jsonb_typeof(v_value) is distinct from 'number'
+        or jsonb_typeof(v_mirror) is distinct from 'number' then
+        return false;
+      end if;
+      v_number := (v_value #>> '{}')::numeric;
+      v_mirror_number := (v_mirror #>> '{}')::numeric;
+      if v_number < 0 or v_number > 1
+        or abs(v_number - v_mirror_number) > 0.000001 then
+        return false;
+      end if;
+    end loop;
+  end loop;
+
+  return true;
+end;
+$;
+
+create or replace function public.enforce_experience_scoring_snapshot()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_question jsonb;
+begin
+  if new.status = 'published' then
+    for v_question in
+      select value from jsonb_array_elements(coalesce(new.questions, '[]'::jsonb))
+    loop
+      if not public.is_valid_compatibility_matrix(v_question -> 'compatibilityMatrix') then
+        raise exception 'Every launched question must contain a valid, symmetric scoring matrix snapshot.';
+      end if;
+    end loop;
+  end if;
+  return new;
+end;
+$;
+
+revoke all on function public.is_valid_compatibility_matrix(jsonb) from public, anon, authenticated;
+revoke all on function public.enforce_experience_scoring_snapshot() from public, anon, authenticated;
+drop trigger if exists experiences_scoring_snapshot_guard on public.experiences;
+create trigger experiences_scoring_snapshot_guard
+before update of status, questions on public.experiences
+for each row execute function public.enforce_experience_scoring_snapshot();
+
 comment on table public.platform_payment_transactions is
   'Server-only Paystack transaction ledger. Never expose this table to browser clients.';
 comment on column public.platform_billing_settings.slot_price_kobo is

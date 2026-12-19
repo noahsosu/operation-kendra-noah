@@ -227,3 +227,8 @@
 .private-question>div button{border:0;background:transparent;color:var(--p-rose-dark);font:600 10px var(--p-sans);cursor:pointer;padding:6px 2px}
 .private-question>div button:last-child{color:#a34c4c}
 @media(max-width:600px){.private-question{align-items:flex-start;gap:10px}.private-question>div{flex-shrink:0}}
+
+.builder-kevin-note{display:flex;align-items:center;gap:13px;margin:20px 0 26px;padding:13px 16px;background:#f8f1ed;border:1px solid var(--p-line);border-radius:4px}
+.builder-kevin-note img{width:64px;height:64px;object-fit:contain;flex:0 0 64px}
+.builder-kevin-note span{display:block;margin-bottom:5px;color:var(--p-rose-dark);font-size:8px;font-weight:800;letter-spacing:.13em}
+.builder-kevin-note p{margin:0;color:#67585b;font:italic 12px/1.6 var(--p-serif)}

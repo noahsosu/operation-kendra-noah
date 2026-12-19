@@ -161,3 +161,7 @@
  .recipient-kevin-host p{font-size:12px}
  .recipient-actions{gap:8px}
 }
+
+
+.recipient-closing-message{margin:22px 0 10px;padding:16px 18px;border:1px solid var(--recipient-line,#ead8d7);border-radius:12px;background:var(--recipient-tint,#f8eeec);color:var(--recipient-ink,#513b3e);font:italic 14px/1.7 var(--p-serif,Georgia,serif)}
+@media(max-width:520px){.recipient-closing-message{padding:13px 14px;font-size:13px}}

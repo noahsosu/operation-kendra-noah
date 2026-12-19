@@ -89,6 +89,11 @@ describe('Connection Theory experience expansion migration', () => {
     expect(expansion).toContain("'coverImageUrl', experience.cover_image_url")
   })
 
+  it('returns the creator closing message after a successful submission', () => {
+    expect(expansion).toContain("'closingMessage', v_experience.closing_message")
+    expect(expansion).toContain("'closingMessage', experience.closing_message")
+  })
+
   it('returns creator answers only after a successful respondent submission', () => {
     expect(expansion).toContain("'creatorAnswers', v_experience.creator_answers")
     expect(expansion).toContain("'respondentName', trim(p_respondent_name)")

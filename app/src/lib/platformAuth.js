@@ -67,7 +67,7 @@ export async function requestPasswordReset(email) {
   const verifier = encodeBase64Url(verifierBytes)
   const challengeBytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
   const challenge = encodeBase64Url(new Uint8Array(challengeBytes))
-  sessionStorage.setItem(RECOVERY_VERIFIER_KEY, verifier)
+  localStorage.setItem(RECOVERY_VERIFIER_KEY, verifier)
   try {
     return await authRequest(`recover?redirect_to=${encodeURIComponent(`${window.location.origin}/reset-password`)}`, {
       body: {
@@ -77,7 +77,7 @@ export async function requestPasswordReset(email) {
       },
     })
   } catch (error) {
-    sessionStorage.removeItem(RECOVERY_VERIFIER_KEY)
+    localStorage.removeItem(RECOVERY_VERIFIER_KEY)
     throw error
   }
 }
@@ -85,14 +85,14 @@ export async function requestPasswordReset(email) {
 export async function completePasswordRecovery() {
   const code = new URLSearchParams(window.location.search).get('code')
   if (!code) return null
-  const verifier = sessionStorage.getItem(RECOVERY_VERIFIER_KEY)
+  const verifier = localStorage.getItem(RECOVERY_VERIFIER_KEY)
   if (!verifier) throw new Error('This password reset link was opened in a different browser or device. Request a new link here.')
   const data = await authRequest('token?grant_type=pkce', {
     body: { auth_code: code, code_verifier: verifier },
   })
   if (!data.access_token || !data.user) throw new Error('The password reset link could not be verified. Request a new one.')
   saveSession(data)
-  sessionStorage.removeItem(RECOVERY_VERIFIER_KEY)
+  localStorage.removeItem(RECOVERY_VERIFIER_KEY)
   return data
 }
 

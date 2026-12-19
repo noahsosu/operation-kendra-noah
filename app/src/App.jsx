@@ -69,7 +69,7 @@ function App() {
   if (recipientMatch) return <RecipientExperience token={decodeURIComponent(recipientMatch[1])} />
   const resultsMatch = path.match(/^\/results\/([^/]+)$/)
   if (resultsMatch) return <ExperienceResults experienceId={decodeURIComponent(resultsMatch[1])} />
-  if (['/platform', '/dashboard', '/create', '/login', '/register', '/settings'].includes(path)) {
+  if (['/platform', '/dashboard', '/create', '/login', '/register', '/settings', '/forgot-password', '/reset-password'].includes(path)) {
     return <PlatformApp route={path} />
   }
 

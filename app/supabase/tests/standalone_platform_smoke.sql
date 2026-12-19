@@ -175,6 +175,6 @@ begin
     raise exception 'Paystack must remain disabled and unpriced until explicitly activated.';
   end if;
 end;
-$;
+$$;
 
 select 'Standalone platform schema smoke check passed.' as result;

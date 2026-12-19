@@ -50,7 +50,19 @@ function getQuestionMatrix(question) {
   if (question.isCustom || question.category === 'custom') {
     return CUSTOM_STYLE_MATRICES[question.comparisonStyle] || CUSTOM_STYLE_MATRICES.similar
   }
-  return null
+  return CUSTOM_STYLE_MATRICES.similar
+}
+
+export function snapshotQuestionScoring(question) {
+  if (!question || !Array.isArray(question.options) || question.options.length !== 4) {
+    throw new Error('Every saved question must contain exactly four answer options.')
+  }
+  const matrix = getQuestionMatrix(question)
+  if (!validMatrix(matrix, 4)) throw new Error(`Question ${question.id || 'unknown'} has no valid compatibility scoring rules.`)
+  return {
+    ...question,
+    compatibilityMatrix: matrix.map((row) => [...row]),
+  }
 }
 
 function optionIndex(question, optionId) {

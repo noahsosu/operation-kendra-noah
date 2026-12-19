@@ -121,7 +121,7 @@ export default function RecipientExperience({ token }) {
 
   async function submitAnswers() {
     const cleaned = sanitiseExperienceAnswers(questions, answers)
-    if (cleaned.invalidQuestionIds.length || cleaned.answeredCount !== questions.length) {
+    if (cleaned.invalidQuestionIds.length || Object.keys(cleaned.answers).length !== questions.length) {
       setSubmitError('Please answer every question before submitting.')
       return
     }
@@ -145,8 +145,8 @@ export default function RecipientExperience({ token }) {
   if (loadError || !experience) return <main className="recipient-shell"><section className="recipient-state-card"><span className="recipient-brand">Connection Theory</span><h1>This link is not available.</h1><p>{loadError || 'The experience could not be found.'}</p></section></main>
   if (submittedResult) return <main className="recipient-shell"><ImmediateResults result={submittedResult} /></main>
 
-  if (!experience.participationOpen) {
-    return <main className="recipient-shell"><section className="recipient-state-card"><span className="recipient-brand">Connection Theory</span><h1>This experience is closed.</h1><p>The creator has paused new responses. Any completed results remain saved.</p><a className="recipient-primary recipient-join-link" href="/register">Try Connection Theory for yourself <span>→</span></a></section></main>
+  if (!experience.participationOpen || experience.alreadyCompleted) {
+    return <main className="recipient-shell"><section className="recipient-state-card"><span className="recipient-brand">Connection Theory</span><h1>{experience.alreadyCompleted ? 'This experience is complete.' : 'This experience is closed.'}</h1><p>{experience.alreadyCompleted ? 'This individual experience has already received its response.' : 'The creator has paused new responses. Any completed results remain saved.'}</p><a className="recipient-primary recipient-join-link" href="/register">Try Connection Theory for yourself <span>→</span></a></section></main>
   }
 
   return (
@@ -160,7 +160,7 @@ export default function RecipientExperience({ token }) {
         <span className="recipient-eyebrow">KEVIN’S CASE ROOM · HOSTED INVESTIGATION</span>
         <h1>{experience.title}</h1>
         {experience.welcomeMessage && <p className="recipient-welcome">{experience.welcomeMessage}</p>}
-        <KevinHost>{getKevinHostWelcome(experience)}</KevinHost>
+        <KevinHost>{getKevinHostWelcome({ ...experience, recipientName: respondentName || experience.recipientName })}</KevinHost>
         {experience.creatorName && <p className="recipient-byline">Created by {experience.creatorName}</p>}
 
         {!started ? (

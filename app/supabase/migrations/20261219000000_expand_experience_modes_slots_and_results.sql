@@ -338,7 +338,7 @@ declare
   v_extra integer;
   v_payments_enabled boolean;
 begin
-  if auth.uid() is null or public.is_platform_user_suspended() then
+  if auth.uid() is null or not public.is_platform_email_verified() or public.is_platform_user_suspended() then
     raise exception 'Please sign in with an active creator account.';
   end if;
 
@@ -377,7 +377,7 @@ declare
   v_launched integer;
   v_extra_slots integer;
 begin
-  if auth.uid() is null or public.is_platform_user_suspended() then
+  if auth.uid() is null or not public.is_platform_email_verified() or public.is_platform_user_suspended() then
     raise exception 'Please sign in with an active customer account.';
   end if;
   if exists (select 1 from public.platform_settings where id = 1 and maintenance_mode = true) then

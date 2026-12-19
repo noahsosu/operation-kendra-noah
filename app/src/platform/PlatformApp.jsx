@@ -682,7 +682,7 @@ function PlatformApp({ route }) {
             </div>
           )}
           {purchaseError && <p className="account-notice account-error" role="alert">{purchaseError}</p>}
-          {new URLSearchParams(window.location.search).get('payment') === 'complete' && <p className="account-notice" role="status">Payment received by the payment provider. Your new slot will appear once verification is complete.</p>}
+          {new URLSearchParams(window.location.search).get('payment') === 'complete' && <p className="account-notice" role="status">Your payment status is being verified. A new slot will appear only after successful confirmation.</p>}
           {accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}
           <div className="dashboard-section-heading dashboard-section-heading--simple">
             <div><span className="platform-kicker">YOUR SAVED WORK</span><h2>Saved experiences</h2></div>

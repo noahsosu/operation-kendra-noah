@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { useExperienceState, SCENES } from './state/experienceState'
+import { readSession, refreshSession } from './lib/platformAuth'
 import { compareAnswers } from './lib/scoring'
 import { DEMO_PARTICIPANT_ANSWERS } from './data/demoParticipantAnswers'
 import { saveFinalResponse, saveSubmission } from './lib/submissions'
@@ -23,11 +25,41 @@ function createSubmissionId() {
 
 function App() {
   const { state, dispatch } = useExperienceState()
+
+  // Keep authenticated platform actions working during long-lived browser tabs.
+  // Supabase access tokens expire; refresh proactively and when the user returns.
+  useEffect(() => {
+    let refreshing = false
+    const refreshIfNeeded = async (force = false) => {
+      const session = readSession()
+      if (!session?.refresh_token || refreshing) return
+      if (!force && session.expires_at && session.expires_at - Date.now() > 5 * 60 * 1000) return
+      refreshing = true
+      try {
+        await refreshSession(session)
+      } finally {
+        refreshing = false
+      }
+    }
+    const interval = window.setInterval(() => refreshIfNeeded(true), 45 * 60 * 1000)
+    const handleFocus = () => refreshIfNeeded()
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') refreshIfNeeded()
+    }
+    window.addEventListener('focus', handleFocus)
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('focus', handleFocus)
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [])
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
 
   // The public platform and the standalone demonstration use separate hostnames.
   const hostname = window.location.hostname.toLowerCase()
-  const isPublicPlatformHost = ['connection3.vercel.app', 'connectiontheory.vercel.app'].includes(hostname)
+  const isPublicPlatformHost = ['connection3.vercel.app', 'connectiontheory.vercel.app', 'connection-theory.vercel.app'].includes(hostname)
+    || hostname.startsWith('connection-theory-')
   if (isPublicPlatformHost && path === '/') return <PlatformApp route="/platform" />
 
   // Preserve the original story and its existing admin route.
@@ -37,7 +69,7 @@ function App() {
   if (recipientMatch) return <RecipientExperience token={decodeURIComponent(recipientMatch[1])} />
   const resultsMatch = path.match(/^\/results\/([^/]+)$/)
   if (resultsMatch) return <ExperienceResults experienceId={decodeURIComponent(resultsMatch[1])} />
-  if (['/platform', '/dashboard', '/create', '/login', '/register', '/settings'].includes(path)) {
+  if (['/platform', '/dashboard', '/create', '/login', '/register', '/settings', '/forgot-password', '/reset-password'].includes(path)) {
     return <PlatformApp route={path} />
   }
 

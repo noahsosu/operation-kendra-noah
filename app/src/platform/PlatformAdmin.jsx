@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getCurrentUser, loginAccount, logoutAccount, readSession } from '../lib/platformAuth'
 import { QUESTION_LIBRARY } from '../data/questionLibrary'
+import { compareExperienceAnswers } from '../lib/platformScoring'
 import {
   isPlatformAdmin,
   loadPlatformAdminOverview,
+  loadPlatformAdminExperienceDetail,
   archivePlatformExperience,
   savePlatformQuestion,
   deletePlatformQuestion,
@@ -12,6 +14,8 @@ import {
   reviewPlatformReport,
   reviewQuestionSuggestion,
   setCustomerAccountStatus,
+  loadPlatformBillingSettings,
+  savePlatformBillingSettings,
 } from './platformAdminApi'
 import './platformAdmin.css'
 
@@ -23,6 +27,7 @@ const ADMIN_TABS = [
   ['library', 'Question library'],
   ['reports', 'Reports'],
   ['settings', 'Settings'],
+  ['billing', 'Billing'],
 ]
 
 function formatDate(value) {
@@ -63,9 +68,13 @@ export default function PlatformAdmin() {
   const [notice, setNotice] = useState('')
   const [activeTab, setActiveTab] = useState('overview')
   const [busyAction, setBusyAction] = useState('')
+  const [selectedExperienceDetail, setSelectedExperienceDetail] = useState(null)
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailError, setDetailError] = useState('')
   const [questionForm, setQuestionForm] = useState({ id: '', prompt: '', category: 'communication', options: ['', '', '', ''], optionIds: [] })
   const [showQuestionForm, setShowQuestionForm] = useState(false)
   const [settingsDraft, setSettingsDraft] = useState({ allowRegistrations: true, maintenanceMode: false, platformNotice: '' })
+  const [billingDraft, setBillingDraft] = useState({ paymentsEnabled: false, slotPriceNaira: '0' })
 
   useEffect(() => {
     let active = true
@@ -90,6 +99,8 @@ export default function PlatformAdmin() {
       }
       setOverview(data)
       setSettingsDraft({ allowRegistrations: true, maintenanceMode: false, platformNotice: '', ...(data.settings || {}) })
+      const billing = await loadPlatformBillingSettings(session.access_token)
+      setBillingDraft({ paymentsEnabled: Boolean(billing.paymentsEnabled), slotPriceNaira: String(Number(billing.slotPriceKobo || 0) / 100) })
     } catch (reason) {
       setError(reason.message || 'Could not load platform data.')
     } finally {
@@ -118,6 +129,24 @@ export default function PlatformAdmin() {
       setLoginError(reason.message || 'Unable to sign in.')
     } finally {
       setLoginBusy(false)
+    }
+  }
+
+  async function inspectExperience(experienceId) {
+    const session = readSession()
+    if (!session?.access_token) {
+      setDetailError('Your administrator session has expired. Please sign in again.')
+      return
+    }
+    setDetailLoading(true)
+    setDetailError('')
+    try {
+      const detail = await loadPlatformAdminExperienceDetail(experienceId, session.access_token)
+      setSelectedExperienceDetail(detail)
+    } catch (reason) {
+      setDetailError(reason.message || 'Could not inspect this experience.')
+    } finally {
+      setDetailLoading(false)
     }
   }
 
@@ -161,6 +190,20 @@ export default function PlatformAdmin() {
   async function saveSettings(event) {
     event.preventDefault()
     await runAdminAction('platform-settings', (token) => savePlatformSettings(settingsDraft, token))
+  }
+
+  async function saveBilling(event) {
+    event.preventDefault()
+    const slotPriceKobo = Math.round(Number(billingDraft.slotPriceNaira) * 100)
+    if (!Number.isFinite(slotPriceKobo) || slotPriceKobo < 0 || (billingDraft.paymentsEnabled && slotPriceKobo <= 0)) {
+      setError('Enter a valid slot price greater than zero before enabling payments.')
+      return
+    }
+    if (billingDraft.paymentsEnabled && !window.confirm('Enable Paystack purchases? Confirm that the Paystack Edge Functions and webhook are deployed and tested first.')) return
+    await runAdminAction('platform-billing', (token) => savePlatformBillingSettings({
+      paymentsEnabled: billingDraft.paymentsEnabled,
+      slotPriceKobo,
+    }, token))
   }
 
   async function handleSignOut() {
@@ -226,9 +269,25 @@ export default function PlatformAdmin() {
           )}
 
           {activeTab === 'experiences' && overview && (
-            <div className="platform-admin-table-wrap"><table><thead><tr><th>Experience</th><th>Owner</th><th>Created</th><th>Status</th><th>Responses</th><th>Action</th></tr></thead><tbody>
-              {experiences.map((item) => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{item.ownerEmail}</td><td>{formatDate(item.createdAt)}</td><td>{item.status}</td><td>{item.responseCount ?? 0}</td><td>{item.status !== 'archived' && <button disabled={busyAction === item.id} onClick={() => runAdminAction(item.id, (token) => archivePlatformExperience(item.id, token))}>Archive</button>}</td></tr>)}
-            </tbody></table>{experiences.length === 0 && <EmptyTable>No experiences found.</EmptyTable>}</div>
+            <>
+              {selectedExperienceDetail && <section className="platform-admin-experience-detail">
+                <div className="platform-admin-detail-heading"><div><span className="platform-kicker">EXPERIENCE INSPECTION</span><h2>{selectedExperienceDetail.experience.title}</h2><p>{selectedExperienceDetail.experience.ownerEmail} · {selectedExperienceDetail.experience.experienceMode} · {selectedExperienceDetail.experience.status}</p></div><button onClick={() => setSelectedExperienceDetail(null)}>Close</button></div>
+                <p><strong>Creator:</strong> {selectedExperienceDetail.experience.creatorName} · <strong>Target/group:</strong> {selectedExperienceDetail.experience.recipientName}</p>
+                <p><strong>Participation:</strong> {selectedExperienceDetail.experience.participationOpen ? 'Open' : 'Closed'} · <strong>Responses:</strong> {selectedExperienceDetail.responses.length}</p>
+                <h3>Creator's answers</h3>
+                {(selectedExperienceDetail.experience.questions || []).map((question) => <div className="platform-admin-detail-question" key={question.id}><strong>{question.prompt}</strong><p>{question.options?.find((option) => option.id === selectedExperienceDetail.experience.creatorAnswers?.[question.id])?.text || 'Not answered'}</p></div>)}
+                <h3>Completed responses</h3>
+                {selectedExperienceDetail.responses.map((response) => {
+                  const comparison = compareExperienceAnswers({ questions: selectedExperienceDetail.experience.questions || [], answersA: response.answers || {}, answersB: selectedExperienceDetail.experience.creatorAnswers || {} })
+                  return <article className="platform-admin-detail-response" key={response.id}><div><strong>{response.respondentName}</strong><span>{comparison.rawScore === null ? '—' : comparison.rawScore + '%'} compatibility · {formatDate(response.submittedAt)}</span></div>{comparison.comparisons.map((row) => <p key={row.questionId}><b>{selectedExperienceDetail.experience.questions.find((question) => question.id === row.questionId)?.prompt}</b><br />{row.textA || 'No answer'} / {row.textB || 'No answer'}</p>)}</article>
+                })}
+                {selectedExperienceDetail.responses.length === 0 && <EmptyTable>No completed responses yet.</EmptyTable>}
+              </section>}
+              {detailError && <p className="account-notice account-error" role="alert">{detailError}</p>}
+              <div className="platform-admin-table-wrap"><table><thead><tr><th>Experience</th><th>Owner</th><th>Created</th><th>Status</th><th>Responses</th><th>Actions</th></tr></thead><tbody>
+                {experiences.map((item) => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{item.ownerEmail}</td><td>{formatDate(item.createdAt)}</td><td>{item.status}</td><td>{item.responseCount ?? 0}</td><td><button disabled={detailLoading} onClick={() => inspectExperience(item.id)}>Inspect</button> {item.status !== 'archived' && <button disabled={busyAction === item.id} onClick={() => runAdminAction(item.id, (token) => archivePlatformExperience(item.id, token))}>Archive</button>}</td></tr>)}
+              </tbody></table>{experiences.length === 0 && <EmptyTable>No experiences found.</EmptyTable>}</div>
+            </>
           )}
 
           {activeTab === 'questions' && overview && (
@@ -261,6 +320,23 @@ export default function PlatformAdmin() {
               <label className="platform-admin-notice-field">Platform notice<textarea value={settingsDraft.platformNotice || ''} onChange={(event) => setSettingsDraft((current) => ({ ...current, platformNotice: event.target.value }))} maxLength={300} placeholder="Optional notice shown to customers." /></label>
               <button className="platform-button platform-button--small" type="submit" disabled={busyAction === 'platform-settings'}>Save platform settings</button>
             </form>
+          )}
+
+          {activeTab === 'billing' && overview && (
+            <section className="platform-admin-billing">
+              <div className="platform-admin-billing-intro">
+                <span className="platform-kicker">OPTIONAL CREATOR UPGRADES</span>
+                <h2>Additional launch slots</h2>
+                <p>Creators receive three permanent free launch slots. This controls the optional Paystack purchase flow for additional slots.</p>
+              </div>
+              <form className="platform-admin-settings" onSubmit={saveBilling}>
+                <label><span><strong>Enable Paystack purchases</strong><small>Keep this off until the checkout and webhook functions have been deployed and tested.</small></span><input type="checkbox" checked={billingDraft.paymentsEnabled} onChange={(event) => setBillingDraft((current) => ({ ...current, paymentsEnabled: event.target.checked }))} /></label>
+                <label className="platform-admin-billing-price"><span><strong>Price per additional slot (NGN)</strong><small>One purchase adds one permanent launch slot to the creator's account.</small></span><input type="number" min="0" step="1" value={billingDraft.slotPriceNaira} onChange={(event) => setBillingDraft((current) => ({ ...current, slotPriceNaira: event.target.value }))} /></label>
+                <p className="platform-admin-billing-status">{billingDraft.paymentsEnabled ? 'Paystack purchases are enabled.' : 'Payments are disabled. No checkout is available to creators.'}</p>
+                <button className="platform-button platform-button--small" type="submit" disabled={busyAction === 'platform-billing'}>{busyAction === 'platform-billing' ? 'Saving…' : 'Save billing settings'}</button>
+              </form>
+              <p className="platform-admin-billing-note">Security note: the secret key is stored only in Supabase Edge Function secrets. It must never be entered here or placed in Vercel frontend variables.</p>
+            </section>
           )}
 
           {activeTab === 'reports' && overview && (

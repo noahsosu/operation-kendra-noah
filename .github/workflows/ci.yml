@@ -7,7 +7,7 @@ on:
       - 'app/**'
       - '.github/workflows/ci.yml'
   push:
-    branches: [main]
+    branches: [main, platform/original-platform-build]
     paths:
       - 'app/**'
       - '.github/workflows/ci.yml'
@@ -36,5 +36,11 @@ jobs:
         run: npm run lint
       - name: Run tests
         run: npm test
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Functions
+        run: deno check supabase/functions/paystack-slot-checkout/index.ts supabase/functions/paystack-webhook/index.ts
       - name: Build production app
         run: npm run build

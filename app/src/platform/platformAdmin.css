@@ -72,3 +72,27 @@
 .platform-admin-notice-field textarea{min-height:90px;padding:12px;border:1px solid var(--p-line);font:11px var(--p-sans);resize:vertical}
 .platform-admin-settings .platform-button{justify-self:start}
 @media(max-width:650px){.platform-admin-library-heading,.platform-admin-question-list article{align-items:flex-start;flex-direction:column}.platform-admin-question-options{grid-template-columns:1fr}.platform-admin-question-list article>div:last-child{flex-wrap:wrap}}
+
+.platform-admin-experience-detail{margin:0 0 22px;padding:22px;background:#fff;border:1px solid var(--p-line)}
+.platform-admin-detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.platform-admin-detail-heading h2{font:500 28px var(--p-serif);margin:7px 0}
+.platform-admin-detail-heading p,.platform-admin-experience-detail>p{font-size:11px;color:var(--p-muted);line-height:1.7}
+.platform-admin-experience-detail h3{font:500 20px var(--p-serif);margin:22px 0 10px}
+.platform-admin-detail-question{padding:10px 0;border-top:1px solid var(--p-line)}
+.platform-admin-detail-question strong,.platform-admin-detail-question p{font-size:11px;line-height:1.6}
+.platform-admin-detail-question p{color:var(--p-muted);margin:4px 0}
+.platform-admin-detail-response{padding:16px;margin-top:10px;background:#fbf8f5;border:1px solid var(--p-line)}
+.platform-admin-detail-response>div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.platform-admin-detail-response>div span{font-size:10px;color:var(--p-rose-dark)}
+.platform-admin-detail-response>p{font-size:10px;line-height:1.6;color:var(--p-muted);border-top:1px solid var(--p-line);padding-top:8px}
+
+
+.platform-admin-billing{max-width:820px}
+.platform-admin-billing-intro{margin:0 0 18px;padding:24px;background:#fff;border:1px solid var(--p-line)}
+.platform-admin-billing-intro h2{margin:9px 0;font:500 27px var(--p-serif)}
+.platform-admin-billing-intro p,.platform-admin-billing-note{font-size:11px;line-height:1.7;color:var(--p-muted)}
+.platform-admin-billing-price{display:grid!important;grid-template-columns:1fr minmax(120px,180px);align-items:center;gap:18px}
+.platform-admin-billing-price input{width:100%;padding:11px;border:1px solid var(--p-line);font:12px var(--p-sans)}
+.platform-admin-billing-status{margin:0;padding:12px 14px;background:#f7f0ed;color:var(--p-rose-dark);font-size:10px;line-height:1.6}
+.platform-admin-billing-note{margin-top:14px}
+@media(max-width:650px){.platform-admin-billing-price{grid-template-columns:1fr}.platform-admin-billing-intro{padding:18px}}

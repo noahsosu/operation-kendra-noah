@@ -7,23 +7,16 @@ function requirePublicConfig() {
   }
 }
 
-// The platform migration defines these SECURITY DEFINER RPC functions.
-// The public function returns only published, recipient-safe fields and
-// questions. The submit function validates the token and answer IDs before
-// writing a response without exposing owner data.
 async function callPublicRpc(name, payload) {
   requirePublicConfig()
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+  const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
     method: 'POST',
-    headers: {
-      apikey: SUPABASE_ANON_KEY,
-      'Content-Type': 'application/json',
-    },
+    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   })
   const data = await response.json().catch(() => null)
   if (!response.ok) {
-    const message = data?.message || data?.details || 'This experience could not be loaded.'
+    const message = data?.message || data?.details || data?.hint || 'This experience could not be loaded.'
     throw new Error(message)
   }
   return data
@@ -40,11 +33,11 @@ export async function loadPublishedExperience(publicToken) {
   return data
 }
 
-export async function submitPublicExperienceResponse(publicToken, answers, finalResponse = null) {
+export async function submitPublicExperienceResponse(publicToken, respondentName, answers) {
   if (!publicToken || typeof publicToken !== 'string') throw new Error('This experience link is invalid.')
-  return callPublicRpc('submit_recipient_response', {
+  return callPublicRpc('submit_experience_response', {
     p_public_token: publicToken,
+    p_respondent_name: respondentName,
     p_answers: answers,
-    p_final_response: finalResponse,
   })
 }

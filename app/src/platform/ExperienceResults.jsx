@@ -91,8 +91,7 @@ function ResponseComparison({ experience, response, exportOptions }) {
           participantImageUrl={experience.recipientImageUrl || experience.coverImageUrl}
         />
       </div>
-      {showDetails && (
-        <div className="result-detail-list">
+      <div className={showDetails ? 'result-detail-list' : 'result-detail-list is-collapsed'}>
           {comparison.comparisons.map((row, index) => {
             const question = experience.questions.find((item) => item.id === row.questionId)
             return (
@@ -103,8 +102,7 @@ function ResponseComparison({ experience, response, exportOptions }) {
               </div>
             )
           })}
-        </div>
-      )}
+      </div>
     </article>
   )
 }

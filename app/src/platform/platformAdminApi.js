@@ -65,6 +65,17 @@ export function savePlatformSettings(settings, accessToken) {
   return adminRpc('update_platform_settings', { p_settings: settings }, accessToken)
 }
 
+export function loadPlatformBillingSettings(accessToken) {
+  return adminRpc('get_platform_billing_settings', {}, accessToken)
+}
+
+export function savePlatformBillingSettings({ paymentsEnabled, slotPriceKobo }, accessToken) {
+  return adminRpc('update_platform_billing_settings', {
+    p_payments_enabled: Boolean(paymentsEnabled),
+    p_slot_price_kobo: Math.round(Number(slotPriceKobo) || 0),
+  }, accessToken)
+}
+
 export function seedPlatformQuestionLibrary(questions, accessToken) {
   return adminRpc('seed_platform_question_library', { p_questions: questions }, accessToken)
 }

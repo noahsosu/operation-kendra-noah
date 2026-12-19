@@ -78,6 +78,7 @@ export default function RecipientExperience({ token }) {
   const [loading, setLoading] = useState(true)
   const [respondentName, setRespondentName] = useState('')
   const [started, setStarted] = useState(false)
+  const [briefed, setBriefed] = useState(false)
   const [answers, setAnswers] = useState({})
   const [questionIndex, setQuestionIndex] = useState(0)
   const [submitError, setSubmitError] = useState('')
@@ -117,7 +118,8 @@ export default function RecipientExperience({ token }) {
 
   function moveBack() {
     setSubmitError('')
-    setQuestionIndex((index) => Math.max(0, index - 1))
+    if (questionIndex > 0) setQuestionIndex((index) => Math.max(0, index - 1))
+    else setBriefed(false)
   }
 
   async function submitAnswers() {
@@ -168,9 +170,23 @@ export default function RecipientExperience({ token }) {
           <form className="recipient-name-form" onSubmit={(event) => { event.preventDefault(); if (respondentName.trim()) setStarted(true) }}>
             <label htmlFor="respondent-name">What should we call you?</label>
             <input id="respondent-name" value={respondentName} onChange={(event) => setRespondentName(event.target.value)} maxLength={80} minLength={1} placeholder="Enter your name" required />
-            <button type="submit" className="recipient-primary">Start the experience <span>→</span></button>
+            <button type="submit" className="recipient-primary">Meet your investigator <span>→</span></button>
             <p className="recipient-privacy">No account is needed. Your name and answers will be shared with the creator.</p>
           </form>
+        ) : !briefed ? (
+          <section className="recipient-briefing recipient-scene">
+            <span className="recipient-eyebrow">THE CASE BRIEFING</span>
+            <h2>Before we begin, a word from your investigator.</h2>
+            <div className="recipient-kevin-feature">
+              <img src="/assets/kevin/Kevin/Expression/Kevin_Thinking.webp" alt="Kevin, your investigator" />
+              <div><span>KEVIN · CHIEF INVESTIGATOR</span><p>{experience.creatorName || 'The creator'} has already submitted their answers. Your task is to answer honestly. Mine is to examine the evidence, keep the record straight and deliver the findings with exceptional professionalism. I make no promises about the eyebrow.</p></div>
+            </div>
+            <p className="recipient-briefing-note">There are {questions.length} questions. Take your time. Your answers will be compared with {experience.creatorName || 'the creator'}'s answers when you finish.</p>
+            <div className="recipient-briefing-actions">
+              <button type="button" className="recipient-secondary" onClick={() => setStarted(false)}>Change my name</button>
+              <button type="button" className="recipient-primary" onClick={() => setBriefed(true)}>Begin the investigation <span>→</span></button>
+            </div>
+          </section>
         ) : (
           <>
             <div className="recipient-progress-heading">
@@ -178,7 +194,7 @@ export default function RecipientExperience({ token }) {
               <span>{progress.answered} answered</span>
             </div>
             <div className="recipient-progress"><span style={{ width: ((questionIndex + 1) / questions.length * 100) + '%' }} /></div>
-            <div className="recipient-question" aria-live="polite">
+            <div className="recipient-question recipient-scene" aria-live="polite">
               <KevinHost>{getKevinQuestionIntro(question, questionIndex)}</KevinHost>
               <h2>{question.prompt}</h2>
               <div className="recipient-options" role="group" aria-label={question.prompt}>
@@ -200,7 +216,7 @@ export default function RecipientExperience({ token }) {
             </div>
             {submitError && <p className="recipient-error" role="alert">{submitError}</p>}
             <div className="recipient-actions">
-              <button type="button" className="recipient-secondary" onClick={moveBack} disabled={questionIndex === 0 || submitting}>Back</button>
+              <button type="button" className="recipient-secondary" onClick={moveBack} disabled={submitting}>Back</button>
               {questionIndex < questions.length - 1
                 ? <button type="button" className="recipient-primary" onClick={moveNext} disabled={submitting}>Continue <span>→</span></button>
                 : <button type="button" className="recipient-primary" onClick={submitAnswers} disabled={submitting || !answers[question?.id]}>{submitting ? 'Submitting…' : 'See my results'} <span>→</span></button>}

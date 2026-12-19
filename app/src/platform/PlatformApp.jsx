@@ -448,6 +448,10 @@ function PlatformApp({ route }) {
             <span className="platform-kicker">THE EXPERIENCE BUILDER</span>
             <h1>Start with the<br /><em>little details.</em></h1>
             <p className="builder-intro">Choose who the experience is for, add your details, then build your question set.</p>
+            <div className="builder-kevin-note">
+              <img src="/assets/kevin/Kevin/Expression/Kevin_Thinking.webp" alt="Kevin" />
+              <div><span>KEVIN’S NOTE</span><p>Pick questions that reveal something real. A thoughtful set beats a long, random one. I should know. I investigate these things.</p></div>
+            </div>
             <div className="builder-card">
               <label>What should we call this experience?<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} maxLength={120} placeholder="e.g. A little getting-to-know-you" /></label>
               <fieldset className="experience-mode-picker"><legend>Who will take part?</legend><label><input type="radio" name="experienceMode" checked={(draft.experienceMode || 'individual') === 'individual'} onChange={() => setDraft({ ...draft, experienceMode: 'individual' })} /> Individual <small>One person completes this experience.</small></label><label><input type="radio" name="experienceMode" checked={draft.experienceMode === 'group'} onChange={() => setDraft({ ...draft, experienceMode: 'group' })} /> Group <small>Share one link with as many people as you like.</small></label></fieldset>

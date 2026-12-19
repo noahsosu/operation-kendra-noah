@@ -232,3 +232,67 @@
 .builder-kevin-note img{width:64px;height:64px;object-fit:contain;flex:0 0 64px}
 .builder-kevin-note span{display:block;margin-bottom:5px;color:var(--p-rose-dark);font-size:8px;font-weight:800;letter-spacing:.13em}
 .builder-kevin-note p{margin:0;color:#67585b;font:italic 12px/1.6 var(--p-serif)}
+
+
+/* Clear, calm creator workspace hierarchy. */
+.dashboard-quick-stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:18px 0 8px;
+}
+.dashboard-quick-stats article{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  min-width:0;
+  padding:16px 18px;
+  background:#fff;
+  border:1px solid var(--p-line);
+  border-radius:6px;
+}
+.dashboard-quick-stats article span{
+  color:var(--p-muted);
+  font-size:10px;
+  line-height:1.4;
+}
+.dashboard-quick-stats article strong{
+  color:var(--p-ink);
+  font:500 30px/1 var(--p-serif);
+}
+.slot-summary--simple{
+  border-radius:6px;
+  padding:16px 18px;
+  margin-top:18px;
+}
+.experience-preview-card--simple{
+  padding:20px;
+  border-radius:6px;
+  gap:18px;
+}
+.experience-card-actions{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.experience-card-actions .text-action{
+  font-size:11px;
+}
+.dashboard-section-heading--simple{
+  margin-top:34px;
+}
+.dashboard-content--simple .dashboard-heading-row{
+  margin-bottom:18px;
+}
+.dashboard-content--simple .dashboard-intro{
+  max-width:470px;
+}
+@media(max-width:600px){
+  .dashboard-quick-stats{gap:8px}
+  .dashboard-quick-stats article{padding:12px 10px}
+  .dashboard-quick-stats article span{font-size:9px}
+  .dashboard-quick-stats article strong{font-size:25px}
+  .experience-preview-card--simple{align-items:flex-start;padding:16px}
+  .experience-card-actions{justify-content:flex-start;width:100%}
+}

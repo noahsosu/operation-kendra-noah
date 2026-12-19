@@ -151,7 +151,9 @@ begin
   if to_regclass('public.platform_payment_transactions') is null
     or to_regprocedure('public.fulfill_platform_slot_purchase(text)') is null
     or to_regprocedure('public.get_platform_billing_settings()') is null
-    or to_regprocedure('public.update_platform_billing_settings(boolean,bigint)') is null then
+    or to_regprocedure('public.update_platform_billing_settings(boolean,bigint)') is null
+    or to_regprocedure('public.is_valid_compatibility_matrix(jsonb)') is null
+    or not exists (select 1 from pg_trigger where tgname = 'experiences_scoring_snapshot_guard' and not tgisinternal) then
     raise exception 'Paystack slot purchase infrastructure is missing.';
   end if;
 

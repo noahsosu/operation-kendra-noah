@@ -4,9 +4,54 @@ import { calculateGroupCompatibility, compareExperienceAnswers } from '../lib/pl
 import { setExperienceParticipation } from './platformCloud'
 import { readSession } from '../lib/platformAuth'
 import { getKevinResultCommentary } from '../lib/platformQuestionnaire'
+import { downloadResultImage } from './resultImageExport'
 import './experienceResults.css'
 
-function ResponseComparison({ experience, response }) {
+const DEFAULT_EXPORT_OPTIONS = {
+  showScore: true,
+  showNames: true,
+  showPictures: true,
+  showSummary: true,
+  showBranding: true,
+}
+
+function ResultImageButton({ experience, participantName, score, summary, exportOptions, participantImageUrl }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function downloadImage() {
+    setBusy(true)
+    setError('')
+    try {
+      await downloadResultImage({
+        score,
+        title: experience.title,
+        creatorName: experience.creatorName,
+        participantName,
+        creatorImageUrl: experience.creatorImageUrl,
+        participantImageUrl: participantImageUrl || experience.recipientImageUrl || experience.coverImageUrl,
+        summary,
+        options: exportOptions,
+        filename: experience.title + '-' + participantName,
+      })
+    } catch (reason) {
+      setError(reason.message || 'The result image could not be created.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="result-image-action">
+      <button className="platform-button platform-button--small platform-button--secondary" type="button" onClick={downloadImage} disabled={busy || score === null}>
+        {busy ? 'Preparing image…' : 'Download result image'}
+      </button>
+      {error && <span className="result-export-error" role="alert">{error}</span>}
+    </div>
+  )
+}
+
+function ResponseComparison({ experience, response, exportOptions }) {
   const [showDetails, setShowDetails] = useState(false)
   const comparison = compareExperienceAnswers({
     questions: experience.questions || [],
@@ -20,7 +65,7 @@ function ResponseComparison({ experience, response }) {
       <div className="result-response-heading">
         <div>
           <span className="platform-kicker">COMPLETED BY</span>
-          <h2>{response.recipientName || 'Anonymous recipient'}</h2>
+          <h2>{response.recipientName || 'Participant'}</h2>
           <p>{response.submittedAt ? new Date(response.submittedAt).toLocaleString() : 'Submission date unavailable'}</p>
         </div>
         <div className="result-score"><strong>{comparison.rawScore === null ? '—' : `${comparison.rawScore}%`}</strong><span>comparison</span></div>
@@ -35,7 +80,17 @@ function ResponseComparison({ experience, response }) {
           </div>
         ))}
       </div>
-      <button className="text-action result-details-toggle" type="button" onClick={() => setShowDetails((value) => !value)}>{showDetails ? 'Hide answer details −' : 'View answer details +'}</button>
+      <div className="result-card-actions">
+        <button className="text-action result-details-toggle" type="button" onClick={() => setShowDetails((value) => !value)}>{showDetails ? 'Hide answer details −' : 'View answer details +'}</button>
+        <ResultImageButton
+          experience={experience}
+          participantName={response.recipientName || 'Participant'}
+          score={comparison.rawScore}
+          summary={commentary.line}
+          exportOptions={exportOptions}
+          participantImageUrl={experience.recipientImageUrl || experience.coverImageUrl}
+        />
+      </div>
       {showDetails && (
         <div className="result-detail-list">
           {comparison.comparisons.map((row, index) => {
@@ -54,12 +109,39 @@ function ResponseComparison({ experience, response }) {
   )
 }
 
+function ExportSettings({ options, onChange }) {
+  const labels = [
+    ['showScore', 'Compatibility percentage'],
+    ['showNames', 'Names'],
+    ['showPictures', 'Profile and group pictures'],
+    ['showSummary', 'Kevin’s short summary'],
+    ['showBranding', 'Connection Theory branding'],
+  ]
+
+  return (
+    <details className="result-export-settings">
+      <summary>Customise result image</summary>
+      <div className="result-export-options">
+        {labels.map(([key, label]) => (
+          <label key={key}>
+            <input type="checkbox" checked={options[key]} onChange={(event) => onChange((current) => ({ ...current, [key]: event.target.checked }))} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+    </details>
+  )
+}
+
 export default function ExperienceResults({ experienceId }) {
   const [data, setData] = useState(null)
   const [participationBusy, setParticipationBusy] = useState(false)
   const [participationError, setParticipationError] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [exportOptions, setExportOptions] = useState(DEFAULT_EXPORT_OPTIONS)
+  const [groupExportBusy, setGroupExportBusy] = useState(false)
+  const [groupExportError, setGroupExportError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -88,6 +170,7 @@ export default function ExperienceResults({ experienceId }) {
   const responses = Array.isArray(data.responses) ? data.responses : []
   const groupScores = responses.map((response) => compareExperienceAnswers({ questions: experience.questions || [], answersA: response.answers || {}, answersB: experience.creatorAnswers || {} }).rawScore)
   const groupSummary = calculateGroupCompatibility(groupScores)
+
   async function toggleParticipation() {
     setParticipationBusy(true)
     setParticipationError('')
@@ -101,20 +184,57 @@ export default function ExperienceResults({ experienceId }) {
     }
   }
 
+  async function downloadGroupImage() {
+    setGroupExportBusy(true)
+    setGroupExportError('')
+    try {
+      await downloadResultImage({
+        score: groupSummary.rawScore,
+        title: experience.title,
+        creatorName: experience.creatorName,
+        participantName: experience.recipientName || 'The group',
+        creatorImageUrl: experience.creatorImageUrl,
+        participantImageUrl: experience.recipientImageUrl || experience.coverImageUrl,
+        summary: `Based on ${groupSummary.participantCount} completed comparisons with the creator.`,
+        options: exportOptions,
+        filename: experience.title + '-group-summary',
+      })
+    } catch (reason) {
+      setGroupExportError(reason.message || 'The group image could not be created.')
+    } finally {
+      setGroupExportBusy(false)
+    }
+  }
+
   return (
     <main className="results-page-shell">
       <header className="results-page-topbar"><a href="/dashboard">← Workspace</a><span>EXPERIENCE RESULTS</span></header>
       <section className="results-page-content">
         <span className="platform-kicker">YOUR EXPERIENCE</span>
         <h1>{experience.title}</h1>
-        <p className="dashboard-intro">Review completed responses and compare each person with your answers.</p><p className="result-score-disclaimer">The comparison is a playful reflection of selected answers, not a scientific compatibility test or a prediction about a relationship.</p>
+        <p className="dashboard-intro">Review completed responses and compare each person with your answers.</p>
+        <p className="result-score-disclaimer">The comparison is a playful reflection of selected answers, not a scientific compatibility test or a prediction about a relationship.</p>
+
+        <div className="result-export-toolbar">
+          <button className="platform-button platform-button--small" type="button" onClick={() => window.print()}>Save as PDF</button>
+          <ExportSettings options={exportOptions} onChange={setExportOptions} />
+        </div>
+
         <div className="results-overview-stats"><div><strong>{responses.length}</strong><span>completed responses</span></div><div><strong>{(experience.questions || []).length}</strong><span>questions in this experience</span></div></div>
-        {experience.experienceMode === 'group' && <section className="group-results-summary"><span className="platform-kicker">OVERALL GROUP COMPATIBILITY</span><strong>{groupSummary.rawScore === null ? '—' : groupSummary.rawScore + '%'}</strong><p>Average of {groupSummary.participantCount} completed comparisons with you. The score updates when a new person completes the experience.</p></section>}
+        {experience.experienceMode === 'group' && (
+          <section className="group-results-summary">
+            <span className="platform-kicker">OVERALL GROUP COMPATIBILITY</span>
+            <strong>{groupSummary.rawScore === null ? '—' : groupSummary.rawScore + '%'}</strong>
+            <p>Average of {groupSummary.participantCount} completed comparisons with you. The score updates when a new person completes the experience.</p>
+            <button className="platform-button platform-button--small platform-button--secondary" type="button" onClick={downloadGroupImage} disabled={groupExportBusy || groupSummary.rawScore === null}>{groupExportBusy ? 'Preparing image…' : 'Download group result image'}</button>
+            {groupExportError && <p className="result-export-error" role="alert">{groupExportError}</p>}
+          </section>
+        )}
         <section className="experience-participation-control"><div><strong>{experience.participationOpen ? 'Accepting responses' : 'Responses paused'}</strong><p>{experience.participationOpen ? 'People with your link can still complete this experience.' : 'The link stays available, but new responses are paused.'}</p></div><button className="platform-button platform-button--small" type="button" onClick={toggleParticipation} disabled={participationBusy}>{participationBusy ? 'Saving…' : experience.participationOpen ? 'Close experience' : 'Reopen experience'}</button></section>
         {participationError && <p className="account-notice account-error" role="alert">{participationError}</p>}
         {!Object.keys(experience.creatorAnswers || {}).length && <p className="account-notice">You have not completed your own answers yet. Your side of the comparison will remain blank until you do.</p>}
         {responses.length
-          ? <div className="results-response-list">{responses.map((response) => <ResponseComparison key={response.id} experience={experience} response={response} />)}</div>
+          ? <div className="results-response-list">{responses.map((response) => <ResponseComparison key={response.id} experience={experience} response={response} exportOptions={exportOptions} />)}</div>
           : <div className="empty-experiences"><span className="empty-icon">♡</span><h3>No responses yet.</h3><p>Share your published experience link. Responses will appear here after someone submits their answers.</p></div>}
       </section>
     </main>

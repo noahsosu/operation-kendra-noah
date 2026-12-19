@@ -235,6 +235,7 @@ function PlatformApp({ route }) {
         throw new Error('This password reset link is invalid or has expired. Request a new one.')
       }
       await updateAccountPassword(values.get('password'), accessToken)
+      await logoutAccount()
       setResetNotice('Your password has been updated. You can now sign in.')
       window.history.replaceState({}, document.title, '/reset-password')
     } catch (error) {

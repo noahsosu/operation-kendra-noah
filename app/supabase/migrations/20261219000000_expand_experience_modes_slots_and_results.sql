@@ -456,3 +456,60 @@ comment on table public.platform_slot_credit_grants is
   'Lifetime launch-slot credits. Payment fulfilment is intentionally disabled until the platform owner enables Paystack.';
 comment on table public.platform_billing_settings is
   'Feature flags for future billing. payments_enabled must remain false during initial launch and testing.';
+
+
+create or replace function public.get_platform_admin_experience_detail(p_experience_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_experience jsonb;
+  v_responses jsonb;
+begin
+  if not public.is_platform_admin() then
+    raise exception 'Platform administrator access is required.';
+  end if;
+
+  select jsonb_build_object(
+    'id', experience.id,
+    'title', experience.title,
+    'ownerId', experience.owner_id,
+    'ownerEmail', auth_user.email,
+    'creatorName', experience.creator_name,
+    'recipientName', experience.recipient_name,
+    'experienceMode', experience.experience_mode,
+    'status', experience.status,
+    'participationOpen', experience.participation_open,
+    'questions', experience.questions,
+    'creatorAnswers', experience.creator_answers,
+    'publishedAt', experience.published_at,
+    'createdAt', experience.created_at
+  )
+  into v_experience
+  from public.experiences as experience
+  join auth.users as auth_user on auth_user.id = experience.owner_id
+  where experience.id = p_experience_id;
+
+  if v_experience is null then
+    raise exception 'This experience could not be found.';
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', response.id,
+    'respondentName', response.respondent_name,
+    'answers', response.answers,
+    'submittedAt', response.submitted_at
+  ) order by response.submitted_at desc), '[]'::jsonb)
+  into v_responses
+  from public.recipient_responses as response
+  where response.experience_id = p_experience_id;
+
+  return jsonb_build_object('experience', v_experience, 'responses', v_responses);
+end;
+$$;
+revoke all on function public.get_platform_admin_experience_detail(uuid) from public, anon, authenticated;
+grant execute on function public.get_platform_admin_experience_detail(uuid) to authenticated;
+

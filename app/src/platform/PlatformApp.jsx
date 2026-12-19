@@ -618,3 +618,5 @@ function PlatformApp({ route }) {
     </main>
   )
 }
+
+export default PlatformApp

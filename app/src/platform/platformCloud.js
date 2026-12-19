@@ -252,7 +252,7 @@ export async function loadCreatorSlotStatus(session) {
   return parseResponse(response)
 }
 
-export async function createPaystackSlotCheckout(slots = 1, session = readSession()) {
+export async function createPaystackSlotCheckout(slots = 1, session) {
   requireCloudConfig()
   const response = await fetch(SUPABASE_URL + '/functions/v1/paystack-slot-checkout', {
     method: 'POST',

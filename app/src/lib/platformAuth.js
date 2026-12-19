@@ -55,6 +55,18 @@ export async function registerAccount({ name, email, password }) {
   return data
 }
 
+export async function requestPasswordReset(email) {
+  return authRequest(`recover?redirect_to=${encodeURIComponent(`${window.location.origin}/reset-password`)}`, {
+    body: { email: email.trim().toLowerCase() },
+  })
+}
+
+export async function updateAccountPassword(password, accessToken) {
+  if (typeof password !== 'string' || password.length < 8) throw new Error('Use a password with at least eight characters.')
+  if (!accessToken) throw new Error('This password reset link is invalid or has expired. Request a new one.')
+  return authRequest('user', { method: 'PUT', token: accessToken, body: { password } })
+}
+
 export async function loginAccount({ email, password }) {
   const data = await authRequest('token?grant_type=password', {
     body: { email: email.trim().toLowerCase(), password },

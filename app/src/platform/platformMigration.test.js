@@ -58,6 +58,13 @@ const expansionUrl = new URL('../../supabase/migrations/20261219000000_expand_ex
 const expansion = readFileSync(expansionUrl, 'utf8')
 
 describe('Connection Theory experience expansion migration', () => {
+  it('uses valid balanced PostgreSQL dollar-quoted function bodies', () => {
+    expect(expansion).not.toMatch(/^as \$(?:\r?\n)/m)
+    expect(expansion).not.toMatch(/^\$;$/m)
+    const delimiterCount = expansion.match(/\$\$/g)?.length || 0
+    expect(delimiterCount).toBeGreaterThan(0)
+    expect(delimiterCount % 2).toBe(0)
+  })
   it('adds individual and group modes and respondent names', () => {
     expect(expansion).toContain("experience_mode text not null default 'individual'")
     expect(expansion).toContain("respondent_name text not null default 'Participant'")

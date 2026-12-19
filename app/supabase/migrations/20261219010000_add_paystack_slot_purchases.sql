@@ -19,6 +19,7 @@ create table if not exists public.platform_payment_transactions (
 
 alter table public.platform_payment_transactions enable row level security;
 revoke all on public.platform_payment_transactions from public, anon, authenticated;
+grant all on public.platform_payment_transactions to service_role;
 
 create or replace function public.fulfill_platform_slot_purchase(p_reference text)
 returns jsonb

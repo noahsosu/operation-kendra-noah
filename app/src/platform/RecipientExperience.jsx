@@ -64,6 +64,7 @@ function ImmediateResults({ result }) {
           )
         })}
       </div>
+      {result.closingMessage && <p className="recipient-closing-message">{result.closingMessage}</p>}
       <p className="recipient-result-disclaimer">This is a playful comparison of selected answers, not a scientific measure or prediction of compatibility.</p>
       <a className="recipient-primary recipient-join-link" href="/register">Try Connection Theory for yourself <span>→</span></a>
       <p className="recipient-result-footer">Some connections are worth investigating.</p>

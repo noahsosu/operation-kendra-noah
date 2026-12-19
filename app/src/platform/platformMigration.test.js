@@ -174,6 +174,13 @@ describe('Paystack slot purchase infrastructure', () => {
     expect(paymentMigration).toContain('revoke all on public.platform_payment_transactions from public, anon, authenticated')
   })
 
+  it('requires valid symmetric scoring snapshots before an experience can launch', () => {
+    expect(paymentMigration).toContain('function public.is_valid_compatibility_matrix(p_matrix jsonb)')
+    expect(paymentMigration).toContain('function public.enforce_experience_scoring_snapshot()')
+    expect(paymentMigration).toContain('experiences_scoring_snapshot_guard')
+    expect(paymentMigration).toContain('Every launched question must contain a valid, symmetric scoring matrix snapshot.')
+  })
+
   it('provides owner-only billing settings and rejects zero-priced activation', () => {
     expect(paymentMigration).toContain('function public.get_platform_billing_settings()')
     expect(paymentMigration).toContain('function public.update_platform_billing_settings(')

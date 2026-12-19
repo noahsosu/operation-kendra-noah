@@ -48,9 +48,18 @@ Deno.serve(async (request) => {
   } catch {
     return json({ error: "Invalid webhook payload." }, 400);
   }
-  if (event.event !== "charge.success") return json({ received: true });
-
   const reference = String(event.data?.reference ?? "");
+  if (event.event === "charge.failed" && reference) {
+    const admin = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    await admin.from("platform_payment_transactions")
+      .update({ status: "failed" })
+      .eq("payment_reference", reference)
+      .eq("status", "pending");
+    return json({ received: true, failed: true });
+  }
+  if (event.event !== "charge.success") return json({ received: true });
   if (!reference) return json({ error: "Missing payment reference." }, 400);
 
   const admin = createClient(supabaseUrl, serviceRoleKey, {

@@ -296,3 +296,81 @@
   .experience-preview-card--simple{align-items:flex-start;padding:16px}
   .experience-card-actions{justify-content:flex-start;width:100%}
 }
+
+
+/* Connection Theory unified design pass: match Demo 1's cream, blush and rose language. */
+:root{
+  --p-ink:#2b2130;
+  --p-muted:#6d5d6c;
+  --p-paper:#fbf4ec;
+  --p-white:#fff;
+  --p-rose:#d46a80;
+  --p-rose-dark:#8a2e43;
+  --p-line:rgba(43,33,48,.10);
+  --p-blush:#fadce4;
+  --p-serif:Georgia,'Times New Roman',serif;
+  --p-sans:system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+.platform-shell,.builder-shell,.dashboard-shell{background:var(--color-cream,#fbf4ec);color:var(--p-ink)}
+.platform-nav,.builder-header{background:rgba(251,244,236,.96);border-color:var(--p-line)}
+.platform-brand{font-family:var(--p-serif);font-size:21px;letter-spacing:-.035em}
+.brand-mark{color:var(--p-rose-dark)}
+.platform-button{border-radius:999px;background:var(--p-rose);padding:13px 22px;box-shadow:0 8px 22px rgba(138,46,67,.12)}
+.platform-button:hover{background:var(--p-rose-dark)}
+.platform-text-link{border-color:rgba(138,46,67,.35);color:var(--p-rose-dark)}
+.platform-hero{padding-top:94px}
+.platform-hero h1,.builder-main h1,.dashboard-content>h1{font-family:var(--p-serif);font-weight:500;letter-spacing:-.045em}
+.platform-hero>p,.dashboard-intro,.builder-intro{color:#6d5d6c}
+.platform-preview{border-radius:22px;background:#fff;border-color:rgba(138,46,67,.12);box-shadow:0 22px 55px rgba(82,48,56,.12)}
+.preview-card{border-radius:14px;background:#fbf4ec}
+.preview-options span{border-radius:10px}
+.platform-benefits{background:#f7ece1}
+.dashboard-shell{background:var(--color-cream,#fbf4ec);grid-template-columns:230px minmax(0,1fr)}
+.dashboard-sidebar,.platform-admin-sidebar{background:#fffaf6;border-color:var(--p-line)}
+.sidebar-link{border-radius:12px}
+.sidebar-link--active{background:#fadce4;color:#8a2e43!important}
+.dashboard-topbar,.platform-admin-topbar,.results-page-topbar{background:rgba(255,255,255,.56);border-color:var(--p-line)}
+.dashboard-content{max-width:1080px;padding-top:54px}
+.dashboard-actions>div,.dashboard-stat,.empty-experiences,.builder-card,.creator-answer-section,
+.platform-admin-stat-grid article,.platform-admin-settings,.result-response-card,.group-results-summary,
+.experience-participation-control,.platform-admin-experience-detail{
+  border-radius:18px;border-color:var(--p-line);box-shadow:0 8px 26px rgba(82,48,56,.045)
+}
+.dashboard-actions>div{background:#fff}
+.dashboard-stat{background:#f7e9e8!important}
+.dashboard-actions h2,.dashboard-section-heading h2,.question-builder-heading h2{font-family:var(--p-serif)}
+.empty-experiences{background:rgba(255,255,255,.62);border-style:dashed}
+.builder-header{z-index:10}
+.builder-layout{gap:44px}
+.builder-card{border-radius:18px;box-shadow:0 8px 26px rgba(82,48,56,.045)}
+.builder-card input,.builder-card select,.custom-question-form input,.custom-question-form textarea{
+  border-radius:10px;border-color:rgba(43,33,48,.14);padding:13px 14px
+}
+.question-category,.question-accordion{border-radius:14px}
+.question-category{overflow:hidden}
+.category-toggle{background:#fffaf6}
+.selected-summary{border-radius:12px;background:#f7e9e8}
+.platform-admin-login,.platform-admin-experience-detail{border-radius:20px}
+.platform-admin-sidebar nav button{border-radius:10px}
+.platform-admin-sidebar nav button.is-active{background:#fadce4;color:#8a2e43}
+.platform-admin-table-wrap{border-radius:16px}
+.platform-admin-table-wrap table{background:#fff}
+.platform-admin-table-wrap th{background:#fffaf6}
+.platform-admin-table-wrap td:first-child{color:#2b2130}
+@media(max-width:760px){
+ .dashboard-shell{display:block}
+ .dashboard-sidebar{position:relative;height:auto;padding:16px 18px;border-right:0;border-bottom:1px solid var(--p-line)}
+ .sidebar-section{display:none}
+ .dashboard-sidebar nav{display:flex;overflow-x:auto;gap:5px;margin-top:12px}
+ .sidebar-link{white-space:nowrap;flex:0 0 auto;padding:10px 12px}
+ .sidebar-bottom{display:none}
+ .dashboard-topbar{height:54px;padding:0 18px}
+ .dashboard-content{padding:34px 18px 60px}
+ .dashboard-actions{grid-template-columns:1fr;gap:12px;margin:26px 0 42px}
+ .builder-layout{grid-template-columns:minmax(0,1fr);gap:24px;padding:28px 18px 60px}
+ .builder-main h1{font-size:clamp(40px,12vw,56px)}
+ .platform-nav,.builder-header{height:64px;padding-inline:18px}
+ .platform-hero{padding:65px 22px 50px;min-height:auto}
+ .platform-preview{position:relative;inset:auto;width:min(100%,340px);margin:36px auto 0;transform:none}
+ .platform-benefits{grid-template-columns:1fr;gap:24px;padding:36px 24px}
+}

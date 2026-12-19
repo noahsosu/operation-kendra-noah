@@ -165,3 +165,22 @@
 
 .recipient-closing-message{margin:22px 0 10px;padding:16px 18px;border:1px solid var(--recipient-line,#ead8d7);border-radius:12px;background:var(--recipient-tint,#f8eeec);color:var(--recipient-ink,#513b3e);font:italic 14px/1.7 var(--p-serif,Georgia,serif)}
 @media(max-width:520px){.recipient-closing-message{padding:13px 14px;font-size:13px}}
+
+
+/* Scene-based case briefing and illustrated default participant portraits. */
+.recipient-scene{animation:recipient-scene-enter .32s ease both}
+@keyframes recipient-scene-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.recipient-briefing{margin-top:30px;padding-top:26px;border-top:1px solid rgba(91,58,64,.14)}
+.recipient-briefing h2{max-width:470px;margin:12px 0 20px;font:500 clamp(23px,4vw,31px)/1.25 var(--p-serif,Georgia,serif)}
+.recipient-kevin-feature{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:18px;padding:18px;border:1px solid rgba(145,112,76,.22);border-radius:18px;background:#fffaf2;color:#4a3a32}
+.recipient-kevin-feature img{width:120px;height:128px;object-fit:contain;object-position:center bottom}
+.recipient-kevin-feature span{display:block;margin-bottom:8px;color:#8a2e43;font-size:8px;font-weight:800;letter-spacing:.15em}
+.recipient-kevin-feature p{margin:0;font:italic 13px/1.75 var(--p-serif,Georgia,serif)}
+.recipient-briefing-note{margin:18px 0;color:inherit;opacity:.72;font-size:11px;line-height:1.7}
+.recipient-briefing-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px}
+.recipient-avatar-fallback{position:relative;display:grid!important;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--recipient-accent,#a86f76);background:#f4e7d8;color:#754d4f!important;overflow:hidden}
+.recipient-person:nth-child(2) .recipient-avatar-fallback{background:#f5dfe5;color:#8a2e43!important}
+.recipient-avatar-fallback b{font:500 21px var(--p-serif,Georgia,serif)}
+.recipient-avatar-fallback i{position:absolute;right:5px;top:3px;font-size:8px;font-style:normal;color:var(--recipient-accent,#a86f76)}
+@media(max-width:520px){.recipient-kevin-feature{grid-template-columns:82px minmax(0,1fr);gap:12px;padding:13px}.recipient-kevin-feature img{width:82px;height:102px}.recipient-kevin-feature p{font-size:12px}.recipient-briefing-actions{align-items:stretch;flex-direction:column}.recipient-briefing-actions .recipient-primary{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.recipient-scene{animation:none}}

@@ -14,6 +14,8 @@ import {
   reviewPlatformReport,
   reviewQuestionSuggestion,
   setCustomerAccountStatus,
+  loadPlatformBillingSettings,
+  savePlatformBillingSettings,
 } from './platformAdminApi'
 import './platformAdmin.css'
 
@@ -25,6 +27,7 @@ const ADMIN_TABS = [
   ['library', 'Question library'],
   ['reports', 'Reports'],
   ['settings', 'Settings'],
+  ['billing', 'Billing'],
 ]
 
 function formatDate(value) {
@@ -71,6 +74,7 @@ export default function PlatformAdmin() {
   const [questionForm, setQuestionForm] = useState({ id: '', prompt: '', category: 'communication', options: ['', '', '', ''], optionIds: [] })
   const [showQuestionForm, setShowQuestionForm] = useState(false)
   const [settingsDraft, setSettingsDraft] = useState({ allowRegistrations: true, maintenanceMode: false, platformNotice: '' })
+  const [billingDraft, setBillingDraft] = useState({ paymentsEnabled: false, slotPriceNaira: '0' })
 
   useEffect(() => {
     let active = true
@@ -95,6 +99,8 @@ export default function PlatformAdmin() {
       }
       setOverview(data)
       setSettingsDraft({ allowRegistrations: true, maintenanceMode: false, platformNotice: '', ...(data.settings || {}) })
+      const billing = await loadPlatformBillingSettings(session.access_token)
+      setBillingDraft({ paymentsEnabled: Boolean(billing.paymentsEnabled), slotPriceNaira: String(Number(billing.slotPriceKobo || 0) / 100) })
     } catch (reason) {
       setError(reason.message || 'Could not load platform data.')
     } finally {
@@ -184,6 +190,20 @@ export default function PlatformAdmin() {
   async function saveSettings(event) {
     event.preventDefault()
     await runAdminAction('platform-settings', (token) => savePlatformSettings(settingsDraft, token))
+  }
+
+  async function saveBilling(event) {
+    event.preventDefault()
+    const slotPriceKobo = Math.round(Number(billingDraft.slotPriceNaira) * 100)
+    if (!Number.isFinite(slotPriceKobo) || slotPriceKobo < 0 || (billingDraft.paymentsEnabled && slotPriceKobo <= 0)) {
+      setError('Enter a valid slot price greater than zero before enabling payments.')
+      return
+    }
+    if (billingDraft.paymentsEnabled && !window.confirm('Enable Paystack purchases? Confirm that the Paystack Edge Functions and webhook are deployed and tested first.')) return
+    await runAdminAction('platform-billing', (token) => savePlatformBillingSettings({
+      paymentsEnabled: billingDraft.paymentsEnabled,
+      slotPriceKobo,
+    }, token))
   }
 
   async function handleSignOut() {
@@ -300,6 +320,23 @@ export default function PlatformAdmin() {
               <label className="platform-admin-notice-field">Platform notice<textarea value={settingsDraft.platformNotice || ''} onChange={(event) => setSettingsDraft((current) => ({ ...current, platformNotice: event.target.value }))} maxLength={300} placeholder="Optional notice shown to customers." /></label>
               <button className="platform-button platform-button--small" type="submit" disabled={busyAction === 'platform-settings'}>Save platform settings</button>
             </form>
+          )}
+
+          {activeTab === 'billing' && overview && (
+            <section className="platform-admin-billing">
+              <div className="platform-admin-billing-intro">
+                <span className="platform-kicker">OPTIONAL CREATOR UPGRADES</span>
+                <h2>Additional launch slots</h2>
+                <p>Creators receive three permanent free launch slots. This controls the optional Paystack purchase flow for additional slots.</p>
+              </div>
+              <form className="platform-admin-settings" onSubmit={saveBilling}>
+                <label><span><strong>Enable Paystack purchases</strong><small>Keep this off until the checkout and webhook functions have been deployed and tested.</small></span><input type="checkbox" checked={billingDraft.paymentsEnabled} onChange={(event) => setBillingDraft((current) => ({ ...current, paymentsEnabled: event.target.checked }))} /></label>
+                <label className="platform-admin-billing-price"><span><strong>Price per additional slot (NGN)</strong><small>One purchase adds one permanent launch slot to the creator's account.</small></span><input type="number" min="0" step="1" value={billingDraft.slotPriceNaira} onChange={(event) => setBillingDraft((current) => ({ ...current, slotPriceNaira: event.target.value }))} /></label>
+                <p className="platform-admin-billing-status">{billingDraft.paymentsEnabled ? 'Paystack purchases are enabled.' : 'Payments are disabled. No checkout is available to creators.'}</p>
+                <button className="platform-button platform-button--small" type="submit" disabled={busyAction === 'platform-billing'}>{busyAction === 'platform-billing' ? 'Saving…' : 'Save billing settings'}</button>
+              </form>
+              <p className="platform-admin-billing-note">Security note: the secret key is stored only in Supabase Edge Function secrets. It must never be entered here or placed in Vercel frontend variables.</p>
+            </section>
           )}
 
           {activeTab === 'reports' && overview && (

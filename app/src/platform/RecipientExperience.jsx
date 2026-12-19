@@ -157,8 +157,8 @@ export default function RecipientExperience({ token }) {
       <section className={'recipient-card recipient-theme--' + theme}>
         {experience.coverImageUrl && <img className="recipient-cover" src={experience.coverImageUrl} alt="" />}
         <div className="recipient-people">
-          <div className="recipient-person">{experience.creatorImageUrl ? <img src={experience.creatorImageUrl} alt={experience.creatorName || 'Creator'} /> : <span>{(experience.creatorName || 'C').slice(0, 1).toUpperCase()}</span>}</div>
-          <div className="recipient-person">{experience.recipientImageUrl ? <img src={experience.recipientImageUrl} alt={experience.recipientName || 'Group'} /> : <span>{(experience.recipientName || 'G').slice(0, 1).toUpperCase()}</span>}</div>
+          <div className="recipient-person">{experience.creatorImageUrl ? <img src={experience.creatorImageUrl} alt={experience.creatorName || 'Creator'} /> : <span className="recipient-avatar-fallback" aria-label={`${experience.creatorName || 'Creator'} default avatar`}><b>{(experience.creatorName || 'C').slice(0, 1).toUpperCase()}</b><i aria-hidden="true">✦</i></span>}</div>
+          <div className="recipient-person">{experience.recipientImageUrl ? <img src={experience.recipientImageUrl} alt={experience.recipientName || 'Group'} /> : <span className="recipient-avatar-fallback" aria-label={`${experience.recipientName || 'Group'} default avatar`}><b>{(experience.recipientName || 'G').slice(0, 1).toUpperCase()}</b><i aria-hidden="true">✦</i></span>}</div>
         </div>
         <span className="recipient-eyebrow">KEVIN’S CASE ROOM · HOSTED INVESTIGATION</span>
         <h1>{experience.title}</h1>

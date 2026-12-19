@@ -112,8 +112,22 @@ function PlatformApp({ route }) {
       } catch {}
     }
 
+    const refreshExperienceCounts = async () => {
+      if (!isCloudDataConfigured || document.visibilityState === 'hidden') return
+      try {
+        const records = await loadCustomerExperiences(user.id, readSession())
+        if (active) setSavedDrafts(records)
+      } catch {}
+    }
+
     loadWorkspace()
-    return () => { active = false }
+    const refreshInterval = window.setInterval(refreshExperienceCounts, 60000)
+    window.addEventListener('focus', refreshExperienceCounts)
+    return () => {
+      active = false
+      window.clearInterval(refreshInterval)
+      window.removeEventListener('focus', refreshExperienceCounts)
+    }
   }, [user?.id])
 
   useEffect(() => {

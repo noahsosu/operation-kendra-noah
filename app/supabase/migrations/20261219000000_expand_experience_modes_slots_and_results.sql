@@ -528,3 +528,67 @@ grant execute on function public.get_public_experience(text) to anon, authentica
 
 revoke all on function public.get_customer_experience_results(uuid) from public, anon, authenticated;
 grant execute on function public.get_customer_experience_results(uuid) to authenticated;
+
+
+-- Storage objects follow {owner_id}/{experience_id}/{slot}.jpg. Once an
+-- experience is launched, its images are part of the immutable published
+-- snapshot and must not be replaceable or deletable by the creator.
+drop policy if exists "Owners upload experience images" on storage.objects;
+create policy "Owners upload draft experience images"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'experience-images'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and public.is_platform_email_verified()
+    and not public.is_platform_user_suspended()
+    and exists (
+      select 1 from public.experiences as experience
+      where experience.id::text = (storage.foldername(name))[2]
+        and experience.owner_id = auth.uid()
+        and experience.status = 'draft'
+    )
+  );
+
+drop policy if exists "Owners update experience images" on storage.objects;
+create policy "Owners update draft experience images"
+  on storage.objects for update to authenticated
+  using (
+    bucket_id = 'experience-images'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and public.is_platform_email_verified()
+    and not public.is_platform_user_suspended()
+    and exists (
+      select 1 from public.experiences as experience
+      where experience.id::text = (storage.foldername(name))[2]
+        and experience.owner_id = auth.uid()
+        and experience.status = 'draft'
+    )
+  )
+  with check (
+    bucket_id = 'experience-images'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and public.is_platform_email_verified()
+    and not public.is_platform_user_suspended()
+    and exists (
+      select 1 from public.experiences as experience
+      where experience.id::text = (storage.foldername(name))[2]
+        and experience.owner_id = auth.uid()
+        and experience.status = 'draft'
+    )
+  );
+
+drop policy if exists "Owners delete experience images" on storage.objects;
+create policy "Owners delete draft experience images"
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id = 'experience-images'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and public.is_platform_email_verified()
+    and not public.is_platform_user_suspended()
+    and exists (
+      select 1 from public.experiences as experience
+      where experience.id::text = (storage.foldername(name))[2]
+        and experience.owner_id = auth.uid()
+        and experience.status = 'draft'
+    )
+  );

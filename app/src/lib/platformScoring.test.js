@@ -5,6 +5,7 @@ import {
   compareExperienceAnswers,
   EXPERIENCE_SCORING_NOTES,
   LIBRARY_COMPATIBILITY_MATRICES,
+  snapshotQuestionScoring,
 } from './platformScoring'
 
 const questions = QUESTION_LIBRARY.slice(0, 12)
@@ -49,6 +50,32 @@ describe('platform experience scoring', () => {
     expect(result.totalQuestionCount).toBe(3)
     expect(result.comparisons.map((row) => row.questionId)).toEqual(['q2', 'q15', 'q24'])
     expect(result.rawScore).toBe(100)
+  })
+
+  it('stores a symmetric scoring matrix in every published question snapshot', () => {
+    const snapshots = QUESTION_LIBRARY.map(snapshotQuestionScoring)
+    expect(snapshots).toHaveLength(30)
+    for (const question of snapshots) {
+      expect(question.compatibilityMatrix).toHaveLength(4)
+      question.compatibilityMatrix.forEach((row, rowIndex) => {
+        expect(row).toHaveLength(4)
+        row.forEach((score, columnIndex) => {
+          expect(score).toBe(question.compatibilityMatrix[columnIndex][rowIndex])
+        })
+      })
+    }
+  })
+
+  it('snapshots custom comparison styles and provides a safe default for new library questions', () => {
+    const custom = {
+      id: 'custom-snapshot', category: 'custom', isCustom: true, comparisonStyle: 'exact',
+      prompt: 'A custom question',
+      options: ['A', 'B', 'C', 'D'].map((text, index) => ({ id: String(index), text })),
+    }
+    const snapshot = snapshotQuestionScoring(custom)
+    expect(snapshot.compatibilityMatrix[0][1]).toBe(0)
+    const newShared = { ...custom, id: 'new-shared', category: 'communication', isCustom: false, comparisonStyle: undefined }
+    expect(snapshotQuestionScoring(newShared).compatibilityMatrix[0][1]).toBe(0.55)
   })
 
   it('supports custom questions with four options and a comparison style', () => {

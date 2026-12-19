@@ -2,12 +2,12 @@ name: App quality checks
 
 on:
   pull_request:
-    branches: [main, platform/original-platform-build]
+    branches: [main]
     paths:
       - 'app/**'
       - '.github/workflows/ci.yml'
   push:
-    branches: [main]
+    branches: [main, platform/original-platform-build]
     paths:
       - 'app/**'
       - '.github/workflows/ci.yml'

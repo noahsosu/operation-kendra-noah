@@ -168,6 +168,8 @@ export default function ExperienceResults({ experienceId }) {
   const responses = Array.isArray(data.responses) ? data.responses : []
   const groupScores = responses.map((response) => compareExperienceAnswers({ questions: experience.questions || [], answersA: response.answers || {}, answersB: experience.creatorAnswers || {} }).rawScore)
   const groupSummary = calculateGroupCompatibility(groupScores)
+  const overallScore = experience.experienceMode === 'group' ? groupSummary.rawScore : (groupScores[0] ?? null)
+  const kevinOverview = getKevinResultCommentary(overallScore)
 
   async function toggleParticipation() {
     setParticipationBusy(true)
@@ -212,6 +214,7 @@ export default function ExperienceResults({ experienceId }) {
         <h1>{experience.title}</h1>
         <p className="dashboard-intro">Review completed responses and compare each person with your answers.</p>
         <p className="result-score-disclaimer">The comparison is a playful reflection of selected answers, not a scientific compatibility test or a prediction about a relationship.</p>
+        <div className="results-kevin-host"><img src="/assets/kevin/Kevin/Expression/Kevin_Thinking.webp" alt="Kevin reviewing the case" /><div><span>KEVIN’S REVIEW</span><p>{kevinOverview.line}</p></div></div>
 
         <div className="result-export-toolbar">
           <button className="platform-button platform-button--small" type="button" onClick={() => window.print()}>Save as PDF</button>

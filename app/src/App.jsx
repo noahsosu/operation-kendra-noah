@@ -58,7 +58,7 @@ function App() {
 
   // The public platform and the standalone demonstration use separate hostnames.
   const hostname = window.location.hostname.toLowerCase()
-  const isPublicPlatformHost = ['connection3.vercel.app', 'connectiontheory.vercel.app'].includes(hostname)
+  const isPublicPlatformHost = ['connection3.vercel.app', 'connectiontheory.vercel.app', 'connection-theory.vercel.app'].includes(hostname)
     || hostname.startsWith('connection-theory-')
   if (isPublicPlatformHost && path === '/') return <PlatformApp route="/platform" />
 

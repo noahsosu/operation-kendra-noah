@@ -63,6 +63,7 @@ export function mapExperienceRow(row) {
     publicToken: row.public_token,
     experienceMode: row.experience_mode || 'individual',
     participationOpen: row.participation_open !== false,
+    responseCount: Array.isArray(row.recipient_responses) ? Number(row.recipient_responses[0]?.count || 0) : 0,
     publishedAt: row.published_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -92,7 +93,7 @@ export function mapExperienceRow(row) {
 export async function loadCustomerExperiences(userId, session) {
   requireCloudConfig()
   const query = new URLSearchParams({
-    select: '*',
+    select: '*,recipient_responses(count)',
     owner_id: `eq.${userId}`,
     order: 'updated_at.desc',
   })

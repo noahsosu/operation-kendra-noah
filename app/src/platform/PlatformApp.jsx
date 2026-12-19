@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionLibrary'
+import { snapshotQuestionScoring } from '../lib/platformScoring'
 import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, requestPasswordReset, completePasswordRecovery, updateAccountPassword, updateAccountName } from '../lib/platformAuth'
 import ExperienceImageFields from './ExperienceImageFields'
 import CreatorAnswerFields from './CreatorAnswerFields'

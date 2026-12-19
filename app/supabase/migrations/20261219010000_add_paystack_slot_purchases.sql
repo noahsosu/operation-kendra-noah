@@ -186,7 +186,7 @@ language plpgsql
 immutable
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_row integer;
   v_column integer;
@@ -224,14 +224,14 @@ begin
 
   return true;
 end;
-$;
+$$;
 
 create or replace function public.enforce_experience_scoring_snapshot()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_question jsonb;
 begin
@@ -246,7 +246,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.is_valid_compatibility_matrix(jsonb) from public, anon, authenticated;
 revoke all on function public.enforce_experience_scoring_snapshot() from public, anon, authenticated;

@@ -60,9 +60,9 @@ The standalone platform uses additional tables, storage and protected RPC functi
 1. Open the existing Supabase project (project ID `zanaobwoqanixvxpjskp`). Its dashboard name can be changed to **Connection Theory** without changing its project ID or database.
 2. Open **SQL Editor**.
 3. Do not run `migrations/20261211000000_create_response_storage.sql`; the original tables and policies are already present in this project.
-4. After the standalone migration has completed its final review and you have approved applying it, run the complete contents of:
-   `migrations/20261211010000_create_standalone_platform.sql`.
-5. Run `tests/standalone_platform_smoke.sql` in SQL Editor to verify the new tables, RLS flags, RPC functions and image bucket.
+4. After the standalone migration has completed its final review and you have approved applying it, run the complete contents of `migrations/20261211010000_create_standalone_platform.sql`.
+5. Then run `migrations/20261219000000_expand_experience_modes_slots_and_results.sql` in the same SQL Editor. This second additive migration adds individual/group modes, named responses, verified-email enforcement, permanent launch slots, participation controls and future billing flags.
+6. Run `tests/standalone_platform_smoke.sql` in SQL Editor to verify both migrations, the new tables, RLS flags, RPC functions and image bucket.
 6. Confirm the new tables exist:
    - `experiences`
    - `recipient_responses`
@@ -71,6 +71,8 @@ The standalone platform uses additional tables, storage and protected RPC functi
    - `platform_reports`
    - `platform_settings`
    - `platform_user_controls`
+   - `platform_slot_credit_grants`
+   - `platform_billing_settings`
 
 The migration also creates the public `experience-images` storage bucket, ownership policies, Row Level Security policies and RPC functions used by the customer, recipient and administrator interfaces.
 

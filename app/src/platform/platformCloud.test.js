@@ -8,6 +8,7 @@ describe('cloud experience row mapping', () => {
       title: 'A small story',
       status: 'published',
       public_token: 'abc123',
+      recipient_responses: [{ count: 3 }],
       created_at: '2026-12-11T10:00:00Z',
       updated_at: '2026-12-11T11:00:00Z',
       creator_name: 'Alex',
@@ -26,6 +27,7 @@ describe('cloud experience row mapping', () => {
     const record = mapExperienceRow(row)
     expect(record.status).toBe('published')
     expect(record.publicToken).toBe('abc123')
+    expect(record.responseCount).toBe(3)
     expect(record.data.creatorName).toBe('Alex')
     expect(record.data.otherName).toBe('Sam')
     expect(record.data.selectedIds).toEqual(['q1'])
@@ -45,5 +47,6 @@ describe('cloud experience row mapping', () => {
       draft_data: {},
     })
     expect(record.data.selectedIds).toEqual(['q8'])
+    expect(record.responseCount).toBe(0)
   })
 })

@@ -50,7 +50,8 @@ export async function registerAccount({ name, email, password }) {
   const data = await authRequest('signup', {
     body: { email: email.trim().toLowerCase(), password, data: { full_name: name.trim() } },
   })
-  if (data.access_token) saveSession(data)
+  if (data.access_token && data.user?.email_confirmed_at) saveSession(data)
+  else if (data.access_token) data.access_token = null
   return data
 }
 
@@ -59,6 +60,7 @@ export async function loginAccount({ email, password }) {
     body: { email: email.trim().toLowerCase(), password },
   })
   if (!data.access_token || !data.user) throw new Error('Supabase did not return a valid account session.')
+  if (!data.user.email_confirmed_at) throw new Error('Please verify your email address before signing in. Check your inbox for the confirmation link.')
   saveSession(data)
   return data
 }
@@ -81,6 +83,7 @@ export async function getCurrentUser(session = readSession()) {
   if (!session?.access_token) return null
   try {
     const data = await authRequest('user', { method: 'GET', token: session.access_token })
+    if (!data.email_confirmed_at) { clearSession(); return null }
     return data
   } catch {
     if (session.expires_at && session.expires_at < Date.now()) {

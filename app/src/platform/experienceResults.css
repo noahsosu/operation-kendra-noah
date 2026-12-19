@@ -43,3 +43,34 @@
 @media(max-width:600px){.result-category-list{grid-template-columns:1fr}}
 
 .result-score-disclaimer{max-width:720px;margin:10px 0 22px;color:var(--p-muted);font-size:10px;line-height:1.7}
+
+.group-results-summary,.experience-participation-control{margin:22px 0;padding:22px;background:#fff;border:1px solid var(--p-line)}
+.group-results-summary>strong{display:block;margin:8px 0;font:500 clamp(42px,7vw,64px) var(--p-serif);color:var(--p-rose-dark)}
+.group-results-summary p,.experience-participation-control p{font-size:11px;line-height:1.7;color:var(--p-muted);margin:6px 0 0}
+.experience-participation-control{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.experience-participation-control strong{font:500 19px var(--p-serif)}
+@media(max-width:600px){.experience-participation-control{align-items:flex-start;flex-direction:column}}
+
+
+.result-export-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:24px 0}
+.result-export-settings{position:relative}
+.result-export-settings summary{cursor:pointer;color:var(--p-rose-dark);font-size:10px;font-weight:700;padding:10px 2px}
+.result-export-options{display:grid;gap:10px;min-width:235px;margin-top:8px;padding:16px;background:#fff;border:1px solid var(--p-line);box-shadow:0 12px 30px #39252212}
+.result-export-options label{display:flex;align-items:center;gap:9px;font-size:10px;color:var(--p-ink)}
+.result-export-options input{accent-color:var(--p-rose)}
+.result-card-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:12px}
+.result-image-action{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.result-export-error{font-size:10px;color:#a83232}
+.group-results-summary .platform-button{margin-top:12px}
+@media(max-width:600px){.result-card-actions{align-items:flex-start;flex-direction:column}.result-export-toolbar{align-items:flex-start;flex-direction:column}}
+@media print{
+  body,.results-page-shell{background:#fff!important}
+  .results-page-topbar,.result-export-toolbar,.experience-participation-control,
+  .result-card-actions,.result-export-error,.results-page-content>a{display:none!important}
+  .results-page-content{max-width:none;padding:0;margin:0}
+  .result-response-card,.group-results-summary{break-inside:avoid;box-shadow:none;border:1px solid #ddd}
+  .result-detail-list{display:block!important}
+  .result-score-disclaimer{display:block}
+}
+
+.result-detail-list.is-collapsed{display:none}

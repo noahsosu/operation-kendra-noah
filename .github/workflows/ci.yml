@@ -7,7 +7,7 @@ on:
       - 'app/**'
       - '.github/workflows/ci.yml'
   push:
-    branches: [main]
+    branches: [main, platform/original-platform-build]
     paths:
       - 'app/**'
       - '.github/workflows/ci.yml'

@@ -26,18 +26,18 @@ describe('public recipient Supabase API', () => {
     expect(JSON.parse(options.body)).toEqual({ p_public_token: 'public-token-123' })
   })
 
-  it('submits answers and an optional final response through the public RPC', async () => {
+  it('submits the respondent name and answers through the public experience RPC', async () => {
     fetch.mockResolvedValue({ ok: true, json: async () => ({ success: true }) })
     const api = await import('./recipientExperienceApi')
     const answers = { q1: 'q1-a' }
-    await api.submitPublicExperienceResponse('public-token-123', answers, 'not_ready')
+    await api.submitPublicExperienceResponse('public-token-123', 'Noah', answers)
 
     const [url, options] = fetch.mock.calls[0]
-    expect(url).toContain('/rest/v1/rpc/submit_recipient_response')
+    expect(url).toContain('/rest/v1/rpc/submit_experience_response')
     expect(JSON.parse(options.body)).toEqual({
       p_public_token: 'public-token-123',
+      p_respondent_name: 'Noah',
       p_answers: answers,
-      p_final_response: 'not_ready',
     })
     expect(options.headers.Authorization).toBeUndefined()
   })

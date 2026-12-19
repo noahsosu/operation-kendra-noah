@@ -3,12 +3,12 @@ import { QUESTION_LIBRARY, QUESTION_LIBRARY_CATEGORIES } from '../data/questionL
 import { getCurrentUser, isAuthConfigured, loginAccount, logoutAccount, readSession, registerAccount, updateAccountName } from '../lib/platformAuth'
 import ExperienceImageFields from './ExperienceImageFields'
 import CreatorAnswerFields from './CreatorAnswerFields'
-import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, createPlatformReport, getPublicPlatformSettings } from './platformCloud'
+import { deleteCustomerExperience, isCloudDataConfigured, loadCustomerExperiences, loadSharedQuestionLibrary, publishCustomerExperience, saveCustomerExperience, submitQuestionSuggestion, createPlatformReport, getPublicPlatformSettings, loadCreatorSlotStatus } from './platformCloud'
 import './platform.css'
 
-const STORAGE_KEY = 'connection-platform-prototype'
 const EMPTY_DRAFT = {
-  title: 'Our little story',
+  title: 'Our connection story',
+  experienceMode: 'individual',
   creatorName: '',
   otherName: '',
   direction: 'I am asking someone',
@@ -35,7 +35,6 @@ function ConnectionMark() {
 
 function PlatformApp({ route }) {
   const [draft, setDraft] = useState(EMPTY_DRAFT)
-  const [draftOwnerId, setDraftOwnerId] = useState(null)
   const [draftId, setDraftId] = useState(() => new URLSearchParams(window.location.search).get('id'))
   const requestedDraftIdRef = useRef(draftId)
   const [savedDrafts, setSavedDrafts] = useState([])
@@ -44,6 +43,9 @@ function PlatformApp({ route }) {
   const [showCustomForm, setShowCustomForm] = useState(false)
   const [customPrompt, setCustomPrompt] = useState('')
   const [customOptions, setCustomOptions] = useState(['', '', '', ''])
+  const [customComparisonStyle, setCustomComparisonStyle] = useState('similar')
+  const [editingCustomQuestionId, setEditingCustomQuestionId] = useState(null)
+  const [slotStatus, setSlotStatus] = useState(null)
   const [savedNotice, setSavedNotice] = useState(false)
   const [accountNotice, setAccountNotice] = useState('')
   const [accountError, setAccountError] = useState('')
@@ -53,7 +55,6 @@ function PlatformApp({ route }) {
   const [settingsName, setSettingsName] = useState('')
   const [settingsNotice, setSettingsNotice] = useState('')
   const [draftError, setDraftError] = useState('')
-  const [storageError, setStorageError] = useState('')
   const [sharedQuestions, setSharedQuestions] = useState(QUESTION_LIBRARY)
   const [cloudReady, setCloudReady] = useState(false)
   const [publishedLink, setPublishedLink] = useState('')
@@ -71,66 +72,63 @@ function PlatformApp({ route }) {
   const [reportBusy, setReportBusy] = useState(false)
 
   useEffect(() => {
-    if (!user?.id) return
-    const key = `${STORAGE_KEY}:experiences:${user.id}`
-    let localRecords = []
-    try {
-      const parsed = JSON.parse(localStorage.getItem(key) || '[]')
-      if (Array.isArray(parsed)) localRecords = parsed
-    } catch { localRecords = [] }
-    setSavedDrafts(localRecords)
-    const requestedDraftId = requestedDraftIdRef.current
-    const localRequested = localRecords.find((item) => item.id === requestedDraftId)
-    if (localRequested?.status === 'published') {
-      window.location.replace('/dashboard')
-      return
-    }
-    setDraft(localRequested ? localRequested.data : EMPTY_DRAFT)
-    setDraftId(localRequested?.id || null)
-    setDraftOwnerId(user.id)
-
+    if (!user?.id) return undefined
     let active = true
-    if (isCloudDataConfigured) {
-      loadCustomerExperiences(user.id, readSession())
-        .then((records) => {
-          if (!active) return
-          const mergedRecords = [...records, ...localRecords.filter((local) => !records.some((cloud) => cloud.id === local.id))]
-          setSavedDrafts(mergedRecords)
-          const requested = mergedRecords.find((item) => item.id === requestedDraftId)
-          if (requested?.status === 'published') {
-            window.location.replace('/dashboard')
-            return
-          }
-          if (requested) {
-            setDraft(requested.data)
-            setDraftId(requested.id)
-          } else if (requestedDraftId && !localRequested) {
-            setDraft(EMPTY_DRAFT)
-            setDraftId(null)
-          }
-          setCloudReady(true)
-        })
-        .catch(() => {
-          if (active) setAccountNotice('Cloud database setup is not complete yet. Your drafts are being kept in this browser for now.')
-        })
-    }
-    loadSharedQuestionLibrary()
-      .then((questions) => {
-        if (active && questions.length) setSharedQuestions(questions)
-      })
-      .catch(() => {})
-    return () => { active = false }
-  }, [user?.id])
+    const requestedDraftId = requestedDraftIdRef.current
 
-  useEffect(() => {
-    if (!user?.id || draftOwnerId !== user.id) return
-    try {
-      localStorage.setItem(`${STORAGE_KEY}:experiences:${user.id}`, JSON.stringify(savedDrafts))
-      setStorageError('')
-    } catch {
-      setStorageError('This browser is running low on draft storage. Remove unused images or drafts, then try saving again.')
+    async function loadWorkspace() {
+      if (!isCloudDataConfigured) {
+        setSavedDrafts([])
+        setCloudReady(false)
+        setAccountNotice('The platform database is not connected yet. Drafts and experiences will be saved to your account once Supabase is configured.')
+        return
+      }
+      try {
+        const records = await loadCustomerExperiences(user.id, readSession())
+        if (!active) return
+        setSavedDrafts(records)
+        const requested = records.find((item) => item.id === requestedDraftId)
+        if (requested?.status === 'published') {
+          window.location.replace('/dashboard')
+          return
+        }
+        setDraft(requested ? requested.data : EMPTY_DRAFT)
+        setDraftId(requested?.id || null)
+        setCloudReady(true)
+      } catch (error) {
+        if (active) {
+          setSavedDrafts([])
+          setCloudReady(false)
+          setAccountNotice(error.message || 'Your cloud workspace could not be loaded. Please try again.')
+        }
+      }
+      try {
+        const status = await loadCreatorSlotStatus(readSession())
+        if (active) setSlotStatus(status)
+      } catch {}
+      try {
+        const questions = await loadSharedQuestionLibrary()
+        if (active && questions.length) setSharedQuestions(questions)
+      } catch {}
     }
-  }, [savedDrafts, draftOwnerId, user?.id])
+
+    const refreshExperienceCounts = async () => {
+      if (!isCloudDataConfigured || document.visibilityState === 'hidden') return
+      try {
+        const records = await loadCustomerExperiences(user.id, readSession())
+        if (active) setSavedDrafts(records)
+      } catch {}
+    }
+
+    loadWorkspace()
+    const refreshInterval = window.setInterval(refreshExperienceCounts, 60000)
+    window.addEventListener('focus', refreshExperienceCounts)
+    return () => {
+      active = false
+      window.clearInterval(refreshInterval)
+      window.removeEventListener('focus', refreshExperienceCounts)
+    }
+  }, [user?.id])
 
   useEffect(() => {
     if (!['/register', '/platform'].includes(route)) return undefined
@@ -194,8 +192,8 @@ function PlatformApp({ route }) {
     setSuggestionNotice('')
     const prompt = suggestionPrompt.trim()
     const options = suggestionOptions.map((text) => text.trim()).filter(Boolean)
-    if (!prompt || options.length < 2) {
-      setSuggestionNotice('Add a question and at least two answer options.')
+    if (!prompt || options.length !== 4 || options.some((option) => !option)) {
+      setSuggestionNotice('Add a question and all four answer options.')
       return
     }
     setSuggestionBusy(true)
@@ -264,74 +262,75 @@ function PlatformApp({ route }) {
   function saveCustomQuestion(event) {
     event.preventDefault()
     const prompt = customPrompt.trim()
-    const options = customOptions.map((text) => text.trim()).filter(Boolean)
-    if (!prompt || options.length < 2) return
-    const id = `custom-${Date.now()}`
+    const options = customOptions.map((text) => text.trim())
+    if (!prompt || options.length !== 4 || options.some((text) => !text)) return
+    const id = editingCustomQuestionId || `custom-${Date.now()}`
     const question = {
       id,
       category: 'custom',
       isCustom: true,
       prompt,
       measures: 'Creator-written question.',
-      options: options.map((text, index) => ({ id: `${id}-${index + 1}`, text })),
+      comparisonStyle: customComparisonStyle,
+      options: options.map((text, index) => ({ id: editingCustomQuestionId ? (draft.customQuestions.find((item) => item.id === id)?.options?.[index]?.id || `${id}-${index + 1}`) : `${id}-${index + 1}`, text })),
     }
     setDraft((current) => ({
       ...current,
-      customQuestions: [...current.customQuestions, question],
-      selectedIds: [...current.selectedIds, id],
+      customQuestions: editingCustomQuestionId
+        ? current.customQuestions.map((item) => item.id === id ? question : item)
+        : [...current.customQuestions, question],
+      selectedIds: current.selectedIds.includes(id) ? current.selectedIds : [...current.selectedIds, id],
     }))
     setCustomPrompt('')
     setCustomOptions(['', '', '', ''])
+    setCustomComparisonStyle('similar')
+    setEditingCustomQuestionId(null)
     setShowCustomForm(false)
   }
 
+  function editCustomQuestion(question) {
+    setEditingCustomQuestionId(question.id)
+    setCustomPrompt(question.prompt)
+    setCustomOptions(question.options.map((option) => option.text))
+    setCustomComparisonStyle(question.comparisonStyle || 'similar')
+    setShowCustomForm(true)
+  }
+
   async function saveDraft() {
-    const previousId = draftId
+    if (!isCloudDataConfigured || !user?.id) {
+      setDraftError('Your account database is not connected yet. Please try again after the platform setup is complete.')
+      return null
+    }
     if (savedDrafts.some((item) => item.id === draftId && item.status === 'published')) {
-      setDraftError('Published experiences are locked. Duplicate the experience to make changes.')
+      setDraftError('Launched experiences are locked. Create a new draft to make another experience.')
       return null
     }
     if (!draft.title.trim()) { setDraftError('Give your experience a title before saving.'); return null }
-    if (!draft.selectedIds.length) { setDraftError('Select at least one question before saving.'); return null }
-    let record = null
-    let preservePrevious = false
-    let id = draftId || `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
-    if (isCloudDataConfigured && user?.id) {
-      try {
-        record = await saveCustomerExperience({
-          id: draftId,
-          userId: user.id,
-          draft: { ...draft, images: draft.images || {}, creatorAnswers: draft.creatorAnswers || {} },
-          questions: selectedQuestions,
-          session: readSession(),
-        })
-        id = record.id
-        setDraft(record.data)
-        setCloudReady(true)
-        setAccountNotice('Draft saved to your account.')
-      } catch (error) {
-        // Keep failed edits to an existing cloud draft as a separate local
-        // copy. Otherwise the cloud version would win during the next merge.
-        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(previousId || '')) {
-          id = `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
-          preservePrevious = true
-        }
-        setAccountNotice(`Cloud sync is not ready yet. This draft was saved in this browser instead. ${error.message || ''}`)
-      }
+    if (draft.selectedIds.length < 5) { setDraftError('Choose at least five questions before saving.'); return null }
+
+    try {
+      const record = await saveCustomerExperience({
+        id: draftId,
+        userId: user.id,
+        draft: { ...draft, images: draft.images || {}, creatorAnswers: draft.creatorAnswers || {} },
+        questions: selectedQuestions,
+        session: readSession(),
+      })
+      setSavedDrafts((items) => [record, ...items.filter((item) => item.id !== record.id)])
+      setDraft(record.data)
+      setDraftId(record.id)
+      setCloudReady(true)
+      setAccountNotice('Draft saved to your account.')
+      setPublishedLink('')
+      setDraftError('')
+      setSavedNotice(true)
+      window.history.replaceState({}, '', '/create?id=' + encodeURIComponent(record.id))
+      window.setTimeout(() => setSavedNotice(false), 2400)
+      return record.id
+    } catch (error) {
+      setDraftError(error.message || 'Could not save this draft to your account. Please try again.')
+      return null
     }
-    if (!record) {
-      const now = new Date().toISOString()
-      const existing = savedDrafts.find((item) => item.id === id)
-      record = { id, title: draft.title.trim(), data: draft, status: 'draft', updatedAt: now, createdAt: existing?.createdAt || now }
-    }
-    setSavedDrafts((items) => [record, ...items.filter((item) => item.id !== id && (preservePrevious || item.id !== previousId))])
-    setDraftId(id)
-    setPublishedLink('')
-    setDraftError('')
-    setSavedNotice(true)
-    window.history.replaceState({}, '', `/create?id=${encodeURIComponent(id)}`)
-    window.setTimeout(() => setSavedNotice(false), 2400)
-    return id
   }
 
   function openNewExperience() {
@@ -340,28 +339,6 @@ function PlatformApp({ route }) {
     window.location.assign('/create')
   }
 
-  async function duplicateExperience(record) {
-    const now = new Date().toISOString()
-    const title = `${record.title} (copy)`
-    const copy = { ...record, id: `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, status: 'draft', publicToken: null, data: { ...record.data, title }, createdAt: now, updatedAt: now }
-    if (cloudReady && user?.id) {
-      try {
-        const questionPool = [...new Map([...sharedQuestions, ...(record.data.questionSnapshots || []), ...(record.data.customQuestions || [])].map((question) => [question.id, question])).values()]
-        const cloudCopy = await saveCustomerExperience({
-          id: null,
-          userId: user.id,
-          draft: copy.data,
-          questions: questionPool.filter((question) => copy.data.selectedIds.includes(question.id)),
-          session: readSession(),
-        })
-        setSavedDrafts((items) => [cloudCopy, ...items])
-        return
-      } catch (error) {
-        setAccountNotice(`The copy was saved locally because cloud duplication failed. ${error.message || ''}`)
-      }
-    }
-    setSavedDrafts((items) => [copy, ...items])
-  }
   async function deleteExperience(id) {
     try {
       if (isCloudDataConfigured && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
@@ -381,6 +358,12 @@ function PlatformApp({ route }) {
       setDraftError('Publishing requires the Supabase database setup from M10.')
       return
     }
+    if (!draft.creatorName.trim() || !draft.otherName.trim()) {
+      setDraftError(draft.experienceMode === 'group'
+        ? 'Add your name and the group name before launching.'
+        : 'Add your name and the other person’s name before launching.')
+      return
+    }
     const unanswered = selectedQuestions.filter((question) => !draft.creatorAnswers?.[question.id])
     if (unanswered.length) {
       setDraftError(`Answer all ${unanswered.length} remaining questions before publishing.`)
@@ -396,6 +379,7 @@ function PlatformApp({ route }) {
       const link = `${window.location.origin}/experience/${published.publicToken}`
       setPublishedLink(link)
       setSavedDrafts((items) => items.map((item) => item.id === id ? { ...item, status: 'published', publicToken: published.publicToken } : item))
+      loadCreatorSlotStatus(readSession()).then(setSlotStatus).catch(() => {})
       setAccountNotice('Your experience is published. Share the recipient link.')
     } catch (error) {
       setDraftError(error.message || 'Could not publish this experience.')
@@ -422,11 +406,11 @@ function PlatformApp({ route }) {
         <section className="platform-hero">
           <span className="platform-kicker">A little more personal</span>
           <h1>Make a moment<br /><em>worth remembering.</em></h1>
-          <p>Create a thoughtful, playful experience for someone you want to know better. Personalise the questions, make it yours, then share one simple link.</p>
+          <p>Create a playful compatibility experience for a friend, partner or group. Choose your questions, make it yours, then share one simple link.</p>
           <div className="platform-hero-actions"><a className="platform-button" href="/register">Create your experience <span>→</span></a><a className="platform-text-link" href="/dashboard">Explore the dashboard</a></div>
           <div className="platform-preview"><div className="preview-top"><span>YOUR LITTLE EXPERIENCE</span><span>01 / 12</span></div><div className="preview-card"><span className="preview-heart">♡</span><h2>Let's get to know<br />each other.</h2><p>A few questions, a little curiosity, and no pressure.</p><div className="preview-options"><span>Talk it through</span><span>Take a little time</span><span>Keep it light</span></div></div></div>
         </section>
-        <section className="platform-benefits"><div><span>01</span><h3>Make it yours</h3><p>Names, images, colours and a message that sounds like you.</p></div><div><span>02</span><h3>Choose the questions</h3><p>Start with 12, add from the library, or write your own.</p></div><div><span>03</span><h3>Share a private link</h3><p>The other person can take part without creating an account.</p></div></section>
+        <section className="platform-benefits"><div><span>01</span><h3>Make it yours</h3><p>Names, images, colours and a message that sounds like you.</p></div><div><span>02</span><h3>Choose the questions</h3><p>Start with 12, choose from 30, or write your own.</p></div><div><span>03</span><h3>Share a private link</h3><p>The other person can take part without creating an account.</p></div></section>
         <footer className="platform-footer">Some connections are worth investigating.</footer>
       </main>
     )
@@ -477,11 +461,15 @@ function PlatformApp({ route }) {
             <a href="/dashboard" className="back-link">← Dashboard</a>
             <span className="platform-kicker">THE EXPERIENCE BUILDER</span>
             <h1>Start with the<br /><em>little details.</em></h1>
-            <p className="builder-intro">You can change everything later. Let's get the basics in place first.</p>
+            <p className="builder-intro">Choose who the experience is for, add your details, then build your question set.</p>
+            <div className="builder-kevin-note">
+              <img src="/assets/kevin/Kevin/Expression/Kevin_Thinking.webp" alt="Kevin" />
+              <div><span>KEVIN’S NOTE</span><p>Pick questions that reveal something real. A thoughtful set beats a long, random one. I should know. I investigate these things.</p></div>
+            </div>
             <div className="builder-card">
               <label>What should we call this experience?<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} maxLength={120} placeholder="e.g. A little getting-to-know-you" /></label>
-              <div className="builder-fields"><label>Your name<input value={draft.creatorName} onChange={(event) => setDraft({ ...draft, creatorName: event.target.value })} maxLength={80} placeholder="Your name" /></label><label>Their name<input value={draft.otherName} onChange={(event) => setDraft({ ...draft, otherName: event.target.value })} maxLength={80} placeholder="Their name" /></label></div>
-              <label>Which best describes this experience?<select value={draft.direction} onChange={(event) => setDraft({ ...draft, direction: event.target.value })}><option>I am asking someone</option><option>Someone is asking me</option><option>We are creating this together</option></select></label>
+              <fieldset className="experience-mode-picker"><legend>Who will take part?</legend><label><input type="radio" name="experienceMode" checked={(draft.experienceMode || 'individual') === 'individual'} onChange={() => setDraft({ ...draft, experienceMode: 'individual' })} /> Individual <small>One person completes this experience.</small></label><label><input type="radio" name="experienceMode" checked={draft.experienceMode === 'group'} onChange={() => setDraft({ ...draft, experienceMode: 'group' })} /> Group <small>Share one link with as many people as you like.</small></label></fieldset>
+              <div className="builder-fields"><label>Your name<input value={draft.creatorName} onChange={(event) => setDraft({ ...draft, creatorName: event.target.value })} maxLength={80} placeholder="Your name" /></label><label>{draft.experienceMode === 'group' ? 'Group name' : 'Other person’s name'}<input value={draft.otherName} onChange={(event) => setDraft({ ...draft, otherName: event.target.value })} maxLength={80} placeholder={draft.experienceMode === 'group' ? 'e.g. The Inner Circle' : 'Their name'} /></label></div>
               <label>Opening message<textarea value={draft.welcomeMessage} onChange={(event) => setDraft({ ...draft, welcomeMessage: event.target.value })} maxLength={280} rows={3} placeholder="A short note before the questions begin." /></label>
               <label>Closing message<textarea value={draft.closingMessage} onChange={(event) => setDraft({ ...draft, closingMessage: event.target.value })} maxLength={280} rows={2} placeholder="A thank-you message after the questions." /></label>
               <div className="theme-picker"><span className="theme-label">Choose a starting theme</span><div className="theme-options">
@@ -493,6 +481,7 @@ function PlatformApp({ route }) {
             <ExperienceImageFields
               images={draft.images || {}}
               onChange={(images) => setDraft((current) => ({ ...current, images }))}
+              experienceMode={draft.experienceMode || 'individual'}
             />
             {draftError && <p className="account-notice account-error" role="alert">{draftError}</p>}
             <div className="question-builder-heading"><div><span className="platform-kicker">THE QUESTION SET</span><h2>Choose what feels right.</h2><p>We've selected the original 12 to get you started. Add or remove any question.</p></div><div className="selected-counter"><strong>{draft.selectedIds.length}</strong><span>selected</span></div></div>
@@ -512,15 +501,15 @@ function PlatformApp({ route }) {
                 </section>
               })}
             </div>
-            {draft.customQuestions.length > 0 && <section className="custom-saved"><span className="platform-kicker">YOUR PRIVATE QUESTIONS</span>{draft.customQuestions.map((question) => <div className="private-question" key={question.id}><label><input type="checkbox" checked={draft.selectedIds.includes(question.id)} onChange={() => toggleQuestion(question.id)} /><strong>{question.prompt}</strong></label><button onClick={() => setDraft({ ...draft, customQuestions: draft.customQuestions.filter((item) => item.id !== question.id), selectedIds: draft.selectedIds.filter((id) => id !== question.id) })}>Remove</button></div>)}</section>}
-            <button className="custom-question-cta" onClick={() => setShowCustomForm(!showCustomForm)}><span>＋</span><span><strong>Write your own question</strong><small>Only you can see and reuse your custom questions.</small></span><span>{showCustomForm ? '−' : '→'}</span></button>
-            {showCustomForm && <form className="custom-question-form" onSubmit={saveCustomQuestion}><label>Your question<textarea value={customPrompt} onChange={(event) => setCustomPrompt(event.target.value)} maxLength={240} placeholder="What would you like to ask?" required /></label><div className="custom-options-grid">{customOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setCustomOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Answer option ${index + 1}`} /></label>)}</div><p className="form-hint">Add at least two answer options. You can leave the other fields empty.</p><button className="platform-button" type="submit">Add to my questions</button></form>}
+            {draft.customQuestions.length > 0 && <section className="custom-saved"><span className="platform-kicker">YOUR PRIVATE QUESTIONS</span>{draft.customQuestions.map((question) => <div className="private-question" key={question.id}><label><input type="checkbox" checked={draft.selectedIds.includes(question.id)} onChange={() => toggleQuestion(question.id)} /><strong>{question.prompt}</strong></label><div><button type="button" onClick={() => editCustomQuestion(question)}>Edit</button><button type="button" onClick={() => setDraft({ ...draft, customQuestions: draft.customQuestions.filter((item) => item.id !== question.id), selectedIds: draft.selectedIds.filter((id) => id !== question.id) })}>Remove</button></div></div>)}</section>}
+            <button className="custom-question-cta" onClick={() => { setShowCustomForm(!showCustomForm); setEditingCustomQuestionId(null); setCustomPrompt(''); setCustomOptions(['', '', '', '']) }}><span>＋</span><span><strong>Write your own question</strong><small>Only you can see and reuse your custom questions.</small></span><span>{showCustomForm ? '−' : '→'}</span></button>
+            {showCustomForm && <form className="custom-question-form" onSubmit={saveCustomQuestion}><label>Your question<textarea value={customPrompt} onChange={(event) => setCustomPrompt(event.target.value)} maxLength={240} placeholder="What would you like to ask?" required /></label><div className="custom-options-grid">{customOptions.map((option, index) => <label key={index}>Option {index + 1}<input value={option} onChange={(event) => setCustomOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Answer option ${index + 1}`} required /></label>)}</div><label>How should answers be compared?<select value={customComparisonStyle} onChange={(event) => setCustomComparisonStyle(event.target.value)}><option value="similar">Similar answers score higher</option><option value="complementary">Different but complementary answers can align</option><option value="exact">Exact agreement matters most</option></select></label><p className="form-hint">Every custom question needs four answer options. Choose the comparison style that best fits your question.</p><button className="platform-button" type="submit">{editingCustomQuestionId ? 'Save question changes' : 'Add to my questions'}</button></form>}
             <CreatorAnswerFields
               questions={selectedQuestions}
               answers={draft.creatorAnswers || {}}
               onChange={(creatorAnswers) => setDraft((current) => ({ ...current, creatorAnswers }))}
             />
-            {storageError && <p className="account-notice account-error" role="alert">{storageError}</p>}{accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}{publishedLink && <div className="published-link-panel"><span>Your recipient link</span><a href={publishedLink}>{publishedLink}</a><button type="button" onClick={() => navigator.clipboard?.writeText(publishedLink)}>Copy link</button></div>}<div className="builder-bottom"><span>{savedNotice ? (cloudReady ? 'Draft saved to your account.' : 'Draft saved on this device.') : (cloudReady ? 'Cloud-synced draft.' : 'Draft saved locally until cloud setup is complete.')}</span><div><button className="platform-button platform-button--secondary" onClick={saveDraft}>Save draft</button><button className="platform-button" onClick={publishExperience} disabled={publishBusy}>{publishBusy ? 'Publishing…' : 'Publish experience'} <span>→</span></button></div></div>
+{accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}{publishedLink && <div className="published-link-panel"><span>Your recipient link</span><a href={publishedLink}>{publishedLink}</a><button type="button" onClick={() => navigator.clipboard?.writeText(publishedLink)}>Copy link</button></div>}<div className="builder-bottom"><span>{savedNotice ? (cloudReady ? 'Draft saved to your account.' : 'Draft saved on this device.') : (cloudReady ? 'Cloud-synced draft.' : 'Save to your account when the cloud database is ready.')}</span><div><button className="platform-button platform-button--secondary" onClick={saveDraft}>Save draft</button><button className="platform-button" onClick={publishExperience} disabled={publishBusy || (slotStatus && slotStatus.availableSlots <= 0 && !slotStatus.paymentsEnabled)}>{publishBusy ? 'Publishing…' : slotStatus && slotStatus.availableSlots <= 0 && !slotStatus.paymentsEnabled ? 'No launch slots left' : 'Publish experience'} <span>→</span></button></div></div>
           </section>
           <aside className="builder-aside"><div className="aside-sticky"><span className="platform-kicker">LIVE PREVIEW</span><div className={"experience-mini-preview theme-" + draft.theme}>{draft.images?.cover && <img className="experience-preview-cover" src={draft.images.cover} alt="Experience cover preview" />}<div className="experience-preview-people">{draft.images?.creator && <img src={draft.images.creator} alt="Your photo" />}{draft.images?.recipient && <img src={draft.images.recipient} alt="Recipient photo" />}</div><span>{draft.creatorName || "YOUR NAME"} + {draft.otherName || "THEIR NAME"}</span><h3>{draft.title || "Your experience title"}</h3><p>{draft.welcomeMessage}</p><small>{draft.selectedIds.length} questions selected</small></div><h3>Your question set</h3><strong className="aside-total">{draft.selectedIds.length}<small> / {allQuestions.length}</small></strong><p>questions selected</p><div className="aside-selected-list">{selectedQuestions.slice(0, 5).map((question, index) => <div key={question.id}><span>{String(index + 1).padStart(2, '0')}</span>{question.prompt}</div>)}{selectedQuestions.length > 5 && <small>+ {selectedQuestions.length - 5} more questions</small>}{selectedQuestions.length === 0 && <small>Your selected questions will appear here.</small>}</div><div className="aside-note">A good conversation matters more than a long questionnaire. Choose only what feels useful.</div></div></aside>
         </div>
@@ -530,11 +519,111 @@ function PlatformApp({ route }) {
 
   return (
     <main className="dashboard-shell">
-      <aside className="dashboard-sidebar"><a href="/platform" className="platform-brand"><ConnectionMark /> Connection Theory</a><div className="sidebar-section">WORKSPACE</div><a className="sidebar-link sidebar-link--active" href="/dashboard">◫ <span>Overview</span></a><a className="sidebar-link" href="/create">＋ <span>New experience</span></a><a className="sidebar-link" href="/settings">⚙ <span>Settings</span></a><div className="sidebar-bottom"><div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div><div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div><button className="sidebar-signout" onClick={handleLogout}>Log out</button></div></aside>
-      <section className="dashboard-main"><header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header><div className="dashboard-content"><span className="platform-kicker">YOUR WORKSPACE</span><h1>A little space for<br /><em>meaningful moments.</em></h1><p className="dashboard-intro">Create something personal, then share it with someone who matters.</p><div className="dashboard-actions"><div><span className="action-icon">✳</span><h2>Create an experience</h2><p>Choose your questions, personalise the details and make it yours.</p><a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Start creating <span>→</span></a></div><div className="dashboard-stat"><span className="platform-kicker">YOUR QUESTION LIBRARY</span><strong>{sharedQuestions.length}</strong><p>Thoughtful questions across five parts of getting to know someone.</p><a href="/create">Explore the library ↗</a></div></div><div className="dashboard-section-heading"><div><span className="platform-kicker">YOUR ACTIVITY</span><h2>Experiences</h2></div><span className="draft-pill">{savedDrafts.length} {cloudReady ? 'saved experiences' : 'local drafts'}</span></div>
-{savedDrafts.length ? <div className="experience-list">{savedDrafts.map((record) => <article className="experience-preview-card" key={record.id}><div><span className="platform-kicker">{record.status === 'published' ? 'PUBLISHED EXPERIENCE' : cloudReady ? 'CLOUD DRAFT' : 'LOCAL DRAFT · NOT PUBLISHED'}</span><h3>{record.title}</h3><p>{record.data.selectedIds.length} questions · Updated {new Date(record.updatedAt).toLocaleDateString()}</p></div><div className="experience-card-actions">{record.status !== 'published' && <a className="platform-button platform-button--small" href={`/create?id=${encodeURIComponent(record.id)}`}>Edit</a>}{record.status === 'published' && <><a className="text-action" href={`/experience/${record.publicToken}`}>Recipient link</a><a className="text-action" href={`/results/${record.id}`}>Results</a></>}<button className="text-action" onClick={() => duplicateExperience(record)}>Duplicate</button><button className="text-action text-action--danger" onClick={() => setDeleteTarget(record.id)}>Delete</button></div></article>)}</div> : <div className="empty-experiences"><span className="empty-icon">♡</span><h3>Your first experience starts here.</h3><p>Save an experience and it will appear here. Once published, you can share its private recipient link and review responses.</p><a className="platform-text-link" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Create your first experience →</a></div>}
-{deleteTarget && <div className="confirm-overlay" role="presentation"><section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title"><h3 id="delete-title">{savedDrafts.find((item) => item.id === deleteTarget)?.status === 'published' ? 'Delete this published experience?' : 'Delete this draft?'}</h3><p>This removes the experience and its uploaded images. If it is published, its recipient link will stop working. This cannot be undone.</p><div><button className="text-action" onClick={() => setDeleteTarget(null)}>Cancel</button><button className="platform-button platform-button--small" onClick={() => deleteExperience(deleteTarget)}>Delete experience</button></div></section></div>}
-<div className="prototype-note">{cloudReady ? 'Cloud storage is connected. Your experiences sync to your account.' : 'Cloud storage is not ready yet. Your drafts are backed up in this browser.'}</div></div></section>
+      <aside className="dashboard-sidebar">
+        <a href="/platform" className="platform-brand"><ConnectionMark /> Connection Theory</a>
+        <div className="sidebar-section">WORKSPACE</div>
+        <a className="sidebar-link sidebar-link--active" href="/dashboard">◫ <span>Overview</span></a>
+        <a className="sidebar-link" href="/create">＋ <span>New experience</span></a>
+        <a className="sidebar-link" href="/settings">⚙ <span>Settings</span></a>
+        <div className="sidebar-bottom">
+          <div className="avatar-circle">{(user?.user_metadata?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}</div>
+          <div><strong>{user?.user_metadata?.full_name || "Your workspace"}</strong><small>{user?.email}</small></div>
+          <button className="sidebar-signout" onClick={handleLogout}>Log out</button>
+        </div>
+      </aside>
+      <section className="dashboard-main">
+        <header className="dashboard-topbar"><span>Workspace / Overview</span><a href="/platform">View website ↗</a></header>
+        <div className="dashboard-content dashboard-content--simple">
+          <div className="dashboard-heading-row">
+            <div>
+              <span className="platform-kicker">YOUR WORKSPACE</span>
+              <h1>Your experiences</h1>
+              <p className="dashboard-intro">Create an experience, share its link and see each completed result here.</p>
+            </div>
+            <a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>＋ New experience</a>
+          </div>
+
+          <section className="dashboard-quick-stats" aria-label="Workspace activity">
+            <article><span>Launched</span><strong>{savedDrafts.filter((item) => item.status === 'published').length}</strong></article>
+            <article><span>Completed responses</span><strong>{savedDrafts.reduce((total, item) => total + (item.status === 'published' ? Number(item.responseCount || 0) : 0), 0)}</strong></article>
+            <article><span>Drafts</span><strong>{savedDrafts.filter((item) => item.status !== 'published').length}</strong></article>
+          </section>
+
+          <section className="slot-summary slot-summary--simple">
+            <div>
+              <span className="platform-kicker">LAUNCH SLOTS</span>
+              <strong>{slotStatus ? `${slotStatus.availableSlots} available` : 'Checking…'}</strong>
+              <p>{slotStatus
+                ? slotStatus.availableSlots > 0
+                  ? `${slotStatus.launchedCount} of ${3 + slotStatus.extraSlots} used. Saved drafts do not use a slot.`
+                  : slotStatus.paymentsEnabled
+                    ? 'You have used all available launch slots.'
+                    : 'You have used your three free launches. Additional slots will be available later.'
+                : 'Your launch allowance will appear here.'}</p>
+            </div>
+            <div className="slot-progress-track" aria-label={slotStatus ? `${slotStatus.launchedCount} of ${3 + slotStatus.extraSlots} launch slots used` : 'Checking launch slots'}>
+              <span style={{ width: slotStatus ? `${Math.min(100, slotStatus.launchedCount / Math.max(1, 3 + slotStatus.extraSlots) * 100)}%` : '0%' }} />
+            </div>
+            <span className="slot-summary-note">3 free launches</span>
+          </section>
+
+          {accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}
+          <div className="dashboard-section-heading dashboard-section-heading--simple">
+            <div><span className="platform-kicker">YOUR SAVED WORK</span><h2>Saved experiences</h2></div>
+            <span className="draft-pill">{savedDrafts.length} total</span>
+          </div>
+
+          {savedDrafts.length ? (
+            <div className="experience-list">
+              {savedDrafts.map((record) => (
+                <article className="experience-preview-card experience-preview-card--simple" key={record.id}>
+                  <div className="experience-card-main">
+                    <div className="experience-card-labels">
+                      <span className="platform-kicker">{record.status === 'published' ? 'LAUNCHED' : 'DRAFT'}</span>
+                      <span className="experience-mode-tag">{record.experienceMode === 'group' ? 'Group' : 'Individual'}</span>
+                    </div>
+                    <h3>{record.title}</h3>
+                    <p>{record.data.selectedIds.length} questions · {record.status === 'published' ? `${record.responseCount || 0} completed responses` : 'Not launched yet'}</p>
+                    {record.status === 'published' && <span className={record.participationOpen ? 'experience-status is-open' : 'experience-status'}>{record.participationOpen ? 'Accepting responses' : 'Responses paused'}</span>}
+                  </div>
+                  <div className="experience-card-actions">
+                    {record.status !== 'published' ? (
+                      <>
+                        <a className="platform-button platform-button--small" href={`/create?id=${encodeURIComponent(record.id)}`}>Continue draft</a>
+                        <button className="text-action text-action--danger" onClick={() => setDeleteTarget(record.id)}>Delete draft</button>
+                      </>
+                    ) : (
+                      <>
+                        <a className="text-action" href={`/results/${record.id}`}>View results</a>
+                        <a className="text-action" href={`/experience/${record.publicToken}`}>Open link</a>
+                        <button className="text-action" onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/experience/${record.publicToken}`)}>Copy link</button>
+                      </>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-experiences empty-experiences--simple">
+              <span className="empty-icon">♡</span>
+              <h3>Your first experience starts here.</h3>
+              <p>Choose individual or group, pick your questions and save a draft. You can launch it when it is ready.</p>
+              <a className="platform-button" href="/create" onClick={(event) => { event.preventDefault(); openNewExperience() }}>Create an experience <span>→</span></a>
+            </div>
+          )}
+
+          {deleteTarget && (
+            <div className="confirm-overlay" role="presentation">
+              <section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+                <h3 id="delete-title">Delete this draft?</h3>
+                <p>This permanently removes the draft and its uploaded images. Launched experiences cannot be deleted because each one uses a permanent launch slot.</p>
+                <div><button className="text-action" onClick={() => setDeleteTarget(null)}>Cancel</button><button className="platform-button platform-button--small" onClick={() => deleteExperience(deleteTarget)}>Delete draft</button></div>
+              </section>
+            </div>
+          )}
+          <div className="prototype-note">{cloudReady ? 'Your experiences are saved to your account.' : 'Connect the platform database to save experiences.'}</div>
+        </div>
+      </section>
     </main>
   )
 }

@@ -72,3 +72,7 @@ export function seedPlatformQuestionLibrary(questions, accessToken) {
 export function archivePlatformExperience(experienceId, accessToken) {
   return adminRpc('archive_platform_experience', { p_experience_id: experienceId }, accessToken)
 }
+
+export function loadPlatformAdminExperienceDetail(experienceId, accessToken) {
+  return adminRpc('get_platform_admin_experience_detail', { p_experience_id: experienceId }, accessToken)
+}

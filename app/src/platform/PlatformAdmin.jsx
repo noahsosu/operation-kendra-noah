@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getCurrentUser, loginAccount, logoutAccount, readSession } from '../lib/platformAuth'
 import { QUESTION_LIBRARY } from '../data/questionLibrary'
+import { compareExperienceAnswers } from '../lib/platformScoring'
 import {
   isPlatformAdmin,
   loadPlatformAdminOverview,
+  loadPlatformAdminExperienceDetail,
   archivePlatformExperience,
   savePlatformQuestion,
   deletePlatformQuestion,
@@ -63,6 +65,9 @@ export default function PlatformAdmin() {
   const [notice, setNotice] = useState('')
   const [activeTab, setActiveTab] = useState('overview')
   const [busyAction, setBusyAction] = useState('')
+  const [selectedExperienceDetail, setSelectedExperienceDetail] = useState(null)
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailError, setDetailError] = useState('')
   const [questionForm, setQuestionForm] = useState({ id: '', prompt: '', category: 'communication', options: ['', '', '', ''], optionIds: [] })
   const [showQuestionForm, setShowQuestionForm] = useState(false)
   const [settingsDraft, setSettingsDraft] = useState({ allowRegistrations: true, maintenanceMode: false, platformNotice: '' })
@@ -118,6 +123,24 @@ export default function PlatformAdmin() {
       setLoginError(reason.message || 'Unable to sign in.')
     } finally {
       setLoginBusy(false)
+    }
+  }
+
+  async function inspectExperience(experienceId) {
+    const session = readSession()
+    if (!session?.access_token) {
+      setDetailError('Your administrator session has expired. Please sign in again.')
+      return
+    }
+    setDetailLoading(true)
+    setDetailError('')
+    try {
+      const detail = await loadPlatformAdminExperienceDetail(experienceId, session.access_token)
+      setSelectedExperienceDetail(detail)
+    } catch (reason) {
+      setDetailError(reason.message || 'Could not inspect this experience.')
+    } finally {
+      setDetailLoading(false)
     }
   }
 
@@ -226,9 +249,25 @@ export default function PlatformAdmin() {
           )}
 
           {activeTab === 'experiences' && overview && (
-            <div className="platform-admin-table-wrap"><table><thead><tr><th>Experience</th><th>Owner</th><th>Created</th><th>Status</th><th>Responses</th><th>Action</th></tr></thead><tbody>
-              {experiences.map((item) => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{item.ownerEmail}</td><td>{formatDate(item.createdAt)}</td><td>{item.status}</td><td>{item.responseCount ?? 0}</td><td>{item.status !== 'archived' && <button disabled={busyAction === item.id} onClick={() => runAdminAction(item.id, (token) => archivePlatformExperience(item.id, token))}>Archive</button>}</td></tr>)}
-            </tbody></table>{experiences.length === 0 && <EmptyTable>No experiences found.</EmptyTable>}</div>
+            <>
+              {selectedExperienceDetail && <section className="platform-admin-experience-detail">
+                <div className="platform-admin-detail-heading"><div><span className="platform-kicker">EXPERIENCE INSPECTION</span><h2>{selectedExperienceDetail.experience.title}</h2><p>{selectedExperienceDetail.experience.ownerEmail} · {selectedExperienceDetail.experience.experienceMode} · {selectedExperienceDetail.experience.status}</p></div><button onClick={() => setSelectedExperienceDetail(null)}>Close</button></div>
+                <p><strong>Creator:</strong> {selectedExperienceDetail.experience.creatorName} · <strong>Target/group:</strong> {selectedExperienceDetail.experience.recipientName}</p>
+                <p><strong>Participation:</strong> {selectedExperienceDetail.experience.participationOpen ? 'Open' : 'Closed'} · <strong>Responses:</strong> {selectedExperienceDetail.responses.length}</p>
+                <h3>Creator's answers</h3>
+                {(selectedExperienceDetail.experience.questions || []).map((question) => <div className="platform-admin-detail-question" key={question.id}><strong>{question.prompt}</strong><p>{question.options?.find((option) => option.id === selectedExperienceDetail.experience.creatorAnswers?.[question.id])?.text || 'Not answered'}</p></div>)}
+                <h3>Completed responses</h3>
+                {selectedExperienceDetail.responses.map((response) => {
+                  const comparison = compareExperienceAnswers({ questions: selectedExperienceDetail.experience.questions || [], answersA: response.answers || {}, answersB: selectedExperienceDetail.experience.creatorAnswers || {} })
+                  return <article className="platform-admin-detail-response" key={response.id}><div><strong>{response.respondentName}</strong><span>{comparison.rawScore === null ? '—' : comparison.rawScore + '%'} compatibility · {formatDate(response.submittedAt)}</span></div>{comparison.comparisons.map((row) => <p key={row.questionId}><b>{selectedExperienceDetail.experience.questions.find((question) => question.id === row.questionId)?.prompt}</b><br />{row.textA || 'No answer'} / {row.textB || 'No answer'}</p>)}</article>
+                })}
+                {selectedExperienceDetail.responses.length === 0 && <EmptyTable>No completed responses yet.</EmptyTable>}
+              </section>}
+              {detailError && <p className="account-notice account-error" role="alert">{detailError}</p>}
+              <div className="platform-admin-table-wrap"><table><thead><tr><th>Experience</th><th>Owner</th><th>Created</th><th>Status</th><th>Responses</th><th>Actions</th></tr></thead><tbody>
+                {experiences.map((item) => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{item.ownerEmail}</td><td>{formatDate(item.createdAt)}</td><td>{item.status}</td><td>{item.responseCount ?? 0}</td><td><button disabled={detailLoading} onClick={() => inspectExperience(item.id)}>Inspect</button> {item.status !== 'archived' && <button disabled={busyAction === item.id} onClick={() => runAdminAction(item.id, (token) => archivePlatformExperience(item.id, token))}>Archive</button>}</td></tr>)}
+              </tbody></table>{experiences.length === 0 && <EmptyTable>No experiences found.</EmptyTable>}</div>
+            </>
           )}
 
           {activeTab === 'questions' && overview && (

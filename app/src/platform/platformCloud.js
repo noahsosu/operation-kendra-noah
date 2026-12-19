@@ -61,11 +61,16 @@ export function mapExperienceRow(row) {
     title: row.title,
     status: row.status,
     publicToken: row.public_token,
+    experienceMode: row.experience_mode || 'individual',
+    participationOpen: row.participation_open !== false,
+    responseCount: Array.isArray(row.recipient_responses) ? Number(row.recipient_responses[0]?.count || 0) : 0,
+    publishedAt: row.published_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     data: {
       ...draftData,
       title: row.title,
+      experienceMode: row.experience_mode || draftData.experienceMode || 'individual',
       creatorName: row.creator_name || '',
       otherName: row.recipient_name || '',
       direction: row.direction || 'I am asking someone',
@@ -88,7 +93,7 @@ export function mapExperienceRow(row) {
 export async function loadCustomerExperiences(userId, session) {
   requireCloudConfig()
   const query = new URLSearchParams({
-    select: '*',
+    select: '*,recipient_responses(count)',
     owner_id: `eq.${userId}`,
     order: 'updated_at.desc',
   })
@@ -144,6 +149,7 @@ export async function saveCustomerExperience({ id, userId, draft, questions, ses
     welcome_message: draft.welcomeMessage || '',
     closing_message: draft.closingMessage || '',
     theme: draft.theme || 'rose',
+    experience_mode: draft.experienceMode || 'individual',
     draft_data: {
       selectedIds: draft.selectedIds || [],
       customQuestions: draft.customQuestions || [],
@@ -234,6 +240,23 @@ export async function createPlatformReport({ experienceId, reason, details }, se
     method: 'POST',
     headers: authHeaders(session, { Prefer: 'return=representation' }),
     body: JSON.stringify({ experience_id: experienceId || null, reason, details: details || '' }),
+  })
+  return parseResponse(response)
+}
+
+export async function loadCreatorSlotStatus(session) {
+  requireCloudConfig()
+  const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/get_creator_slot_status', {
+    method: 'POST', headers: authHeaders(session), body: '{}',
+  })
+  return parseResponse(response)
+}
+
+export async function setExperienceParticipation(experienceId, isOpen, session) {
+  requireCloudConfig()
+  const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/set_experience_participation', {
+    method: 'POST', headers: authHeaders(session),
+    body: JSON.stringify({ p_experience_id: experienceId, p_is_open: isOpen }),
   })
   return parseResponse(response)
 }

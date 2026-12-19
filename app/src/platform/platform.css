@@ -374,3 +374,10 @@
  .platform-preview{position:relative;inset:auto;width:min(100%,340px);margin:36px auto 0;transform:none}
  .platform-benefits{grid-template-columns:1fr;gap:24px;padding:36px 24px}
 }
+
+
+/* Quick question-count presets, styled to match the original demo controls. */
+.question-presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
+.question-presets>span{width:100%;font-size:8px;font-weight:800;letter-spacing:.14em;color:var(--p-muted)}
+.question-presets button{border:1px solid var(--p-line);border-radius:999px;background:#fffaf6;color:var(--p-ink);padding:9px 15px;font:600 10px var(--p-sans);cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.question-presets button:hover,.question-presets button.is-active{background:var(--p-blush);border-color:rgba(138,46,67,.3);color:var(--p-rose-dark)}

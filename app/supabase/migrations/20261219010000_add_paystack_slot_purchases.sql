@@ -115,6 +115,71 @@ $$;
 revoke all on function public.get_creator_slot_status() from public, anon, authenticated;
 grant execute on function public.get_creator_slot_status() to authenticated;
 
+create or replace function public.get_platform_billing_settings()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $
+declare
+  v_settings public.platform_billing_settings%rowtype;
+begin
+  if not public.is_platform_admin() then
+    raise exception 'Platform administrator access is required.';
+  end if;
+
+  select * into v_settings
+  from public.platform_billing_settings
+  where id = 1;
+
+  return jsonb_build_object(
+    'paymentsEnabled', coalesce(v_settings.payments_enabled, false),
+    'slotPriceKobo', coalesce(v_settings.slot_price_kobo, 0),
+    'paymentProvider', v_settings.payment_provider
+  );
+end;
+$;
+
+create or replace function public.update_platform_billing_settings(
+  p_payments_enabled boolean,
+  p_slot_price_kobo bigint
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if not public.is_platform_admin() then
+    raise exception 'Platform administrator access is required.';
+  end if;
+  if p_slot_price_kobo is null or p_slot_price_kobo < 0 then
+    raise exception 'The additional slot price must be zero or greater.';
+  end if;
+  if p_payments_enabled and p_slot_price_kobo <= 0 then
+    raise exception 'Set a price greater than zero before enabling payments.';
+  end if;
+
+  update public.platform_billing_settings
+  set payments_enabled = p_payments_enabled,
+      slot_price_kobo = p_slot_price_kobo,
+      updated_at = now()
+  where id = 1;
+
+  return jsonb_build_object(
+    'success', true,
+    'paymentsEnabled', p_payments_enabled,
+    'slotPriceKobo', p_slot_price_kobo
+  );
+end;
+$;
+
+revoke all on function public.get_platform_billing_settings() from public, anon, authenticated;
+revoke all on function public.update_platform_billing_settings(boolean, bigint) from public, anon, authenticated;
+grant execute on function public.get_platform_billing_settings() to authenticated;
+grant execute on function public.update_platform_billing_settings(boolean, bigint) to authenticated;
+
 comment on table public.platform_payment_transactions is
   'Server-only Paystack transaction ledger. Never expose this table to browser clients.';
 comment on column public.platform_billing_settings.slot_price_kobo is

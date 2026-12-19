@@ -1,0 +1,213 @@
+/* Connection Theory visual refinement
+   Inspiration: restrained Linear/Cal navigation, generous spacing,
+   warm editorial typography. Original implementation, not a replica. */
+
+.platform-nav {
+  height: 72px;
+  padding-inline: clamp(20px, 5vw, 72px);
+  background: rgba(250, 247, 242, 0.96);
+}
+
+.platform-brand {
+  gap: 8px;
+  font-size: 0;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.platform-brand::after {
+  content: "connection theory";
+  color: var(--p-ink);
+  font: 500 17px/1 var(--p-serif);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+  color: var(--p-ink);
+}
+
+.platform-nav > div {
+  gap: 22px;
+  font-size: 12px;
+  color: #716a72;
+}
+
+.platform-nav > div > a:first-child {
+  transition: color .18s ease;
+}
+
+.platform-nav > div > a:first-child:hover {
+  color: var(--p-rose-dark);
+}
+
+.platform-nav .platform-button,
+.platform-button {
+  border-radius: 7px;
+}
+
+.platform-nav .platform-button {
+  padding: 11px 17px;
+  font-size: 11px;
+  letter-spacing: .01em;
+}
+
+.platform-text-link {
+  border-bottom: 0;
+  padding: 8px 0;
+  color: #716a72 !important;
+}
+
+.builder-header {
+  height: 70px;
+  padding-inline: clamp(18px, 4vw, 56px);
+  background: rgba(250, 247, 242, .97);
+  backdrop-filter: blur(12px);
+}
+
+.builder-header .platform-brand::after,
+.dashboard-sidebar .platform-brand::after {
+  font-size: 16px;
+}
+
+.builder-step {
+  letter-spacing: .12em;
+  font-size: 8px;
+}
+
+.builder-header-actions {
+  gap: 14px;
+}
+
+.builder-header-actions .platform-button {
+  padding: 10px 15px;
+}
+
+.platform-hero {
+  padding-top: 96px;
+}
+
+.platform-hero h1 {
+  letter-spacing: -.065em;
+}
+
+.platform-preview {
+  box-shadow: 0 18px 52px rgba(61, 42, 38, .09);
+  border-radius: 7px;
+}
+
+.preview-card {
+  border-radius: 4px;
+}
+
+.dashboard-sidebar {
+  padding: 28px 20px;
+}
+
+.dashboard-sidebar .platform-brand {
+  gap: 8px;
+}
+
+.sidebar-link {
+  border-radius: 7px;
+  transition: background .18s ease, color .18s ease;
+}
+
+.sidebar-link:not(.sidebar-link--active):hover {
+  background: #f7f2ee;
+  color: var(--p-ink) !important;
+}
+
+.platform-button:focus-visible,
+.platform-text-link:focus-visible,
+.sidebar-link:focus-visible {
+  outline: 2px solid var(--p-rose-dark);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .platform-nav {
+    height: 62px;
+    padding-inline: 18px;
+  }
+
+  .platform-brand::after {
+    font-size: 15px;
+  }
+
+  .platform-nav > div {
+    gap: 13px;
+  }
+
+  .platform-nav .platform-button {
+    padding: 10px 12px;
+    font-size: 10px;
+  }
+
+  .builder-header {
+    height: 62px;
+    padding-inline: 16px;
+  }
+
+  .builder-header .platform-brand::after {
+    font-size: 14px;
+  }
+
+  .builder-header-actions {
+    gap: 8px;
+  }
+
+  .builder-header-actions .platform-button {
+    padding: 9px 11px;
+    font-size: 10px;
+  }
+
+  .builder-header-actions .sidebar-signout {
+    font-size: 9px;
+  }
+
+  .dashboard-sidebar {
+    height: auto;
+    padding: 13px 16px 10px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    border-right: 0;
+    border-bottom: 1px solid var(--p-line);
+  }
+
+  .dashboard-sidebar .platform-brand {
+    flex: 1 0 100%;
+    padding: 0 0 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--p-line);
+  }
+
+  .dashboard-sidebar .sidebar-link {
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+    margin: 0;
+    padding: 10px 7px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .dashboard-sidebar .sidebar-link span {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platform-button,
+  .sidebar-link,
+  .platform-nav > div > a:first-child {
+    transition: none;
+  }
+}

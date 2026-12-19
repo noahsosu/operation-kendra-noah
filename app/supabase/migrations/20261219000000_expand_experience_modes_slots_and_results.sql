@@ -234,6 +234,7 @@ begin
     'recipientName', v_experience.recipient_name,
     'experienceTitle', v_experience.title,
     'experienceMode', v_experience.experience_mode,
+    'closingMessage', v_experience.closing_message,
     'questions', v_experience.questions
   );
 end;

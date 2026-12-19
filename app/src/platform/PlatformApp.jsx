@@ -48,6 +48,7 @@ function PlatformApp({ route }) {
   const [customComparisonStyle, setCustomComparisonStyle] = useState('similar')
   const [editingCustomQuestionId, setEditingCustomQuestionId] = useState(null)
   const [slotStatus, setSlotStatus] = useState(null)
+  const [slotStatusError, setSlotStatusError] = useState('')
   const [savedNotice, setSavedNotice] = useState(false)
   const [accountNotice, setAccountNotice] = useState('')
   const [accountError, setAccountError] = useState('')
@@ -110,8 +111,10 @@ function PlatformApp({ route }) {
       }
       try {
         const status = await loadCreatorSlotStatus(readSession())
-        if (active) setSlotStatus(status)
-      } catch {}
+        if (active) { setSlotStatus(status); setSlotStatusError('') }
+      } catch (error) {
+        if (active) setSlotStatusError(error.message || 'Launch setup is incomplete. Apply the platform database migrations.')
+      }
       try {
         const questions = await loadSharedQuestionLibrary()
         if (active && questions.length) setSharedQuestions(questions)
@@ -127,7 +130,9 @@ function PlatformApp({ route }) {
       try {
         const status = await loadCreatorSlotStatus(readSession())
         if (active) setSlotStatus(status)
-      } catch {}
+      } catch (error) {
+        if (active) setSlotStatusError(error.message || 'Launch setup is incomplete. Apply the platform database migrations.')
+      }
     }
 
     loadWorkspace()
@@ -620,7 +625,7 @@ function PlatformApp({ route }) {
               answers={draft.creatorAnswers || {}}
               onChange={(creatorAnswers) => setDraft((current) => ({ ...current, creatorAnswers }))}
             />
-{accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}{publishedLink && <div className="published-link-panel"><span>Your recipient link</span><a href={publishedLink}>{publishedLink}</a><button type="button" onClick={() => navigator.clipboard?.writeText(publishedLink)}>Copy link</button></div>}<div className="builder-bottom"><span>{savedNotice ? (cloudReady ? 'Draft saved to your account.' : 'Draft saved on this device.') : (cloudReady ? 'Cloud-synced draft.' : 'Save to your account when the cloud database is ready.')}</span><div><button className="platform-button platform-button--secondary" onClick={saveDraft}>Save draft</button><button className="platform-button" onClick={slotStatus?.availableSlots <= 0 && slotStatus?.paymentsEnabled ? handlePurchaseSlots : publishExperience} disabled={publishBusy || purchaseBusy || !slotStatus || (slotStatus.availableSlots <= 0 && !slotStatus.paymentsEnabled)}>{publishBusy ? 'Publishing…' : purchaseBusy ? 'Opening secure checkout…' : slotStatus?.availableSlots <= 0 ? (slotStatus.paymentsEnabled ? 'Purchase a launch slot' : 'No launch slots left') : 'Publish experience'} <span>→</span></button></div></div>
+{accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}{publishedLink && <div className="published-link-panel"><span>Your recipient link</span><a href={publishedLink}>{publishedLink}</a><button type="button" onClick={() => navigator.clipboard?.writeText(publishedLink)}>Copy link</button></div>}{slotStatusError && <p className="account-notice account-error" role="status">Launch controls are unavailable: {slotStatusError}</p>}<div className="builder-bottom"><span>{savedNotice ? (cloudReady ? 'Draft saved to your account.' : 'Draft saved on this device.') : (cloudReady ? 'Cloud-synced draft.' : 'Save to your account when the cloud database is ready.')}</span><div><button className="platform-button platform-button--secondary" onClick={saveDraft}>Save draft</button><button className="platform-button" onClick={slotStatus?.availableSlots <= 0 && slotStatus?.paymentsEnabled ? handlePurchaseSlots : publishExperience} disabled={publishBusy || purchaseBusy || !slotStatus || (slotStatus.availableSlots <= 0 && !slotStatus.paymentsEnabled)}>{publishBusy ? 'Publishing…' : purchaseBusy ? 'Opening secure checkout…' : !slotStatus ? (slotStatusError ? 'Launch setup unavailable' : 'Checking launch slots…') : slotStatus.availableSlots <= 0 ? (slotStatus.paymentsEnabled ? 'Purchase a launch slot' : 'No launch slots left') : 'Publish experience'} <span>→</span></button></div></div>
           </section>
           <aside className="builder-aside"><div className="aside-sticky"><span className="platform-kicker">LIVE PREVIEW</span><div className={"experience-mini-preview theme-" + draft.theme}>{draft.images?.cover && <img className="experience-preview-cover" src={draft.images.cover} alt="Experience cover preview" />}<div className="experience-preview-people">{draft.images?.creator && <img src={draft.images.creator} alt="Your photo" />}{draft.images?.recipient && <img src={draft.images.recipient} alt="Recipient photo" />}</div><span>{draft.creatorName || "YOUR NAME"} + {draft.otherName || "THEIR NAME"}</span><h3>{draft.title || "Your experience title"}</h3><p>{draft.welcomeMessage}</p><div className="experience-mini-kevin"><img src="/assets/kevin/Kevin/Expression/Kevin_Standard.webp" alt="Kevin" /><span><b>KEVIN SAYS</b><small>I will supervise the investigation. You're welcome.</small></span></div><small>{draft.selectedIds.length} questions selected</small></div><h3>Your question set</h3><strong className="aside-total">{draft.selectedIds.length}<small> / {allQuestions.length}</small></strong><p>questions selected</p><div className="aside-selected-list">{selectedQuestions.slice(0, 5).map((question, index) => <div key={question.id}><span>{String(index + 1).padStart(2, '0')}</span>{question.prompt}</div>)}{selectedQuestions.length > 5 && <small>+ {selectedQuestions.length - 5} more questions</small>}{selectedQuestions.length === 0 && <small>Your selected questions will appear here.</small>}</div><div className="aside-note">A good conversation matters more than a long questionnaire. Choose only what feels useful.</div></div></aside>
         </div>

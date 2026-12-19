@@ -10,6 +10,14 @@ alter table public.experiences
 alter table public.recipient_responses
   add column if not exists respondent_name text not null default 'Participant';
 
+-- A launched experience consumes its lifetime slot permanently. Only drafts
+-- may be deleted by their owner; admin archival does not restore a slot.
+drop policy if exists "Customers can delete their own experiences" on public.experiences;
+create policy "Customers can delete their own draft experiences"
+  on public.experiences for delete to authenticated
+  using (owner_id = auth.uid() and status = 'draft' and not public.is_platform_user_suspended());
+
+
 alter table public.platform_questions
   drop constraint if exists platform_questions_options_check;
 alter table public.platform_questions
@@ -314,29 +322,6 @@ begin
     'availableSlots', greatest(0, 3 + v_extra - v_launched),
     'paymentsEnabled', coalesce(v_payments_enabled, false)
   );
-end;
-$$;
-
-create or replace function public.set_experience_participation(p_experience_id uuid, p_is_open boolean)
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_status text;
-begin
-  if auth.uid() is null or public.is_platform_user_suspended() then
-    raise exception 'Please sign in with an active creator account.';
-  end if;
-  update public.experiences
-  set participation_open = p_is_open
-  where id = p_experience_id and owner_id = auth.uid() and status = 'published'
-  returning status into v_status;
-  if v_status is null then
-    raise exception 'Only your launched experiences can be closed or reopened.';
-  end if;
-  return jsonb_build_object('success', true, 'participationOpen', p_is_open);
 end;
 $$;
 

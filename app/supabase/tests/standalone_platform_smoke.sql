@@ -157,7 +157,9 @@ begin
     raise exception 'Paystack slot purchase infrastructure is missing.';
   end if;
 
-  if has_table_privilege('anon', 'public.platform_payment_transactions', 'SELECT')
+  if not (select relrowsecurity from pg_class where oid = 'public.platform_payment_transactions'::regclass)
+    or not has_table_privilege('service_role', 'public.platform_payment_transactions', 'SELECT')
+    or has_table_privilege('anon', 'public.platform_payment_transactions', 'SELECT')
     or has_table_privilege('authenticated', 'public.platform_payment_transactions', 'SELECT')
     or has_table_privilege('anon', 'public.platform_payment_transactions', 'INSERT')
     or has_table_privilege('authenticated', 'public.platform_payment_transactions', 'INSERT') then

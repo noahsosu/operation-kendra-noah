@@ -344,6 +344,12 @@ function PlatformApp({ route }) {
       setDraftError('Publishing requires the Supabase database setup from M10.')
       return
     }
+    if (!draft.creatorName.trim() || !draft.otherName.trim()) {
+      setDraftError(draft.experienceMode === 'group'
+        ? 'Add your name and the group name before launching.'
+        : 'Add your name and the other person’s name before launching.')
+      return
+    }
     const unanswered = selectedQuestions.filter((question) => !draft.creatorAnswers?.[question.id])
     if (unanswered.length) {
       setDraftError(`Answer all ${unanswered.length} remaining questions before publishing.`)

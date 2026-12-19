@@ -107,4 +107,16 @@ describe('Connection Theory experience expansion migration', () => {
     expect(expansion).toContain('function public.set_experience_participation(')
     expect(expansion).toContain('participation_open = p_is_open')
   })
+  it('keeps private creator result RPCs authenticated-only', () => {
+    expect(expansion).toContain('revoke all on function public.get_customer_experience_results(uuid) from public, anon, authenticated')
+    expect(expansion).toContain('grant execute on function public.get_customer_experience_results(uuid) to authenticated')
+  })
+
+  it('prevents replacing or deleting images after an experience is launched', () => {
+    expect(expansion).toContain('create policy "Owners upload draft experience images"')
+    expect(expansion).toContain('create policy "Owners update draft experience images"')
+    expect(expansion).toContain('create policy "Owners delete draft experience images"')
+    expect(expansion.match(/experience\.status = 'draft'/g)?.length).toBeGreaterThanOrEqual(4)
+  })
+
 })

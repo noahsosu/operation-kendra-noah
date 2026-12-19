@@ -88,8 +88,8 @@ describe('Connection Theory experience expansion migration', () => {
   })
 
   it('requires verified email before creators can publish or inspect slot availability', () => {
-    expect(expansion).toMatch(/function public\\.get_creator_slot_status\\([\\s\\S]*?not public\\.is_platform_email_verified\\(\\)/)
-    expect(expansion).toMatch(/function public\\.publish_customer_experience\\([\\s\\S]*?not public\\.is_platform_email_verified\\(\\)/)
+    expect(expansion).toMatch(/function public\.get_creator_slot_status\([\s\S]*?not public\.is_platform_email_verified\(\)/)
+    expect(expansion).toMatch(/function public\.publish_customer_experience\([\s\S]*?not public\.is_platform_email_verified\(\)/)
   })
 
   it('keeps payment processing disabled by default', () => {

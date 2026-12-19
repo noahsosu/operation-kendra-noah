@@ -11,7 +11,7 @@ async function parseResponse(response) {
   const text = await response.text()
   const data = text ? (() => { try { return JSON.parse(text) } catch { return text } })() : null
   if (!response.ok) {
-    const message = typeof data === 'string' ? data : data?.message || data?.details || data?.hint
+    const message = typeof data === 'string' ? data : data?.message || data?.error || data?.details || data?.hint
     throw new Error(message || `Supabase request failed (${response.status}).`)
   }
   return data
@@ -248,6 +248,16 @@ export async function loadCreatorSlotStatus(session) {
   requireCloudConfig()
   const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/get_creator_slot_status', {
     method: 'POST', headers: authHeaders(session), body: '{}',
+  })
+  return parseResponse(response)
+}
+
+export async function createPaystackSlotCheckout(slots = 1, session = readSession()) {
+  requireCloudConfig()
+  const response = await fetch(SUPABASE_URL + '/functions/v1/paystack-slot-checkout', {
+    method: 'POST',
+    headers: authHeaders(session),
+    body: JSON.stringify({ slots }),
   })
   return parseResponse(response)
 }

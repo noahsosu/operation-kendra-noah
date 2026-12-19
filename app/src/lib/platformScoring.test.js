@@ -21,12 +21,12 @@ describe('platform experience scoring', () => {
     expect(Object.keys(LIBRARY_COMPATIBILITY_MATRICES)).toHaveLength(18)
     for (const matrix of Object.values(LIBRARY_COMPATIBILITY_MATRICES)) {
       expect(matrix).toHaveLength(4)
-      matrix.forEach((row) => {
+      matrix.forEach((row, rowIndex) => {
         expect(row).toHaveLength(4)
         row.forEach((score, columnIndex) => {
           expect(score).toBeGreaterThanOrEqual(0)
           expect(score).toBeLessThanOrEqual(1)
-          expect(score).toBe(matrix[columnIndex][row.indexOf(score)])
+          expect(score).toBe(matrix[columnIndex][rowIndex])
         })
       })
     }

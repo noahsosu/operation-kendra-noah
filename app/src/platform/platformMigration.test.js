@@ -219,6 +219,6 @@ describe('creator password recovery', () => {
 
   it('does not accept password recovery codes without the browser verifier', () => {
     expect(platformAuthSource).toContain('This password reset link was opened in a different browser or device.')
-    expect(platformAuthSource).toContain('sessionStorage.removeItem(RECOVERY_VERIFIER_KEY)')
+    expect(platformAuthSource).toContain('localStorage.removeItem(RECOVERY_VERIFIER_KEY)')
   })
 })

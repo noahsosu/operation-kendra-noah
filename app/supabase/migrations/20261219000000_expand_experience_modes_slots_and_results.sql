@@ -33,6 +33,43 @@ alter table public.platform_question_suggestions
 create index if not exists recipient_responses_experience_name_idx
   on public.recipient_responses(experience_id, respondent_name);
 
+create or replace function public.is_platform_email_verified()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from auth.users
+    where id = auth.uid() and email_confirmed_at is not null
+  );
+$;
+revoke all on function public.is_platform_email_verified() from public, anon, authenticated;
+grant execute on function public.is_platform_email_verified() to authenticated;
+
+drop policy if exists "Customers can read their own experiences" on public.experiences;
+create policy "Verified customers can read their own experiences"
+  on public.experiences for select to authenticated
+  using (owner_id = auth.uid() and public.is_platform_email_verified() and not public.is_platform_user_suspended());
+
+drop policy if exists "Customers can create their own experiences" on public.experiences;
+create policy "Verified customers can create their own experiences"
+  on public.experiences for insert to authenticated
+  with check (owner_id = auth.uid() and status = 'draft' and public.is_platform_email_verified() and not public.is_platform_user_suspended());
+
+drop policy if exists "Customers can update their own experiences" on public.experiences;
+create policy "Verified customers can update their own draft experiences"
+  on public.experiences for update to authenticated
+  using (owner_id = auth.uid() and status = 'draft' and public.is_platform_email_verified() and not public.is_platform_user_suspended())
+  with check (owner_id = auth.uid() and status = 'draft' and public.is_platform_email_verified() and not public.is_platform_user_suspended());
+
+drop policy if exists "Customers can delete their own draft experiences" on public.experiences;
+create policy "Verified customers can delete their own draft experiences"
+  on public.experiences for delete to authenticated
+  using (owner_id = auth.uid() and status = 'draft' and public.is_platform_email_verified() and not public.is_platform_user_suspended());
+
+
 -- Slot grants are deliberately separate from payment processing. The payment
 -- switch remains off until the owner explicitly enables Paystack in a later release.
 create table if not exists public.platform_slot_credit_grants (
@@ -86,6 +123,7 @@ begin
     'title', experience.title,
     'experienceMode', experience.experience_mode,
     'participationOpen', experience.participation_open,
+    'alreadyCompleted', (experience.experience_mode = 'individual' and exists (select 1 from public.recipient_responses as response where response.experience_id = experience.id)),
     'creatorName', experience.creator_name,
     'recipientName', experience.recipient_name,
     'welcomeMessage', experience.welcome_message,
@@ -216,8 +254,8 @@ declare
   v_experience jsonb;
   v_responses jsonb;
 begin
-  if auth.uid() is null or public.is_platform_user_suspended() then
-    raise exception 'Please sign in with an active customer account.';
+  if auth.uid() is null or not public.is_platform_email_verified() or public.is_platform_user_suspended() then
+    raise exception 'Please verify your email and sign in with an active creator account.';
   end if;
 
   select jsonb_build_object(
@@ -269,8 +307,8 @@ as $$
 declare
   v_status text;
 begin
-  if auth.uid() is null or public.is_platform_user_suspended() then
-    raise exception 'Please sign in with an active creator account.';
+  if auth.uid() is null or not public.is_platform_email_verified() or public.is_platform_user_suspended() then
+    raise exception 'Please verify your email and sign in with an active creator account.';
   end if;
 
   update public.experiences

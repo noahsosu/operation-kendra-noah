@@ -61,9 +61,10 @@ The standalone platform uses additional tables, storage and protected RPC functi
 2. Open **SQL Editor**.
 3. Do not run `migrations/20261211000000_create_response_storage.sql`; the original tables and policies are already present in this project.
 4. After the standalone migration has completed its final review and you have approved applying it, run the complete contents of `migrations/20261211010000_create_standalone_platform.sql`.
-5. Then run `migrations/20261219000000_expand_experience_modes_slots_and_results.sql` in the same SQL Editor. This second additive migration adds individual/group modes, named responses, verified-email enforcement, permanent launch slots, participation controls and future billing flags.
-6. Run `tests/standalone_platform_smoke.sql` in SQL Editor to verify both migrations, the new tables, RLS flags, RPC functions and image bucket.
-6. Confirm the new tables exist:
+5. Then run `migrations/20261219000000_expand_experience_modes_slots_and_results.sql` in the same SQL Editor. This second additive migration adds individual/group modes, named responses, verified-email enforcement, permanent launch slots and participation controls.
+6. Run `migrations/20261219010000_add_paystack_slot_purchases.sql`. This adds the server-only Paystack transaction ledger and checkout price setting. Payments remain disabled and the price remains zero.
+7. Run `tests/standalone_platform_smoke.sql` in SQL Editor to verify all migrations, tables, RLS flags, RPC functions and the image bucket.
+8. Confirm the new tables exist:
    - `experiences`
    - `recipient_responses`
    - `platform_questions`
@@ -74,7 +75,31 @@ The standalone platform uses additional tables, storage and protected RPC functi
    - `platform_slot_credit_grants`
    - `platform_billing_settings`
 
-The migration also creates the public `experience-images` storage bucket, ownership policies, Row Level Security policies and RPC functions used by the customer, recipient and administrator interfaces.
+The migrations create the public `experience-images` storage bucket, ownership policies, Row Level Security policies and RPC functions used by the customer, recipient and administrator interfaces.
+
+
+## Paystack infrastructure (built, intentionally inactive)
+
+The checkout and signed webhook Edge Functions are included in `supabase/functions/`:
+
+- `paystack-slot-checkout` validates the signed-in, email-confirmed creator, reads the server-side price, creates a pending transaction and initializes Paystack.
+- `paystack-webhook` verifies the Paystack HMAC signature, independently verifies the transaction with Paystack, checks the amount/currency/reference against the pending transaction, and grants slots exactly once.
+
+When you later authorize payment activation, deploy the functions from the `app` directory:
+
+```bash
+supabase functions deploy paystack-slot-checkout
+supabase functions deploy paystack-webhook --no-verify-jwt
+```
+
+Set these Edge Function secrets only when you are ready to configure payments:
+
+- `PAYSTACK_SECRET_KEY` (server-side only; never a Vercel frontend variable)
+- `SITE_URL` (the public Connection Theory URL)
+
+Configure the Paystack webhook URL as `https://<project-ref>.supabase.co/functions/v1/paystack-webhook`.
+
+Keep `platform_billing_settings.payments_enabled = false` and `slot_price_kobo = 0` during initial testing. No checkout is offered until both are explicitly configured. The platform owner must decide the slot price and authorize activation separately.
 
 ## Platform owner account
 

@@ -519,3 +519,12 @@ $$;
 revoke all on function public.get_platform_admin_experience_detail(uuid) from public, anon, authenticated;
 grant execute on function public.get_platform_admin_experience_detail(uuid) to authenticated;
 
+
+
+-- Make RPC exposure explicit. PostgreSQL grants EXECUTE to PUBLIC by default
+-- when a function is created; private creator results must never inherit that.
+revoke all on function public.get_public_experience(text) from public, anon, authenticated;
+grant execute on function public.get_public_experience(text) to anon, authenticated;
+
+revoke all on function public.get_customer_experience_results(uuid) from public, anon, authenticated;
+grant execute on function public.get_customer_experience_results(uuid) to authenticated;

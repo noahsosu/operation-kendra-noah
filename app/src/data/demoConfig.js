@@ -5,8 +5,8 @@ export const DEMO_CONFIG = {
   productName: 'Connection Theory Demo 1',
   tagline: 'Some connections are worth investigating.',
   participants: {
-    personA: { name: 'Daniel', role: 'first participant', photo: '/assets/people/noah.jpg' },
-    personB: { name: 'Sarah', role: 'second participant', photo: '/assets/people/kendra.jpg' },
+    personA: { name: 'Daniel', role: 'first participant', photo: 'https://cdn.budgetpixel.com/image-library/studio-headshot-of-east-asian-man-49374aca.jpg' },
+    personB: { name: 'Sarah', role: 'second participant', photo: 'https://cdn.budgetpixel.com/image-library/professional-studio-headshot-portrait-62ed904a.jpg' },
   },
   detective: {
     name: 'Kevin',

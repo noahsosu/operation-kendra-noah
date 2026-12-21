@@ -12,3 +12,7 @@
 .customer-demo-theme--midnight{--color-cream:#263247;--color-cream-soft:#34435c;--color-surface:#303e55;--color-ink:#f6f3ed;--color-ink-soft:#d0d6df;--color-border:#526078;--color-rose:#9aaed0;--color-rose-deep:#b5c4dd;--color-rose-dark:#d1dced;--color-blush-soft:#3a4a64}
 .customer-demo-theme--ocean{--color-cream:#f1f7f9;--color-cream-soft:#e2eef2;--color-surface:#fbfdfe;--color-ink:#263d47;--color-ink-soft:#627984;--color-border:#d4e3e8;--color-rose:#5794aa;--color-rose-deep:#39758c;--color-rose-dark:#285c70;--color-blush-soft:#e2f0f4}
 .customer-demo-theme--amber{--color-cream:#faf5e9;--color-cream-soft:#f1e8d5;--color-surface:#fffdf8;--color-ink:#433725;--color-ink-soft:#7c6b50;--color-border:#e7dcc5;--color-rose:#b88948;--color-rose-deep:#946a31;--color-rose-dark:#755022;--color-blush-soft:#f4ead5}
+
+.customer-demo-experience .people-photo__placeholder{display:grid;place-items:center;width:100%;height:clamp(190px,55vw,280px);background:var(--color-blush-soft);color:var(--color-rose-deep);font:500 54px var(--font-display)}
+.customer-demo-theme--midnight .people-photo__placeholder{background:#3a4a64;color:#d1dced}
+@media(max-width:360px){.customer-demo-experience .people-photo__placeholder{height:170px}}

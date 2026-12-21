@@ -21,7 +21,7 @@ function getKevinVerdict(score) {
   return { expression: 'embarrassed', line: 'The answers show different approaches. No dramatic elimination music, please. This is information, not a disaster, and nobody owes anyone a particular outcome. A good host knows when to respect the result.' }
 }
 
-export default function ResultsPlaceholderScene({ result, saveStatus, onContinue, onExit }) {
+export default function ResultsPlaceholderScene({ result, saveStatus, onContinue, onExit, questions = QUESTIONS, config = DEMO_CONFIG }) {
   if (!result) {
     return (
       <div className="scene">
@@ -36,14 +36,14 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
   }
 
   const verdict = getKevinVerdict(result.rawScore)
-  const categories = Object.entries(CATEGORIES).map(([key, meta]) => ({ key, label: meta.label, ...result.categoryScores[key] }))
-  const questionById = Object.fromEntries(QUESTIONS.map((question) => [question.id, question]))
+  const categories = Object.entries(result.categoryScores || {}).map(([key, meta]) => ({ key, label: meta.label, ...meta }))
+  const questionById = Object.fromEntries(questions.map((question) => [question.id, question]))
   const strongestDifferences = [...result.differences].slice(0, 3)
   const sharedCount = result.sharedAnswers.length
   const unansweredCount = result.unanswered.length
   const hostSubmissionNote = getKevinSubmissionMessage({
-    creatorName: DEMO_CONFIG.participants.personA.name,
-    recipientName: DEMO_CONFIG.participants.personB.name,
+    creatorName: config.participants.personA.name,
+    recipientName: config.participants.personB.name,
   })
 
   return (
@@ -63,7 +63,7 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
           <span className="score-card__label">CONNECTION COMPARISON</span>
           <div className="score-card__number">{result.rawScore === null ? '—' : result.rawScore}{result.rawScore !== null && <span>%</span>}</div>
           <strong className="score-card__verdict">{scoreLabel(result.rawScore)}</strong>
-          <p className="score-card__note">Based on {12 - unansweredCount} of 12 answered questions. This is a playful comparison, not a scientific measure or prediction.</p>
+          <p className="score-card__note">Based on {(result.totalQuestionCount ?? questions.length) - unansweredCount} of {result.totalQuestionCount ?? questions.length} answered questions. This is a playful comparison, not a scientific measure or prediction.</p>
         </section>
 
         <section className="results-section">
@@ -103,7 +103,7 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
 
         <div className="kevin-confession">
           <Kevin expression="smirking" size="sm" />
-          <p>I am the host, not the judge. This demonstration uses a fixed set of sample answers for the first participant. In a real experience, the creator supplies their own answers. The comparison follows the submitted responses, not a negotiated score.</p>
+          <p>I am the host, not the judge. The comparison uses the creator’s saved answers and the guest’s submitted answers. The evidence gets the final word.</p>
         </div>
       </div>
       <div className="scene__actions">

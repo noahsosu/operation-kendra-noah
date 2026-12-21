@@ -28,8 +28,8 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
         <ExitControl onExit={onExit} />
         <div className="scene__kevin"><Kevin expression="suspicious" size="lg" /></div>
         <div className="scene__body">
-          <h1 className="scene__title">Case file incomplete</h1>
-          <p className="scene__text">The production team has misplaced the comparison. I have requested a meeting. It will be brief and deeply uncomfortable.</p>
+          <h1 className="scene__title">{saveStatus === 'saving' ? 'Kevin is filing the evidence…' : 'Case file incomplete'}</h1>
+          <p className="scene__text">{saveStatus === 'saving' ? 'The answers are being matched against the creator’s saved responses. Please allow the investigator a moment.' : 'The production team has misplaced the comparison. I have requested a meeting. It will be brief and deeply uncomfortable.'}</p>
         </div>
       </div>
     )

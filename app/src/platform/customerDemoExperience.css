@@ -1,0 +1,14 @@
+.customer-demo-experience{min-height:100svh;background:var(--color-cream);color:var(--color-ink)}
+.customer-demo-experience .scene{background:transparent}
+.customer-demo-experience .primary-button{background:var(--color-rose);color:var(--color-surface)}
+.customer-demo-experience .primary-button:hover{background:var(--color-rose-deep)}
+.customer-demo-experience .question-option:hover,.customer-demo-experience .question-option--selected{border-color:var(--color-rose);background:var(--color-blush-soft)}
+.customer-demo-experience .results-eyebrow{color:var(--color-rose-deep)}
+.customer-demo-experience .score-card__number{color:var(--color-rose-dark)}
+.customer-demo-experience .category-score__fill{background:var(--color-rose)}
+.customer-demo-save-error{max-width:760px;margin:0 auto 20px;padding:12px 24px;color:#9b3f48;font-size:12px;text-align:center}
+.customer-demo-theme--rose{--color-cream:#fbf5f2;--color-cream-soft:#f5e9e6;--color-surface:#fffdfc;--color-ink:#352b2d;--color-ink-soft:#78696b;--color-border:#e8d8d5;--color-rose:#b77b83;--color-rose-deep:#8e5962;--color-rose-dark:#75434c;--color-blush-soft:#f6e8e7}
+.customer-demo-theme--sage{--color-cream:#f3f6f0;--color-cream-soft:#e8eee5;--color-surface:#fcfdfb;--color-ink:#2f3b31;--color-ink-soft:#68766a;--color-border:#d9e2d6;--color-rose:#78917a;--color-rose-deep:#536f57;--color-rose-dark:#405944;--color-blush-soft:#e8efe6}
+.customer-demo-theme--midnight{--color-cream:#263247;--color-cream-soft:#34435c;--color-surface:#303e55;--color-ink:#f6f3ed;--color-ink-soft:#d0d6df;--color-border:#526078;--color-rose:#9aaed0;--color-rose-deep:#b5c4dd;--color-rose-dark:#d1dced;--color-blush-soft:#3a4a64}
+.customer-demo-theme--ocean{--color-cream:#f1f7f9;--color-cream-soft:#e2eef2;--color-surface:#fbfdfe;--color-ink:#263d47;--color-ink-soft:#627984;--color-border:#d4e3e8;--color-rose:#5794aa;--color-rose-deep:#39758c;--color-rose-dark:#285c70;--color-blush-soft:#e2f0f4}
+.customer-demo-theme--amber{--color-cream:#faf5e9;--color-cream-soft:#f1e8d5;--color-surface:#fffdf8;--color-ink:#433725;--color-ink-soft:#7c6b50;--color-border:#e7dcc5;--color-rose:#b88948;--color-rose-deep:#946a31;--color-rose-dark:#755022;--color-blush-soft:#f4ead5}

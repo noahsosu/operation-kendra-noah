@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import WelcomeScene from '../scenes/WelcomeScene'
 import IntroScene from '../scenes/IntroScene'
 import CharacterIntroScene from '../scenes/CharacterIntroScene'
@@ -8,7 +8,7 @@ import ResultsPlaceholderScene from '../scenes/ResultsPlaceholderScene'
 import FinalMessageScene from '../scenes/FinalMessageScene'
 import ExitScene from '../scenes/ExitScene'
 import { compareExperienceAnswers } from '../lib/platformScoring'
-import { submitPublicExperienceResponse } from './recipientExperienceApi'
+import { submitPublicExperienceResponse, updatePublicExperienceFinalResponse } from './recipientExperienceApi'
 import './customerDemoExperience.css'
 
 const THEME_NAMES = ['rose', 'sage', 'midnight', 'ocean', 'amber']
@@ -20,6 +20,7 @@ export default function CustomerDemoExperience({ experience, token }) {
   const [result, setResult] = useState(null)
   const [saveStatus, setSaveStatus] = useState('idle')
   const [finalResponse, setFinalResponse] = useState(null)
+  const [responseId, setResponseId] = useState(null)
   const [finalSaveStatus, setFinalSaveStatus] = useState('idle')
   const [submitError, setSubmitError] = useState('')
 
@@ -43,16 +44,6 @@ export default function CustomerDemoExperience({ experience, token }) {
     },
   }), [experience, creatorName, recipientName])
 
-  useEffect(() => {
-    if (scene !== 'results' || result) return
-    const comparison = compareExperienceAnswers({
-      questions,
-      answersA: answers,
-      answersB: experience.creatorAnswers || {},
-    })
-    setResult(comparison)
-  }, [scene, result, questions, answers, experience.creatorAnswers])
-
   function advance() {
     const order = ['welcome', 'intro', 'characters', 'photoReaction', 'questionnaire']
     const index = order.indexOf(scene)
@@ -74,17 +65,18 @@ export default function CustomerDemoExperience({ experience, token }) {
   }
 
   async function completeQuestionnaire(finalAnswers) {
-    const comparison = compareExperienceAnswers({
-      questions,
-      answersA: finalAnswers,
-      answersB: experience.creatorAnswers || {},
-    })
     setAnswers(finalAnswers)
-    setResult(comparison)
     setSaveStatus('saving')
     setScene('results')
     try {
-      await submitPublicExperienceResponse(token, finalAnswers, null)
+      const saved = await submitPublicExperienceResponse(token, finalAnswers, null)
+      setResponseId(saved?.responseId || null)
+      const comparison = compareExperienceAnswers({
+        questions,
+        answersA: finalAnswers,
+        answersB: saved?.creatorAnswers || {},
+      })
+      setResult(comparison)
       setSaveStatus('saved')
     } catch (error) {
       setSaveStatus('error')
@@ -96,7 +88,7 @@ export default function CustomerDemoExperience({ experience, token }) {
     setFinalResponse(choice)
     setFinalSaveStatus('saving')
     try {
-      await submitPublicExperienceResponse(token, answers, choice)
+      await updatePublicExperienceFinalResponse(token, responseId, choice)
       setFinalSaveStatus('saved')
     } catch (error) {
       setFinalSaveStatus('error')

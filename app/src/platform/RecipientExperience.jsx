@@ -131,7 +131,7 @@ export default function RecipientExperience({ token }) {
     <main className="recipient-shell">
       <section className={`recipient-card recipient-theme--${theme} recipient-story-card`}>
         <div className="recipient-story-topline"><span>CONNECTION THEORY</span><span>KEVIN’S CASE ROOM</span></div>
-        {experience.coverImageUrl && <img className="recipient-cover" src={experience.coverImageUrl} alt="" />}
+        {experience.coverImageUrl ? <img className="recipient-cover" src={experience.coverImageUrl} alt="" /> : <div className="recipient-cover-placeholder">A case file made for this connection</div>}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={stage === 'questions' ? `question-${question?.id || questionIndex}` : stage}

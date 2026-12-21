@@ -1,6 +1,6 @@
 import Kevin from '../components/kevin/Kevin'
 import ExitControl from '../components/ui/ExitControl'
-import { CATEGORIES, QUESTIONS } from '../data/questions'
+import { QUESTIONS } from '../data/questions'
 import './scenes.css'
 import { DEMO_CONFIG } from '../data/demoConfig'
 import { getKevinSubmissionMessage } from '../lib/platformQuestionnaire'
@@ -91,8 +91,8 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
               {strongestDifferences.map((item) => (
                 <li key={item.questionId}>
                   <strong>{questionById[item.questionId]?.prompt}</strong>
-                  <span><b>{DEMO_CONFIG.participants.personA.name}:</b> {item.textB}</span>
-                  <span><b>{DEMO_CONFIG.participants.personB.name}:</b> {item.textA}</span>
+                  <span><b>{config.participants.personA.name}:</b> {item.textB}</span>
+                  <span><b>{config.participants.personB.name}:</b> {item.textA}</span>
                 </li>
               ))}
             </ul>

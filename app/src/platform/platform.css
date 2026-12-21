@@ -173,3 +173,10 @@
 .account-panel{margin-top:48px;padding:36px}
 @media(max-width:850px){.builder-layout{grid-template-columns:1fr;gap:22px}.dashboard-shell{grid-template-columns:190px 1fr}}
 @media(max-width:600px){.platform-nav,.builder-header{height:62px}.platform-hero{padding:54px 22px 48px}.platform-hero h1{font-size:clamp(42px,12vw,52px)}.dashboard-content{padding:36px 20px}.dashboard-content>h1{font-size:44px}.builder-layout{padding:26px 18px 56px}.builder-main h1{font-size:44px}.account-panel{padding:26px 22px;margin-top:30px}}
+
+/* Additional Connection Theory story themes */
+.theme-swatch--ocean{background:#4f8fa8}
+.theme-swatch--amber{background:#b7833f}
+.experience-mini-preview.theme-ocean{background:#e5f1f5;color:#244c5c}
+.experience-mini-preview.theme-amber{background:#f7eedf;color:#60451f}
+.theme-option:has(.theme-swatch--ocean),.theme-option:has(.theme-swatch--amber){border-color:#d9d1cc}

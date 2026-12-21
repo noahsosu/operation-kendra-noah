@@ -36,8 +36,8 @@ export default function ExperienceImageFields({ images = {}, onChange }) {
     <section className="image-customisation">
       <div className="image-customisation-heading">
         <span className="platform-kicker">MAKE IT VISUAL</span>
-        <h2>Add your images.</h2>
-        <p>Choose a cover image and optional photos. Images are resized before upload. The image URL is publicly accessible, so only use photos you are comfortable sharing.</p>
+        <h2>Add the pictures for your case file.</h2>
+        <p>Choose a cover image, your photo and the other participant’s photo. These images appear in Kevin’s introduction. Images are resized before upload. The image URL is publicly accessible, so only use photos you are comfortable sharing.</p>
       </div>
       <div className="image-slot-grid">
         {IMAGE_SLOTS.map((slot) => (

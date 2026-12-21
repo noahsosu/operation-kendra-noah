@@ -21,7 +21,7 @@ const RESPONSES = {
   },
 }
 
-export default function FinalMessageScene({ response, saveStatus, onRespond, onExit }) {
+export default function FinalMessageScene({ response, saveStatus, onRespond, onExit, config = DEMO_CONFIG }) {
   const selectedResponse = response ? RESPONSES[response] : null
 
   return (
@@ -42,7 +42,7 @@ export default function FinalMessageScene({ response, saveStatus, onRespond, onE
           <>
             <p className="results-eyebrow">KEVIN’S CLOSING REMARKS</p>
             <h1 className="scene__title">Before the credits roll…</h1>
-            <p className="scene__text">{DEMO_CONFIG.copy.finalMessage}</p>
+            <p className="scene__text">{config.copy.finalMessage}</p>
             <p className="scene__text">My official report: you made it to the end, nobody had to interrogate a witness, and my clipboard remains in excellent condition. I call that a successful production.</p>
             <h2 className="final-question">How would you like to wrap up?</h2>
           </>

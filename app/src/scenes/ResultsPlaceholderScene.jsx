@@ -36,7 +36,8 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
   }
 
   const verdict = getKevinVerdict(result.rawScore)
-  const categories = Object.entries(result.categoryScores || {}).map(([key, meta]) => ({ key, label: meta.label, ...meta }))
+  const categoryLabels = { communication: 'Communication', values: 'Values & Expectations', personality: 'Personality', lifestyle: 'Lifestyle', interests: 'Interests & Humour', custom: 'Your questions' }
+  const categories = Object.entries(result.categoryScores || {}).map(([key, meta]) => ({ key, ...meta, label: categoryLabels[key] || meta.label }))
   const questionById = Object.fromEntries(questions.map((question) => [question.id, question]))
   const strongestDifferences = [...result.differences].slice(0, 3)
   const sharedCount = result.sharedAnswers.length

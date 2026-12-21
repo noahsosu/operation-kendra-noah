@@ -3,8 +3,8 @@ import ExitControl from '../components/ui/ExitControl'
 import './scenes.css'
 import { DEMO_CONFIG } from '../data/demoConfig'
 
-export default function PhotoReactionScene({ onAdvance, onExit }) {
-  const { personA, personB } = DEMO_CONFIG.participants
+export default function PhotoReactionScene({ onAdvance, onExit, config = DEMO_CONFIG }) {
+  const { personA, personB } = config.participants
 
   return (
     <div className="scene">

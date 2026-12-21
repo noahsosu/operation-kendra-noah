@@ -488,6 +488,8 @@ function PlatformApp({ route }) {
                 <label className={draft.theme === 'rose' ? 'theme-option is-active' : 'theme-option'}><input type="radio" name="theme" value="rose" checked={draft.theme === 'rose'} onChange={() => setDraft({ ...draft, theme: 'rose' })} /><span className="theme-swatch theme-swatch--rose" />Rose</label>
                 <label className={draft.theme === 'sage' ? 'theme-option is-active' : 'theme-option'}><input type="radio" name="theme" value="sage" checked={draft.theme === 'sage'} onChange={() => setDraft({ ...draft, theme: 'sage' })} /><span className="theme-swatch theme-swatch--sage" />Sage</label>
                 <label className={draft.theme === 'midnight' ? 'theme-option is-active' : 'theme-option'}><input type="radio" name="theme" value="midnight" checked={draft.theme === 'midnight'} onChange={() => setDraft({ ...draft, theme: 'midnight' })} /><span className="theme-swatch theme-swatch--midnight" />Midnight</label>
+                <label className={draft.theme === 'ocean' ? 'theme-option is-active' : 'theme-option'}><input type="radio" name="theme" value="ocean" checked={draft.theme === 'ocean'} onChange={() => setDraft({ ...draft, theme: 'ocean' })} /><span className="theme-swatch theme-swatch--ocean" />Ocean blue</label>
+                <label className={draft.theme === 'amber' ? 'theme-option is-active' : 'theme-option'}><input type="radio" name="theme" value="amber" checked={draft.theme === 'amber'} onChange={() => setDraft({ ...draft, theme: 'amber' })} /><span className="theme-swatch theme-swatch--amber" />Amber</label>
               </div></div>
             </div>
             <ExperienceImageFields

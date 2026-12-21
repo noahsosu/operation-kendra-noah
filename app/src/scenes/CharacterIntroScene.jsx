@@ -3,7 +3,7 @@ import ExitControl from '../components/ui/ExitControl'
 import './scenes.css'
 import { DEMO_CONFIG } from '../data/demoConfig'
 
-export default function CharacterIntroScene({ onAdvance, onExit }) {
+export default function CharacterIntroScene({ onAdvance, onExit, config = DEMO_CONFIG }) {
   return (
     <div className="scene">
       <ExitControl onExit={onExit} />
@@ -12,16 +12,16 @@ export default function CharacterIntroScene({ onAdvance, onExit }) {
       </div>
       <div className="scene__body">
         <p className="results-eyebrow">MEET THE PEOPLE BEHIND THE CASE</p>
-        <h1 className="scene__title">{DEMO_CONFIG.participants.personA.name} and {DEMO_CONFIG.participants.personB.name}</h1>
-        <p className="scene__text">{DEMO_CONFIG.copy.invitation}</p>
+        <h1 className="scene__title">{config.participants.personA.name} and {config.participants.personB.name}</h1>
+        <p className="scene__text">{config.copy.invitation}</p>
         <div className="people-photos">
           <figure className="people-photo">
-            <img src={DEMO_CONFIG.participants.personB.photo} alt={DEMO_CONFIG.participants.personB.name} loading="lazy" decoding="async" />
-            <figcaption>{DEMO_CONFIG.participants.personB.name}</figcaption>
+            <img src={config.participants.personB.photo} alt={config.participants.personB.name} loading="lazy" decoding="async" />
+            <figcaption>{config.participants.personB.name}</figcaption>
           </figure>
           <figure className="people-photo">
-            <img src={DEMO_CONFIG.participants.personA.photo} alt={DEMO_CONFIG.participants.personA.name} loading="lazy" decoding="async" />
-            <figcaption>{DEMO_CONFIG.participants.personA.name}</figcaption>
+            <img src={config.participants.personA.photo} alt={config.participants.personA.name} loading="lazy" decoding="async" />
+            <figcaption>{config.participants.personA.name}</figcaption>
           </figure>
         </div>
         <p className="scene__text">And I’m Kevin. You may consider me the host, the investigator and the person keeping this production from descending into chaos. You’re welcome.</p>

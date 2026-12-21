@@ -79,7 +79,7 @@ export default function QuestionnaireScene({ answers, currentQuestionIndex, onAn
   return (
     <div className="scene">
       <ExitControl onExit={onExit} />
-      <ProgressBar current={currentQuestionIndex + 1} total={QUESTIONS.length} />
+      <ProgressBar current={currentQuestionIndex + 1} total={questions.length} />
       <div className="scene__kevin"><Kevin expression="smirking" size="md" /></div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div

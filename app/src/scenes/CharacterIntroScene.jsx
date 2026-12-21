@@ -16,11 +16,11 @@ export default function CharacterIntroScene({ onAdvance, onExit, config = DEMO_C
         <p className="scene__text">{config.copy.invitation}</p>
         <div className="people-photos">
           <figure className="people-photo">
-            <img src={config.participants.personB.photo} alt={config.participants.personB.name} loading="lazy" decoding="async" />
+            {config.participants.personB.photo ? <img src={config.participants.personB.photo} alt={config.participants.personB.name} loading="lazy" decoding="async" /> : <span className="people-photo__placeholder">{config.participants.personB.name.slice(0, 1).toUpperCase()}</span>}
             <figcaption>{config.participants.personB.name}</figcaption>
           </figure>
           <figure className="people-photo">
-            <img src={config.participants.personA.photo} alt={config.participants.personA.name} loading="lazy" decoding="async" />
+            {config.participants.personA.photo ? <img src={config.participants.personA.photo} alt={config.participants.personA.name} loading="lazy" decoding="async" /> : <span className="people-photo__placeholder">{config.participants.personA.name.slice(0, 1).toUpperCase()}</span>}
             <figcaption>{config.participants.personA.name}</figcaption>
           </figure>
         </div>

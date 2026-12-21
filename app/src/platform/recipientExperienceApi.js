@@ -48,3 +48,13 @@ export async function submitPublicExperienceResponse(publicToken, answers, final
     p_final_response: finalResponse,
   })
 }
+
+export async function updatePublicExperienceFinalResponse(publicToken, responseId, finalResponse) {
+  if (!publicToken || typeof publicToken !== 'string') throw new Error('This experience link is invalid.')
+  if (!responseId || typeof responseId !== 'string') throw new Error('The response reference is missing.')
+  return callPublicRpc('update_recipient_final_response', {
+    p_public_token: publicToken,
+    p_response_id: responseId,
+    p_final_response: finalResponse,
+  })
+}

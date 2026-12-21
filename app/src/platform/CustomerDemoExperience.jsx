@@ -7,7 +7,6 @@ import QuestionnaireScene from '../scenes/QuestionnaireScene'
 import ResultsPlaceholderScene from '../scenes/ResultsPlaceholderScene'
 import FinalMessageScene from '../scenes/FinalMessageScene'
 import ExitScene from '../scenes/ExitScene'
-import { compareExperienceAnswers } from '../lib/platformScoring'
 import { submitPublicExperienceResponse, updatePublicExperienceFinalResponse } from './recipientExperienceApi'
 import './customerDemoExperience.css'
 
@@ -71,12 +70,8 @@ export default function CustomerDemoExperience({ experience, token }) {
     try {
       const saved = await submitPublicExperienceResponse(token, finalAnswers, null)
       setResponseId(saved?.responseId || null)
-      const comparison = compareExperienceAnswers({
-        questions,
-        answersA: finalAnswers,
-        answersB: saved?.creatorAnswers || {},
-      })
-      setResult(comparison)
+      if (!saved?.result) throw new Error('The compatibility result was not returned. Please contact the experience creator.')
+      setResult(saved.result)
       setSaveStatus('saved')
     } catch (error) {
       setSaveStatus('error')

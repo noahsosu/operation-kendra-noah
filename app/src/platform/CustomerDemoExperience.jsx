@@ -83,7 +83,7 @@ export default function CustomerDemoExperience({ experience, token }) {
     setFinalResponse(choice)
     setFinalSaveStatus('saving')
     try {
-      await updatePublicExperienceFinalResponse(token, responseId, choice)
+      await updatePublicExperienceFinalResponse(token, responseId, choice === 'later' ? 'not_ready' : 'talk')
       setFinalSaveStatus('saved')
     } catch (error) {
       setFinalSaveStatus('error')

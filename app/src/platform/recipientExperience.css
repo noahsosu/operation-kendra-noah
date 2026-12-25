@@ -53,3 +53,17 @@
 .recipient-signoff{font-size:8px;letter-spacing:.12em;color:var(--recipient-accent);margin-top:12px}
 @media(max-width:560px){.recipient-shell{padding:12px 8px}.recipient-card{padding:22px 18px}.recipient-story-topline{font-size:7px}.recipient-story-scene{min-height:430px;gap:15px}.recipient-kevin-stage{min-height:145px}.recipient-kevin-stage .kevin{max-width:190px}.recipient-cover{width:calc(100% + 36px);margin:0 -18px 22px;height:150px}.recipient-people-grid{gap:9px}.recipient-person-photo{height:150px}.recipient-person figcaption{padding:9px}.recipient-person figcaption strong{font-size:15px}.recipient-story-actions{gap:8px}.recipient-story-button{padding:12px 15px}.recipient-question-host .kevin{width:76px;flex-basis:76px}.recipient-privacy{margin-top:24px}}
 @media(prefers-reduced-motion:reduce){.recipient-story-button,.recipient-progress span,.recipient-option{transition:none}}
+
+
+/* Group experience entry */
+.recipient-name-shell{min-height:100vh;display:grid;place-items:center;padding:28px 18px;background:var(--recipient-page,#f7f1e9)}
+.recipient-name-card{width:min(100%,520px);padding:clamp(28px,6vw,52px);background:#fffdf9;border:1px solid rgba(65,45,38,.12);border-radius:22px;box-shadow:0 18px 55px rgba(45,30,24,.08)}
+.recipient-name-card .recipient-brand{display:block;margin-bottom:38px}
+.recipient-name-card .recipient-kicker{font-size:11px;letter-spacing:.16em;color:#8b6b5d}
+.recipient-name-card h1{font-size:clamp(30px,6vw,44px);line-height:1.08;margin:14px 0}
+.recipient-name-card>p{color:#74645d;line-height:1.65}
+.recipient-name-card form{display:grid;gap:10px;margin-top:28px}
+.recipient-name-card label{font-size:13px;font-weight:600}
+.recipient-name-card input{width:100%;padding:14px 15px;border:1px solid #d9cec5;border-radius:10px;background:white;font:inherit}
+.recipient-name-card button{margin-top:8px;padding:14px 18px;border:0;border-radius:10px;background:#512f35;color:white;font:inherit;font-weight:600;cursor:pointer}
+.recipient-name-card form p{color:#a33b3b;font-size:13px}

@@ -25,11 +25,14 @@ Deno.serve(async (request: Request) => {
   }
 
   try {
+    const contentLength = Number(request.headers.get("content-length") || 0)
+    if (contentLength > 12_000) return json({ error: "The request is too large." }, 413)
     const body = await request.json()
     const action = body?.action
     const username = String(body?.username || "").trim().toLowerCase()
     const password = String(body?.password || "")
     const name = String(body?.name || "").trim()
+    if (password.includes("\u0000")) return json({ error: "The password contains an unsupported character." }, 400)
 
     if (!usernamePattern.test(username)) {
       return json({ error: "Use a username with 3–24 letters, numbers or underscores." }, 400)
@@ -58,6 +61,7 @@ Deno.serve(async (request: Request) => {
           password,
           email_confirm: true,
           user_metadata: { full_name: name, username },
+          app_metadata: { account_type: "creator" },
         }),
       })
       const created = await createResponse.json().catch(() => ({}))

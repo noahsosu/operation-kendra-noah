@@ -97,17 +97,18 @@ export async function refreshSession(session = readSession()) {
 
 export async function getCurrentUser(session = readSession()) {
   if (!session?.access_token) return null
-  try {
-    const data = await authRequest('user', { method: 'GET', token: session.access_token })
-    return data
-  } catch {
-    if (session.expires_at && session.expires_at < Date.now()) {
-      const refreshed = await refreshSession(session)
-      if (refreshed?.access_token) return getCurrentUser(refreshed)
-    }
-    clearSession()
-    return null
-  }
+
+  // The password-token response already contains the authenticated user.
+  // Use that locally for UI session restoration instead of immediately
+  // calling /auth/v1/user. Safari can stop after the CORS preflight for that
+  // cross-origin GET, which previously caused a valid session to be cleared.
+  const expiresAt = Number(session.expires_at || 0)
+  const needsRefresh = !session.user || !expiresAt || expiresAt <= Date.now() + 60_000
+
+  if (!needsRefresh) return session.user
+
+  const refreshed = await refreshSession(session)
+  return refreshed?.user || null
 }
 
 export async function logoutAccount() {

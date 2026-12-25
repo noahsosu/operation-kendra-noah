@@ -80,6 +80,7 @@ begin
   if p_respondent_name is null or length(trim(p_respondent_name)) < 2 or length(trim(p_respondent_name)) > 80 then
     raise exception 'Enter a name between 2 and 80 characters.';
   end if;
+  perform set_config('app.connection_theory_group_submission', 'true', true);
   v_result := public.submit_recipient_response(p_public_token, p_answers, p_final_response);
   v_response_id := nullif(v_result ->> 'responseId', '')::uuid;
   update public.recipient_responses as response
@@ -94,6 +95,37 @@ begin
   return v_result;
 end;
 $function$;
+
+
+-- Prevent anonymous callers from bypassing the group name prompt by using
+-- the individual-response RPC directly.
+create or replace function public.enforce_group_response_submission_path()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_mode text;
+begin
+  select experience.experience_mode into v_mode
+  from public.experiences as experience
+  where experience.id = new.experience_id;
+
+  if v_mode = 'group'
+     and coalesce(current_setting('app.connection_theory_group_submission', true), '') <> 'true' then
+    raise exception 'This is a group experience. Submit through the named participant flow.';
+  end if;
+  return new;
+end;
+$function$;
+
+drop trigger if exists enforce_group_response_submission_path on public.recipient_responses;
+create trigger enforce_group_response_submission_path
+before insert on public.recipient_responses
+for each row execute function public.enforce_group_response_submission_path();
+
+revoke all on function public.enforce_group_response_submission_path() from public;
 
 revoke all on function public.submit_group_recipient_response(text, jsonb, text, text) from public;
 revoke all on function public.submit_group_recipient_response(text, jsonb, text, text) from authenticated;

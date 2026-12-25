@@ -82,6 +82,7 @@ begin
   end if;
   perform set_config('app.connection_theory_group_submission', 'true', true);
   v_result := public.submit_recipient_response(p_public_token, p_answers, p_final_response);
+  perform set_config('app.connection_theory_group_submission', 'false', true);
   v_response_id := nullif(v_result ->> 'responseId', '')::uuid;
   update public.recipient_responses as response
   set respondent_name = trim(p_respondent_name)

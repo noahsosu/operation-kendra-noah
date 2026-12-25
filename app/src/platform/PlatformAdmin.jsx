@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getCurrentUser, loginAccount, logoutAccount, readSession } from '../lib/platformAuth'
+import { getCurrentUser, loginAdminAccount, logoutAccount, readSession } from '../lib/platformAuth'
 import { QUESTION_LIBRARY } from '../data/questionLibrary'
 import {
   isPlatformAdmin,
@@ -107,7 +107,7 @@ export default function PlatformAdmin() {
     setLoginError('')
     const form = new FormData(event.currentTarget)
     try {
-      await loginAccount({ email: form.get('email'), password: form.get('password') })
+      await loginAdminAccount({ email: form.get('email'), password: form.get('password') })
       const current = await getCurrentUser(readSession())
       if (!isPlatformAdmin(current)) {
         await logoutAccount()

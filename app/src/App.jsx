@@ -30,9 +30,11 @@ function App() {
   const isPublicPlatformHost = ['connection3.vercel.app', 'connectiontheory.vercel.app'].includes(hostname) || hostname.startsWith('connection-theory-')
   if (isPublicPlatformHost && path === '/') return <PlatformApp route="/platform" />
 
-  // Preserve the original story and its existing admin route.
-  if (path === '/admin') return <AdminDashboard />
+  // The product administrator dashboard owns /admin on the public platform.
+  // Keep the original demonstration dashboard available at /demo-admin.
+  if (path === '/admin') return <PlatformAdmin />
   if (path === '/platform-admin') return <PlatformAdmin />
+  if (path === '/demo-admin') return <AdminDashboard />
   const recipientMatch = path.match(/^\/(?:experience|e)\/([^/]+)$/)
   if (recipientMatch) return <RecipientExperience token={decodeURIComponent(recipientMatch[1])} />
   const resultsMatch = path.match(/^\/results\/([^/]+)$/)

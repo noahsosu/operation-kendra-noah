@@ -13,7 +13,7 @@ const json = (body: Record<string, unknown>, status = 200) =>
 const internalDomain = "accounts.connectiontheory.invalid"
 
 function normalizeUsername(value: unknown) {
-  return String(value ?? "").normalize("NFKC").trim().replace(/\\s+/gu, " ").toLocaleLowerCase("en-US")
+  return String(value ?? "").normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("en-US")
 }
 
 async function usernameEmail(username: string) {
@@ -39,13 +39,13 @@ Deno.serve(async (request: Request) => {
     if (contentLength > 12_000) return json({ error: "The request is too large." }, 413)
     const body = await request.json()
     const action = body?.action
-    const rawUsername = String(body?.username ?? "").normalize("NFKC").trim().replace(/\\s+/gu, " ")
+    const rawUsername = String(body?.username ?? "").normalize("NFKC").trim().replace(/\s+/gu, " ")
     const username = normalizeUsername(rawUsername)
     const password = String(body?.password || "")
     const name = String(body?.name || "").trim()
     if (password.includes("\u0000")) return json({ error: "The password contains an unsupported character." }, 400)
 
-    if (!username || rawUsername.length > 64 || /[\\u0000-\\u001F\\u007F-\\u009F]/u.test(rawUsername)) {
+    if (!username || rawUsername.length > 64 || /[\u0000-\u001F\u007F-\u009F]/u.test(rawUsername)) {
       return json({ error: "Choose a username between 1 and 64 characters. Letters, numbers, spaces and symbols are allowed." }, 400)
     }
     if (password.length < 8 || password.length > 72) {

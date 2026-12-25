@@ -13,7 +13,9 @@ import './customerDemoExperience.css'
 const THEME_NAMES = ['rose', 'sage', 'midnight', 'ocean', 'amber']
 
 export default function CustomerDemoExperience({ experience, token }) {
-  const [respondentName, setRespondentName] = useState('')\n  const [nameError, setNameError] = useState('')\n  const [scene, setScene] = useState(experience.experienceMode === 'group' ? 'name' : 'welcome')
+  const [respondentName, setRespondentName] = useState('')
+  const [nameError, setNameError] = useState('')
+  const [scene, setScene] = useState(experience.experienceMode === 'group' ? 'name' : 'welcome')
   const [questionIndex, setQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState({})
   const [result, setResult] = useState(null)

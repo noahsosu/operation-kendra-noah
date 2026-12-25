@@ -13,7 +13,7 @@ import './customerDemoExperience.css'
 const THEME_NAMES = ['rose', 'sage', 'midnight', 'ocean', 'amber']
 
 export default function CustomerDemoExperience({ experience, token }) {
-  const [scene, setScene] = useState('welcome')
+  const [respondentName, setRespondentName] = useState('')\n  const [nameError, setNameError] = useState('')\n  const [scene, setScene] = useState(experience.experienceMode === 'group' ? 'name' : 'welcome')
   const [questionIndex, setQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState({})
   const [result, setResult] = useState(null)
@@ -25,7 +25,7 @@ export default function CustomerDemoExperience({ experience, token }) {
 
   const questions = experience.questions || []
   const creatorName = experience.creatorName?.trim() || 'The creator'
-  const recipientName = experience.recipientName?.trim() || 'Our guest'
+  const recipientName = (respondentName || experience.recipientName)?.trim() || 'Our guest'
   const theme = THEME_NAMES.includes(experience.theme) ? experience.theme : 'rose'
   const config = useMemo(() => ({
     productName: experience.title || 'Connection Theory',
@@ -68,7 +68,7 @@ export default function CustomerDemoExperience({ experience, token }) {
     setSaveStatus('saving')
     setScene('results')
     try {
-      const saved = await submitPublicExperienceResponse(token, finalAnswers, null)
+      const saved = await submitPublicExperienceResponse(token, finalAnswers, null, experience.experienceMode === 'group' ? respondentName : '')
       setResponseId(saved?.responseId || null)
       if (!saved?.result) throw new Error('The compatibility result was not returned. Please contact the experience creator.')
       setResult(saved.result)
@@ -92,6 +92,7 @@ export default function CustomerDemoExperience({ experience, token }) {
 
   const themed = `customer-demo-experience customer-demo-theme--${theme}`
 
+  if (scene === 'name') return <div className={themed}><main className="recipient-name-shell"><section className="recipient-name-card"><span className="recipient-brand">Connection Theory</span><span className="recipient-kicker">BEFORE WE BEGIN</span><h1>What should we call you?</h1><p>This is a group experience. Add your name so the creator can recognise your response in their dashboard.</p><form onSubmit={(event) => { event.preventDefault(); const name = respondentName.trim(); if (name.length < 2 || name.length > 80) { setNameError('Enter a name between 2 and 80 characters.'); return } setNameError(''); setScene('welcome') }}><label htmlFor="respondent-name">Your name</label><input id="respondent-name" value={respondentName} onChange={(event) => { setRespondentName(event.target.value); setNameError('') }} maxLength={80} autoComplete="name" placeholder="Enter your name" required /><button type="submit">Continue <span>→</span></button>{nameError && <p role="alert">{nameError}</p>}</form></section></main></div>
   if (scene === 'welcome') return <div className={themed}><WelcomeScene config={config} onAdvance={advance} onExit={() => setScene('exited')} /></div>
   if (scene === 'intro') return <div className={themed}><IntroScene config={config} onAdvance={advance} onExit={() => setScene('exited')} /></div>
   if (scene === 'characters') return <div className={themed}><CharacterIntroScene config={config} onAdvance={advance} onExit={() => setScene('exited')} /></div>

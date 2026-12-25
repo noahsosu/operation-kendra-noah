@@ -10,8 +10,18 @@ const json = (body: Record<string, unknown>, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   })
 
-const usernamePattern = /^[a-z0-9_]{3,24}$/
 const internalDomain = "accounts.connectiontheory.invalid"
+
+function normalizeUsername(value: unknown) {
+  return String(value ?? "").normalize("NFKC").trim().replace(/\\s+/gu, " ").toLocaleLowerCase("en-US")
+}
+
+async function usernameEmail(username: string) {
+  const bytes = new TextEncoder().encode(username)
+  const digest = await crypto.subtle.digest("SHA-256", bytes)
+  const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("")
+  return "u_" + hash + "@" + internalDomain
+}
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders })
@@ -29,19 +39,20 @@ Deno.serve(async (request: Request) => {
     if (contentLength > 12_000) return json({ error: "The request is too large." }, 413)
     const body = await request.json()
     const action = body?.action
-    const username = String(body?.username || "").trim().toLowerCase()
+    const rawUsername = String(body?.username ?? "").normalize("NFKC").trim().replace(/\\s+/gu, " ")
+    const username = normalizeUsername(rawUsername)
     const password = String(body?.password || "")
     const name = String(body?.name || "").trim()
     if (password.includes("\u0000")) return json({ error: "The password contains an unsupported character." }, 400)
 
-    if (!usernamePattern.test(username)) {
-      return json({ error: "Use a username with 3–24 letters, numbers or underscores." }, 400)
+    if (!username || rawUsername.length > 64 || /[\\u0000-\\u001F\\u007F-\\u009F]/u.test(rawUsername)) {
+      return json({ error: "Choose a username between 1 and 64 characters. Letters, numbers, spaces and symbols are allowed." }, 400)
     }
     if (password.length < 8 || password.length > 72) {
       return json({ error: "Your password must be between 8 and 72 characters." }, 400)
     }
 
-    const internalEmail = username + "@" + internalDomain
+    const internalEmail = await usernameEmail(username)
     const baseUrl = supabaseUrl.replace(/\/$/, "")
 
     if (action === "register") {
@@ -60,7 +71,7 @@ Deno.serve(async (request: Request) => {
           email: internalEmail,
           password,
           email_confirm: true,
-          user_metadata: { full_name: name, username },
+          user_metadata: { full_name: name, username: rawUsername, username_normalized: username },
           app_metadata: { account_type: "creator" },
         }),
       })

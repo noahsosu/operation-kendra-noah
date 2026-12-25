@@ -4,6 +4,7 @@ import { QUESTION_LIBRARY } from '../data/questionLibrary'
 import {
   isPlatformAdmin,
   loadPlatformAdminOverview,
+  loadPlatformAdminResponses,
   archivePlatformExperience,
   savePlatformQuestion,
   deletePlatformQuestion,
@@ -19,6 +20,7 @@ const ADMIN_TABS = [
   ['overview', 'Overview'],
   ['users', 'Customers'],
   ['experiences', 'Experiences'],
+  ['responses', 'Responses'],
   ['questions', 'Question review'],
   ['library', 'Question library'],
   ['reports', 'Reports'],
@@ -58,6 +60,7 @@ export default function PlatformAdmin() {
   const [loginBusy, setLoginBusy] = useState(false)
   const [loginError, setLoginError] = useState('')
   const [overview, setOverview] = useState(null)
+  const [responses, setResponses] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -83,7 +86,8 @@ export default function PlatformAdmin() {
     setLoading(true)
     setError('')
     try {
-      let data = await loadPlatformAdminOverview(session.access_token)
+      let [data, responseData] = await Promise.all([loadPlatformAdminOverview(session.access_token), loadPlatformAdminResponses(session.access_token)])
+      setResponses(Array.isArray(responseData) ? responseData : [])
       if (!data.questionLibraryInitialized) {
         await seedPlatformQuestionLibrary(QUESTION_LIBRARY, session.access_token)
         data = await loadPlatformAdminOverview(session.access_token)
@@ -229,6 +233,36 @@ export default function PlatformAdmin() {
             <div className="platform-admin-table-wrap"><table><thead><tr><th>Experience</th><th>Owner</th><th>Created</th><th>Status</th><th>Responses</th><th>Action</th></tr></thead><tbody>
               {experiences.map((item) => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{item.ownerEmail}</td><td>{formatDate(item.createdAt)}</td><td>{item.status}</td><td>{item.responseCount ?? 0}</td><td>{item.status !== 'archived' && <button disabled={busyAction === item.id} onClick={() => runAdminAction(item.id, (token) => archivePlatformExperience(item.id, token))}>Archive</button>}</td></tr>)}
             </tbody></table>{experiences.length === 0 && <EmptyTable>No experiences found.</EmptyTable>}</div>
+          )}
+
+          {activeTab === 'responses' && overview && (
+            <div className="platform-admin-table-wrap">
+              <table>
+                <thead><tr><th>Experience</th><th>Owner</th><th>Participant</th><th>Submitted</th><th>Answers</th></tr></thead>
+                <tbody>
+                  {responses.map((response) => (
+                    <tr key={response.id}>
+                      <td><strong>{response.experienceTitle || 'Untitled experience'}</strong><small>{response.experienceMode || 'individual'}</small></td>
+                      <td>{response.ownerEmail || 'Unknown owner'}</td>
+                      <td>{response.respondentName || 'Individual respondent'}</td>
+                      <td>{formatDate(response.submittedAt)}</td>
+                      <td>
+                        <details className="platform-admin-response-details">
+                          <summary>View {Object.keys(response.answers || {}).length} answers</summary>
+                          <ol>{(response.questions || []).map((question) => {
+                            const answerId = response.answers?.[question.id]
+                            const selected = (question.options || []).find((option) => option.id === answerId)
+                            return <li key={question.id}><strong>{question.prompt}</strong><span>{selected?.text || 'No recorded answer'}</span></li>
+                          })}</ol>
+                          {response.finalResponse && <small>Closing response: {response.finalResponse}</small>}
+                        </details>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {responses.length === 0 && <EmptyTable>No participant responses have been submitted yet.</EmptyTable>}
+            </div>
           )}
 
           {activeTab === 'questions' && overview && (

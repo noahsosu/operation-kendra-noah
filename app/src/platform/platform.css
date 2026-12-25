@@ -180,3 +180,15 @@
 .experience-mini-preview.theme-ocean{background:#e5f1f5;color:#244c5c}
 .experience-mini-preview.theme-amber{background:#f7eedf;color:#60451f}
 .theme-option:has(.theme-swatch--ocean),.theme-option:has(.theme-swatch--amber){border-color:#d9d1cc}
+
+
+/* Individual and group experience selector */
+.experience-mode-picker{border:0;padding:0;margin:22px 0 18px;display:grid;gap:10px}
+.experience-mode-picker legend{font-size:13px;font-weight:600;margin-bottom:10px}
+.experience-mode-option{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;border:1px solid #e2d8d1;border-radius:12px;cursor:pointer;background:#fffdf9}
+.experience-mode-option.is-active{border-color:#8d5c58;background:#fbf5f1}
+.experience-mode-option input{margin-top:3px;accent-color:#75464a}
+.experience-mode-option span{display:grid;gap:4px}
+.experience-mode-option strong{font-size:14px}
+.experience-mode-option small{font-size:12px;line-height:1.5;color:#786a63}
+.builder-fields--group{grid-template-columns:1fr}

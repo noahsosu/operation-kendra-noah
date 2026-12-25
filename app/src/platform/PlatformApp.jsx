@@ -447,7 +447,7 @@ function PlatformApp({ route }) {
           {registering && publicSettings && (publicSettings.maintenanceMode || !publicSettings.allowRegistrations) && <p className="account-notice" role="status">New registrations are temporarily unavailable. Please try again later.</p>}
           <form className="account-form" onSubmit={handleAccountSubmit}>
             {registering && <label>Your name<input name="name" autoComplete="name" placeholder="Your name" minLength="2" maxLength="80" required /></label>}
-            <label>Username<input name="username" autoComplete="username" placeholder="Choose a username" minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+" title="Use 3–24 letters, numbers or underscores." required /></label>
+            <label>Username<input name="username" autoComplete="username" placeholder="Choose any username" minLength="1" maxLength="64" required /><small>Use a name that is easy to remember. Spaces and symbols are allowed. Usernames are unique.</small></label>
             <label>Password<input name="password" type="password" autoComplete={registering ? 'new-password' : 'current-password'} minLength="8" placeholder="At least 8 characters" maxLength="72" required /></label>
             <button className="platform-button" type="submit" disabled={!isAuthConfigured || accountBusy || (registering && (publicSettingsLoading || (publicSettings && (publicSettings.maintenanceMode || !publicSettings.allowRegistrations))))}>{accountBusy ? 'Please wait…' : registering ? 'Create account' : 'Log in'} <span>→</span></button>
             {accountError && <p className="account-notice account-error" role="alert">{accountError}</p>}

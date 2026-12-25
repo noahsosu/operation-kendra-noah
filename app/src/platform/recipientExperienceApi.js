@@ -42,6 +42,14 @@ export async function loadPublishedExperience(publicToken) {
 
 export async function submitPublicExperienceResponse(publicToken, answers, finalResponse = null, respondentName = '') {
   if (!publicToken || typeof publicToken !== 'string') throw new Error('This experience link is invalid.')
+  if (respondentName.trim()) {
+    return callPublicRpc('submit_group_recipient_response', {
+      p_public_token: publicToken,
+      p_answers: answers,
+      p_final_response: finalResponse,
+      p_respondent_name: respondentName.trim(),
+    })
+  }
   return callPublicRpc('submit_recipient_response', {
     p_public_token: publicToken,
     p_answers: answers,

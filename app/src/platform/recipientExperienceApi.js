@@ -40,7 +40,7 @@ export async function loadPublishedExperience(publicToken) {
   return data
 }
 
-export async function submitPublicExperienceResponse(publicToken, answers, finalResponse = null) {
+export async function submitPublicExperienceResponse(publicToken, answers, finalResponse = null, respondentName = '') {
   if (!publicToken || typeof publicToken !== 'string') throw new Error('This experience link is invalid.')
   return callPublicRpc('submit_recipient_response', {
     p_public_token: publicToken,

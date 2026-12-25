@@ -131,7 +131,7 @@ export async function updateAccountName(name) {
   const data = await authRequest('user', {
     method: 'PUT',
     token: session.access_token,
-    body: { data: { full_name: name.trim() } },
+    body: { data: { ...session.user?.user_metadata, full_name: name.trim() } },
   })
   return data
 }

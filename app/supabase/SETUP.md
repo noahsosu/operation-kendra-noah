@@ -180,3 +180,20 @@ Complete these steps with guidance before opening the platform to users:
 ### GitHub rename
 
 The repository itself still has its old name. Rename it manually in GitHub → repository Settings → General → Repository name to `connection-theory`. GitHub normally redirects the old repository URL, but update any external references or integrations if GitHub/Vercel prompts you to do so.
+
+
+## Username and password accounts (no email)
+
+Creator accounts use a username and password. The app sends registration and login requests to the Supabase Edge Function at \`username-auth\`. The function maps each username to a private, non-deliverable internal Auth email address under \`accounts.connectiontheory.invalid\`; creators never enter or receive an email address. Email confirmation is marked complete by the server when it creates the account. The platform-owner account continues to use its existing email/password sign-in.
+
+Before enabling creator registration:
+
+1. Deploy \`app/supabase/functions/username-auth/index.ts\` to the existing Supabase project as the \`username-auth\` Edge Function.
+2. Set the function's JWT verification to **off** because registration and login happen before a user has a JWT. The function validates the input and uses the project's server-side \`SUPABASE_SERVICE_ROLE_KEY\`; never copy that key into Vercel or browser code.
+3. Ensure the Edge Function has access to the built-in \`SUPABASE_URL\`, \`SUPABASE_ANON_KEY\` and \`SUPABASE_SERVICE_ROLE_KEY\` secrets.
+4. Test registration with a new username, log out, and log back in using the same username/password. Also test a duplicate username and an incorrect password.
+5. Confirm the creator account's Auth email is an internal \`.invalid\` address and that no email is sent.
+
+**Important account recovery limitation:** because creators do not provide an email address or phone number, there is no self-service password reset or account recovery. A creator who forgets their username and password may permanently lose access to that account and its saved experiences. They should store their username and password safely. Do not promise recovery.
+
+The function must remain server-side. Do not place the Supabase service-role key in frontend variables, source files, or GitHub.

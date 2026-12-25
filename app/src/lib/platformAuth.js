@@ -1,6 +1,7 @@
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '')
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 const SESSION_KEY = 'connection-platform-auth-session'
+const USERNAME_AUTH_URL = `${SUPABASE_URL}/functions/v1/username-auth`
 
 export const isAuthConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
 
@@ -10,7 +11,7 @@ function requireConfig() {
 
 function saveSession(session) {
   if (session?.access_token && session?.refresh_token) {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
       ...session,
       expires_at: Date.now() + (Number(session.expires_in) || 3600) * 1000,
     }))
@@ -20,7 +21,7 @@ function saveSession(session) {
 
 export function readSession() {
   try {
-    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null')
+    const session = JSON.parse(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || 'null')
     return session?.access_token && session?.refresh_token ? session : null
   } catch {
     return null
@@ -46,19 +47,36 @@ async function authRequest(path, options = {}) {
   return data
 }
 
-export async function registerAccount({ name, email, password }) {
-  const data = await authRequest('signup', {
-    body: { email: email.trim().toLowerCase(), password, data: { full_name: name.trim() } },
+async function usernameAuthRequest(payload) {
+  requireConfig()
+  const response = await fetch(USERNAME_AUTH_URL, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
   })
-  if (data.access_token) saveSession(data)
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    if (response.status === 404) throw new Error('Username sign-in is not activated yet. The platform owner must deploy the username-auth function in Supabase.')
+    throw new Error(data.error || 'Could not complete username sign-in.')
+  }
+  if (!data.access_token || !data.user) throw new Error('The authentication service did not return a valid account session.')
+  saveSession(data)
   return data
 }
 
-export async function loginAccount({ email, password }) {
+export async function registerAccount({ name, username, password }) {
+  return usernameAuthRequest({ action: 'register', name: name.trim(), username: username.trim(), password })
+}
+
+export async function loginAccount({ username, password }) {
+  return usernameAuthRequest({ action: 'login', username: username.trim(), password })
+}
+
+export async function loginAdminAccount({ email, password }) {
   const data = await authRequest('token?grant_type=password', {
     body: { email: email.trim().toLowerCase(), password },
   })
-  if (!data.access_token || !data.user) throw new Error('Supabase did not return a valid account session.')
+  if (!data.access_token || !data.user) throw new Error('Supabase did not return a valid administrator session.')
   saveSession(data)
   return data
 }
@@ -105,6 +123,7 @@ export async function logoutAccount() {
 }
 
 export function clearSession() {
+  localStorage.removeItem(SESSION_KEY)
   sessionStorage.removeItem(SESSION_KEY)
   window.dispatchEvent(new Event('connection-auth-change'))
 }
@@ -115,7 +134,7 @@ export async function updateAccountName(name) {
   const data = await authRequest('user', {
     method: 'PUT',
     token: session.access_token,
-    body: { data: { full_name: name.trim() } },
+    body: { data: { ...session.user?.user_metadata, full_name: name.trim() } },
   })
   return data
 }

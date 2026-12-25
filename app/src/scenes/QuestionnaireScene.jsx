@@ -11,12 +11,12 @@ import './scenes.css'
 
 const SELECTION_PAUSE_MS = 220
 
-export default function QuestionnaireScene({ answers, currentQuestionIndex, onAnswer, onSkip, onBack, onComplete, onExit }) {
+export default function QuestionnaireScene({ answers, currentQuestionIndex, onAnswer, onSkip, onBack, onComplete, onExit, questions = QUESTIONS, config = DEMO_CONFIG }) {
   const prefersReducedMotion = useReducedMotion()
   const [pendingOptionId, setPendingOptionId] = useState(null)
   const selectionLockRef = useRef(false)
   const timerRef = useRef(null)
-  const question = QUESTIONS[currentQuestionIndex]
+  const question = questions[currentQuestionIndex]
 
   useEffect(() => () => {
     if (timerRef.current) window.clearTimeout(timerRef.current)
@@ -36,12 +36,12 @@ export default function QuestionnaireScene({ answers, currentQuestionIndex, onAn
   }
 
   const isFirstQuestion = currentQuestionIndex === 0
-  const isLastQuestion = currentQuestionIndex === QUESTIONS.length - 1
+  const isLastQuestion = currentQuestionIndex === questions.length - 1
   const isPending = pendingOptionId !== null
   const selectedOptionId = pendingOptionId ?? answers[question.id] ?? null
   const hostWelcome = getKevinHostWelcome({
-    creatorName: DEMO_CONFIG.participants.personA.name,
-    recipientName: DEMO_CONFIG.participants.personB.name,
+    creatorName: config.participants.personA.name,
+    recipientName: config.participants.personB.name,
   })
 
   function advanceWith(optionId) {
@@ -79,7 +79,7 @@ export default function QuestionnaireScene({ answers, currentQuestionIndex, onAn
   return (
     <div className="scene">
       <ExitControl onExit={onExit} />
-      <ProgressBar current={currentQuestionIndex + 1} total={QUESTIONS.length} />
+      <ProgressBar current={currentQuestionIndex + 1} total={questions.length} />
       <div className="scene__kevin"><Kevin expression="smirking" size="md" /></div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div

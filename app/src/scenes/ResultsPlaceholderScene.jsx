@@ -1,6 +1,6 @@
 import Kevin from '../components/kevin/Kevin'
 import ExitControl from '../components/ui/ExitControl'
-import { CATEGORIES, QUESTIONS } from '../data/questions'
+import { QUESTIONS } from '../data/questions'
 import './scenes.css'
 import { DEMO_CONFIG } from '../data/demoConfig'
 import { getKevinSubmissionMessage } from '../lib/platformQuestionnaire'
@@ -21,29 +21,30 @@ function getKevinVerdict(score) {
   return { expression: 'embarrassed', line: 'The answers show different approaches. No dramatic elimination music, please. This is information, not a disaster, and nobody owes anyone a particular outcome. A good host knows when to respect the result.' }
 }
 
-export default function ResultsPlaceholderScene({ result, saveStatus, onContinue, onExit }) {
+export default function ResultsPlaceholderScene({ result, saveStatus, onContinue, onExit, questions = QUESTIONS, config = DEMO_CONFIG }) {
   if (!result) {
     return (
       <div className="scene">
         <ExitControl onExit={onExit} />
         <div className="scene__kevin"><Kevin expression="suspicious" size="lg" /></div>
         <div className="scene__body">
-          <h1 className="scene__title">Case file incomplete</h1>
-          <p className="scene__text">The production team has misplaced the comparison. I have requested a meeting. It will be brief and deeply uncomfortable.</p>
+          <h1 className="scene__title">{saveStatus === 'saving' ? 'Kevin is filing the evidence…' : 'Case file incomplete'}</h1>
+          <p className="scene__text">{saveStatus === 'saving' ? 'The answers are being matched against the creator’s saved responses. Please allow the investigator a moment.' : 'The production team has misplaced the comparison. I have requested a meeting. It will be brief and deeply uncomfortable.'}</p>
         </div>
       </div>
     )
   }
 
   const verdict = getKevinVerdict(result.rawScore)
-  const categories = Object.entries(CATEGORIES).map(([key, meta]) => ({ key, label: meta.label, ...result.categoryScores[key] }))
-  const questionById = Object.fromEntries(QUESTIONS.map((question) => [question.id, question]))
+  const categoryLabels = { communication: 'Communication', values: 'Values & Expectations', personality: 'Personality', lifestyle: 'Lifestyle', interests: 'Interests & Humour', custom: 'Your questions' }
+  const categories = Object.entries(result.categoryScores || {}).map(([key, meta]) => ({ key, ...meta, label: categoryLabels[key] || meta.label }))
+  const questionById = Object.fromEntries(questions.map((question) => [question.id, question]))
   const strongestDifferences = [...result.differences].slice(0, 3)
   const sharedCount = result.sharedAnswers.length
   const unansweredCount = result.unanswered.length
   const hostSubmissionNote = getKevinSubmissionMessage({
-    creatorName: DEMO_CONFIG.participants.personA.name,
-    recipientName: DEMO_CONFIG.participants.personB.name,
+    creatorName: config.participants.personA.name,
+    recipientName: config.participants.personB.name,
   })
 
   return (
@@ -63,7 +64,7 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
           <span className="score-card__label">CONNECTION COMPARISON</span>
           <div className="score-card__number">{result.rawScore === null ? '—' : result.rawScore}{result.rawScore !== null && <span>%</span>}</div>
           <strong className="score-card__verdict">{scoreLabel(result.rawScore)}</strong>
-          <p className="score-card__note">Based on {12 - unansweredCount} of 12 answered questions. This is a playful comparison, not a scientific measure or prediction.</p>
+          <p className="score-card__note">Based on {(result.totalQuestionCount ?? questions.length) - unansweredCount} of {result.totalQuestionCount ?? questions.length} answered questions. This is a playful comparison, not a scientific measure or prediction.</p>
         </section>
 
         <section className="results-section">
@@ -91,8 +92,8 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
               {strongestDifferences.map((item) => (
                 <li key={item.questionId}>
                   <strong>{questionById[item.questionId]?.prompt}</strong>
-                  <span><b>{DEMO_CONFIG.participants.personA.name}:</b> {item.textB}</span>
-                  <span><b>{DEMO_CONFIG.participants.personB.name}:</b> {item.textA}</span>
+                  <span><b>{config.participants.personA.name}:</b> {item.textB}</span>
+                  <span><b>{config.participants.personB.name}:</b> {item.textA}</span>
                 </li>
               ))}
             </ul>
@@ -103,7 +104,7 @@ export default function ResultsPlaceholderScene({ result, saveStatus, onContinue
 
         <div className="kevin-confession">
           <Kevin expression="smirking" size="sm" />
-          <p>I am the host, not the judge. This demonstration uses a fixed set of sample answers for the first participant. In a real experience, the creator supplies their own answers. The comparison follows the submitted responses, not a negotiated score.</p>
+          <p>I am the host, not the judge. The comparison uses the creator’s saved answers and the guest’s submitted answers. The evidence gets the final word.</p>
         </div>
       </div>
       <div className="scene__actions">

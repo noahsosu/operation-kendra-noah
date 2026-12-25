@@ -55,7 +55,10 @@ async function usernameAuthRequest(payload) {
     body: JSON.stringify(payload),
   })
   const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.error || 'Could not complete username sign-in.')
+  if (!response.ok) {
+    if (response.status === 404) throw new Error('Username sign-in is not activated yet. The platform owner must deploy the username-auth function in Supabase.')
+    throw new Error(data.error || 'Could not complete username sign-in.')
+  }
   if (!data.access_token || !data.user) throw new Error('The authentication service did not return a valid account session.')
   saveSession(data)
   return data

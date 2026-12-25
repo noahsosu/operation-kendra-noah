@@ -1,8 +1,8 @@
-// Connection Theory Demo 1
+// Connection Theory
 // Change participant names, roles, photos and presentation copy here.
 // Keep answer IDs in demoParticipantAnswers.js unchanged unless the questions change.
 export const DEMO_CONFIG = {
-  productName: 'Connection Theory Demo 1',
+  productName: 'Connection Theory',
   tagline: 'Some connections are worth investigating.',
   participants: {
     personA: { name: 'Daniel', role: 'the person whose answers are already on file', photo: '/assets/people/noah.jpg' },
